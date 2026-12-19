@@ -2,6 +2,7 @@
 
 import React, { useState, type ReactNode } from 'react';
 import { HandTitle, InkFrame, InkRule, LabelCard, PaperSection } from '../woodcut';
+import { getSukimaSrcSet } from '@/lib/sukima/images.generated';
 import ExhibitCard from './ExhibitCard';
 import InkCircleNum from './InkCircleNum';
 import Lightbox, { type LightboxImage } from './Lightbox';
@@ -12,9 +13,15 @@ import styles from './giclee.module.css';
 const stripLeadingEmoji = (s: string): string => s.replace(/^[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+\s*/u, '');
 
 interface Photo extends LightboxImage {
+    srcSet?: string;
     /** 手机两列时独占一行（横图） */
     wide?: boolean;
 }
+
+const withSrcSet = (photo: Photo): Photo => ({
+    ...photo,
+    srcSet: getSukimaSrcSet(photo.src),
+});
 
 function SectionHead({ num, title, seed }: { num: string; title: string; seed: number }): ReactNode {
     return (
@@ -29,6 +36,7 @@ function SectionHead({ num, title, seed }: { num: string; title: string; seed: n
 
 /** 一张设备 / 纸张的照片：木刻框，点开看大图，下面一张小展签当图注 */
 function FramedFigure({ photo, caption, seed, narrow, onOpen }: { photo: Photo; caption: string; seed: number; narrow?: boolean; onOpen: (p: Photo) => void }): ReactNode {
+    const sizes = narrow ? '(max-width: 480px) 92vw, 440px' : '(max-width: 768px) 92vw, 720px';
     return (
         <figure className={styles.figure} data-narrow={narrow || undefined}>
             <button
@@ -38,7 +46,16 @@ function FramedFigure({ photo, caption, seed, narrow, onOpen }: { photo: Photo; 
                 aria-label={`查看大图：${photo.alt}`}
             >
                 <InkFrame as="span" size="md" seed={seed} nominal={narrow ? [440, 620] : [720, 490]}>
-                    <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+                    <img
+                        src={photo.src}
+                        srcSet={photo.srcSet}
+                        sizes={sizes}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                        loading="lazy"
+                        decoding="async"
+                    />
                 </InkFrame>
             </button>
             <figcaption className={styles.figcaption}>
@@ -50,24 +67,41 @@ function FramedFigure({ photo, caption, seed, narrow, onOpen }: { photo: Photo; 
 
 /** 细节照片墙：统一裁成竖幅挂成一排，点开看原图 */
 function PhotoWall({ photos, seed, onOpen }: { photos: readonly Photo[]; seed: number; onOpen: (p: Photo) => void }): ReactNode {
+    const isFour = photos.length === 4;
     return (
         <ul className={styles.photoWall} data-count={photos.length}>
-            {photos.map((p, i) => (
-                <li key={p.src} className={styles.photoCell} data-wide={p.wide || undefined}>
-                    <button
-                        type="button"
-                        className={styles.zoom}
-                        onClick={() => onOpen(p)}
-                        aria-label={`查看大图：${p.alt}`}
-                    >
-                        <InkFrame as="span" size="sm" seed={seed + i * 5} nominal={[230, 300]}>
-                            <span className={styles.crop}>
-                                <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
-                            </span>
-                        </InkFrame>
-                    </button>
-                </li>
-            ))}
+            {photos.map((p, i) => {
+                const sizes = p.wide
+                    ? '(max-width: 768px) 92vw, (max-width: 996px) 720px, 230px'
+                    : isFour
+                      ? '(max-width: 768px) 44vw, 350px'
+                      : '(max-width: 768px) 44vw, (max-width: 996px) 350px, 230px';
+                return (
+                    <li key={p.src} className={styles.photoCell} data-wide={p.wide || undefined}>
+                        <button
+                            type="button"
+                            className={styles.zoom}
+                            onClick={() => onOpen(p)}
+                            aria-label={`查看大图：${p.alt}`}
+                        >
+                            <InkFrame as="span" size="sm" seed={seed + i * 5} nominal={[230, 300]}>
+                                <span className={styles.crop}>
+                                    <img
+                                        src={p.src}
+                                        srcSet={p.srcSet}
+                                        sizes={sizes}
+                                        alt={p.alt}
+                                        width={p.width}
+                                        height={p.height}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </span>
+                            </InkFrame>
+                        </button>
+                    </li>
+                );
+            })}
         </ul>
     );
 }
@@ -96,24 +130,24 @@ export default function GicleePage() {
         setSelectedImage(null);
     };
 
-    const epson: Photo = { src: '/images/sukima/giclee/epson9580_web.webp', alt: 'Epson SureColor P9580', width: 1200, height: 809 };
-    const datasheet: Photo = {
+    const epson: Photo = withSrcSet({ src: '/images/sukima/giclee/epson9580_web.webp', alt: 'Epson SureColor P9580', width: 1200, height: 809 });
+    const datasheet: Photo = withSrcSet({
         src: '/images/sukima/giclee/datasheet-PhotoRag308.webp',
         alt: 'Hahnemühle Photo Rag 308g',
         width: 1200,
         height: 1697,
-    };
+    });
     const paperDetails: Photo[] = [
         { src: '/images/sukima/giclee/BaS-huaxin.webp', alt: 'Detail Shot 1', width: 1200, height: 1490 },
         { src: '/images/sukima/giclee/IMG_0199.webp', alt: 'Detail Shot 2', width: 1200, height: 1600 },
         { src: '/images/sukima/giclee/IMG_0202.webp', alt: 'Detail Shot 3', width: 1200, height: 900, wide: true },
-    ];
+    ].map(withSrcSet);
     const framingDetails: Photo[] = [
         { src: '/images/sukima/giclee/F253B61EBC19D9DF60101EEC6BAF2242.webp', alt: 'Framing Detail 1', width: 1200, height: 2133 },
         { src: '/images/sukima/giclee/IMG_0195.webp', alt: 'Framing Detail 2', width: 1200, height: 1600 },
         { src: '/images/sukima/giclee/IMG_0196.webp', alt: 'Framing Detail 3', width: 1200, height: 1600 },
         { src: '/images/sukima/giclee/IMG_0197.webp', alt: 'Framing Detail 4', width: 1200, height: 1600 },
-    ];
+    ].map(withSrcSet);
 
     return (
         <>

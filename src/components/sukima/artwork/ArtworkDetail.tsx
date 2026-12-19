@@ -3,6 +3,7 @@
 import React, { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import { HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection, Seal, SweepReveal } from '../woodcut';
 import { artworks } from '@/lib/sukima/gallery';
+import { getSukimaSrcSet } from '@/lib/sukima/images.generated';
 import { getOriginalPaintingTitle } from '@/lib/sukima/galleryTranslations';
 import { initialSelection, viewOffer, type ArtworkOffer, type DigitalOffer, type Selection, type TextSection } from '@/lib/sukima/offers';
 import DigitalDetail from './DigitalDetail';
@@ -34,6 +35,8 @@ function sectionHeading(s: TextSection): string | undefined {
   return undefined;
 }
 
+const HERO_SIZES = '(max-width: 500px) 92vw, (max-width: 996px) 460px, 600px';
+
 function PrintDetail({ offer }: { offer: ArtworkOffer }): ReactNode {
   const art = artworks.find((a) => a.id === offer.id);
   const [sel, setSel] = useState<Selection>(() => initialSelection(offer));
@@ -58,14 +61,34 @@ function PrintDetail({ offer }: { offer: ArtworkOffer }): ReactNode {
             {art ? (
               <SweepReveal
                 key={view.image.src}
-                from={{ src: art.originalImagePath, alt: `原作：${original}`, width: art.originalImageWidth, height: art.originalImageHeight }}
-                to={view.image}
+                from={{
+                  src: art.originalImagePath,
+                  srcSet: art.originalImageSrcSet,
+                  sizes: HERO_SIZES,
+                  alt: `原作：${original}`,
+                  width: art.originalImageWidth,
+                  height: art.originalImageHeight,
+                }}
+                to={{
+                  ...view.image,
+                  srcSet: getSukimaSrcSet(view.image.src),
+                  sizes: HERO_SIZES,
+                }}
                 frame={{ hang: true, swing: true, size: 'lg', nominal: [560, 720] }}
                 priority
               />
             ) : (
               <InkFrame as="div" hang swing size="lg" nominal={[560, 720]}>
-                <img src={view.image.src} alt={view.image.alt} width={view.image.width} height={view.image.height} fetchPriority="high" decoding="async" />
+                <img
+                  src={view.image.src}
+                  srcSet={getSukimaSrcSet(view.image.src)}
+                  sizes={HERO_SIZES}
+                  alt={view.image.alt}
+                  width={view.image.width}
+                  height={view.image.height}
+                  fetchPriority="high"
+                  decoding="async"
+                />
               </InkFrame>
             )}
           </div>

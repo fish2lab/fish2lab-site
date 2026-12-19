@@ -33,6 +33,8 @@ export function GalleryRow() {
           <InkFrame as="div" hang rail={false} size="sm" nominal={[280, 380]} seed={61 + i * 7}>
             <img
               src={artwork.imagePath}
+              srcSet={artwork.imageSrcSet}
+              sizes="(max-width: 610px) 21vw, (max-width: 720px) 128px, (max-width: 1180px) 19vw, 224px"
               alt=""
               width={artwork.imageWidth}
               height={artwork.imageHeight}

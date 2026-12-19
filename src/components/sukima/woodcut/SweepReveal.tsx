@@ -96,6 +96,7 @@ export default function SweepReveal({
   id,
 }: SweepRevealProps): ReactNode {
   const rootRef = useRef<HTMLElement>(null);
+  const toImgRef = useRef<HTMLImageElement>(null);
   const controlled = progress !== undefined;
   const canToggle = !controlled && (interactive ?? true);
   const internal = useMotionValue(typeof progress === 'number' ? progress : 0);
@@ -105,6 +106,10 @@ export default function SweepReveal({
   const clip = useTransform(p, (v) => `inset(0 0 ${((1 - clamp(sweepAt(v * TOTAL), 0, 1)) * 100).toFixed(3)}% 0)`);
   const [showing, setShowing] = useState<'from' | 'to'>('from');
   const [ready, setReady] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [loadTo, setLoadTo] = useState(controlled);
+  const [toLoaded, setToLoaded] = useState(false);
+  const pendingReveal = useRef<0 | 1 | null>(null);
   const inView = useInView(rootRef, { once: true, amount: 0.5 });
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const touched = useRef(false);
@@ -130,8 +135,21 @@ export default function SweepReveal({
     [internal],
   );
 
+  const revealToWhenReady = useCallback(() => {
+    if (toLoaded || (toImgRef.current?.complete && toImgRef.current.naturalWidth > 0)) {
+      pendingReveal.current = null;
+      run(1);
+      return;
+    }
+    pendingReveal.current = 1;
+    setLoadTo(true);
+  }, [run, toLoaded]);
+
   useEffect(() => {
     setReady(true);
+    if (!motionAllowedNow()) {
+      setReducedMotion(true);
+    }
     return () => anim.current?.stop();
   }, []);
 
@@ -139,39 +157,84 @@ export default function SweepReveal({
     if (typeof progress === 'number') internal.set(progress);
   }, [progress, internal]);
 
+  useEffect(() => {
+    if (!loadTo || toLoaded) return;
+    if (toImgRef.current?.complete && toImgRef.current.naturalWidth > 0) {
+      setToLoaded(true);
+      if (pendingReveal.current !== null) {
+        const target = pendingReveal.current;
+        pendingReveal.current = null;
+        run(target);
+      }
+    }
+  }, [loadTo, toLoaded, run]);
+
   // 自动播放：进入视口、原作停 delay 秒后扫一次；减少动态时一开始就是东方版
   useEffect(() => {
     if (controlled || !autoPlay || touched.current) return undefined;
     if (!motionAllowedNow()) {
+      setReducedMotion(true);
+      setLoadTo(true);
       if (internal.get() < 1) run(1);
       return undefined;
     }
     if (!inView) return undefined;
     const tid = window.setTimeout(() => {
-      if (!touched.current) run(1);
+      if (!touched.current) revealToWhenReady();
     }, delay * 1000);
     return () => window.clearTimeout(tid);
-  }, [controlled, autoPlay, inView, delay, internal, run]);
+  }, [controlled, autoPlay, inView, delay, internal, run, revealToWhenReady]);
+
+  const handleToSettled = useCallback(() => {
+    setToLoaded(true);
+    if (pendingReveal.current !== null) {
+      const target = pendingReveal.current;
+      pendingReveal.current = null;
+      run(target);
+    }
+  }, [run]);
 
   const ratio = aspectRatio ?? to.width / to.height;
-  const loading = priority ? 'eager' : 'lazy';
+  const showToInitially = !controlled && autoPlay && reducedMotion;
+  const fromLoading = priority && !showToInitially ? 'eager' : 'lazy';
+  const fromFetchPriority = priority && !showToInitially ? 'high' : undefined;
+  const toLoading = controlled && !priority ? 'lazy' : 'eager';
+  const toFetchPriority = priority && showToInitially ? 'high' : undefined;
   const picture = (
     <span className={styles.pic} style={{ aspectRatio: String(ratio) }}>
       <span className={styles.clip}>
-        <img className={styles.img} src={from.src} srcSet={from.srcSet} sizes={from.sizes} alt={from.alt} width={from.width} height={from.height} loading={loading} decoding="async" draggable={false} fetchPriority={priority ? 'high' : undefined} />
-        <motion.img
-          className={clsx(styles.img, styles.to)}
-          style={{ clipPath: clip }}
-          src={to.src}
-          srcSet={to.srcSet}
-          sizes={to.sizes}
-          alt={to.alt}
-          width={to.width}
-          height={to.height}
-          loading={loading}
+        <img
+          className={styles.img}
+          src={from.src}
+          srcSet={from.srcSet}
+          sizes={from.sizes}
+          alt={from.alt}
+          width={from.width}
+          height={from.height}
+          loading={fromLoading}
           decoding="async"
           draggable={false}
+          fetchPriority={fromFetchPriority}
         />
+        {loadTo ? (
+          <motion.img
+            ref={toImgRef}
+            className={clsx(styles.img, styles.to)}
+            style={{ clipPath: clip }}
+            src={to.src}
+            srcSet={to.srcSet}
+            sizes={to.sizes}
+            alt={to.alt}
+            width={to.width}
+            height={to.height}
+            loading={toLoading}
+            decoding="async"
+            draggable={false}
+            fetchPriority={toFetchPriority}
+            onLoad={handleToSettled}
+            onError={handleToSettled}
+          />
+        ) : null}
       </span>
       <motion.span className={styles.track} style={{ y }} aria-hidden="true">
         <span className={styles.slitBox}>
@@ -206,7 +269,12 @@ export default function SweepReveal({
         aria-label={toggleLabel ?? '显示东方版'}
         onClick={() => {
           touched.current = true;
-          run(showing === 'to' ? 0 : 1);
+          if (showing === 'to') {
+            pendingReveal.current = null;
+            run(0);
+          } else {
+            revealToWhenReady();
+          }
         }}>
         {body}
       </button>
