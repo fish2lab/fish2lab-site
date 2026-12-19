@@ -351,7 +351,7 @@ export default function MagicGallery(): ReactNode {
 
   return (
     <>
-<main
+      <div
         className={styles.page}
         data-wc-tone="wall"
         style={{ '--ar-min': AR_MIN.toFixed(4) } as CSSProperties}
@@ -503,7 +503,7 @@ export default function MagicGallery(): ReactNode {
             ) : null}
           </AnimatePresence>
         </div>
-      </main>
+      </div>
 
       {/* 展厅下面那一排：四幅东方版挂在同一道挂画轨上，点进各自的详情页 */}
       <GalleryRow />

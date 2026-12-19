@@ -4,6 +4,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
+  width: 100%;
   max-width: 85rem;
   margin: 0 auto;
   padding: 1rem clamp(16px, 3vw, 40px) 0.9rem;

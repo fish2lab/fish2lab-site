@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
      * （翻页动画、立绘点击命中、气泡定位都依赖它们）。搬运阶段不动行为：改这些地方
      * 要重新手验那几条交互，这里先把规则收窄——主站自己的代码照旧受约束。
      */
-    files: ["src/components/sukima/**", "src/app/sukima/**"],
+    files: ["src/components/sukima/**", "src/app/(sukima)/sukima/**"],
     rules: {
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/refs": "off",

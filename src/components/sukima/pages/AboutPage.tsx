@@ -10,7 +10,7 @@ import { ABOUT } from '@/lib/site';
 export default function About() {
     return (
         <>
-<PaperSection as="main" tone="wall" width="wide" space="md">
+            <PaperSection as="div" tone="wall" width="wide" space="md">
                 <div className={styles.grid}>
                     {/* 左：挂在墙上的主催照片 + 图注展签（桌面跟着滚动停在视口里） */}
                     <div className={styles.visual}>

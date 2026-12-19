@@ -59,6 +59,7 @@ export function SukimaNav() {
             href={link.href}
             size="sm"
             variant={isActive(link.href) ? "solid" : "outline"}
+            aria-current={isActive(link.href) ? "page" : undefined}
             seed={11 + i}
           >
             {link.label}

@@ -215,7 +215,7 @@ html[data-sukima] [data-wc-tone] {
 
 html[data-sukima] {
   background-color: var(--wc-bg);
-  background-image: url('../../components/sukima/woodcut/assets/grain-paper.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-paper.webp');
   background-repeat: repeat;
   background-size: 512px 512px;
   color: var(--wc-fg);
@@ -226,7 +226,7 @@ html[data-sukima] {
 }
 
 html[data-sukima][data-theme='dark'] {
-  background-image: url('../../components/sukima/woodcut/assets/grain-ink.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-ink.webp');
   color-scheme: dark;
 }
 
@@ -238,16 +238,16 @@ html[data-sukima] [data-wc-tone] {
 }
 
 html[data-sukima] [data-wc-tone='paper'] {
-  background-image: url('../../components/sukima/woodcut/assets/grain-paper.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-paper.webp');
 }
 
 html[data-sukima] [data-wc-tone='wall'] {
-  background-image: url('../../components/sukima/woodcut/assets/grain-wall.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-wall.webp');
 }
 
 html[data-sukima] [data-wc-tone='ink'],
 html[data-sukima][data-theme='dark'] [data-wc-tone] {
-  background-image: url('../../components/sukima/woodcut/assets/grain-ink.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-ink.webp');
 }
 
 /* 撕开的隙间、画框会伸出版心：页面主体横向裁掉，不出现横向滚动条（clip 不建滚动容器，sticky 照常） */
@@ -311,7 +311,7 @@ html[data-sukima] :where(:focus-visible) {
 
 html[data-sukima] .navbar {
   background-color: var(--wc-bg);
-  background-image: url('../../components/sukima/woodcut/assets/grain-paper.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-paper.webp');
   background-size: 512px 512px;
   border-bottom: 0;
   box-shadow: none;
@@ -320,7 +320,7 @@ html[data-sukima] .navbar {
 }
 
 html[data-sukima][data-theme='dark'] .navbar {
-  background-image: url('../../components/sukima/woodcut/assets/grain-ink.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-ink.webp');
 }
 
 html[data-sukima] .navbar::after {
@@ -391,12 +391,12 @@ html[data-sukima] .dropdown__link {
 /* 手机菜单：同一张纸，品牌行下面一笔墨线，当前页左边一道墨 */
 html[data-sukima] .navbar-sidebar {
   background-color: var(--wc-bg);
-  background-image: url('../../components/sukima/woodcut/assets/grain-paper.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-paper.webp');
   background-size: 512px 512px;
 }
 
 html[data-sukima][data-theme='dark'] .navbar-sidebar {
-  background-image: url('../../components/sukima/woodcut/assets/grain-ink.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-ink.webp');
 }
 
 html[data-sukima] .navbar-sidebar__brand {
@@ -443,7 +443,7 @@ html[data-sukima] .footer {
   position: relative;
   margin-top: 12px;
   background-color: var(--ifm-footer-background-color);
-  background-image: url('../../components/sukima/woodcut/assets/grain-ink.webp');
+  background-image: url('../../../components/sukima/woodcut/assets/grain-ink.webp');
   background-size: 512px 512px;
   color: var(--ifm-footer-color);
 }
@@ -580,32 +580,19 @@ html[data-sukima] .navbar__link::before,
 html[data-sukima] .navbar-sidebar__brand::after,
 html[data-sukima][data-theme='dark'] .footer::after,
 html[data-sukima] hr {
-  -webkit-mask: url('../../components/sukima/woodcut/assets/mask-rule.svg') 0 0 / 100% 100% no-repeat;
-  mask: url('../../components/sukima/woodcut/assets/mask-rule.svg') 0 0 / 100% 100% no-repeat;
+  -webkit-mask: url('../../../components/sukima/woodcut/assets/mask-rule.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('../../../components/sukima/woodcut/assets/mask-rule.svg') 0 0 / 100% 100% no-repeat;
 }
 
 html[data-sukima] .footer::before {
-  -webkit-mask: url('../../components/sukima/woodcut/assets/mask-edge.svg') 0 0 / 100% 100% no-repeat;
-  mask: url('../../components/sukima/woodcut/assets/mask-edge.svg') 0 0 / 100% 100% no-repeat;
+  -webkit-mask: url('../../../components/sukima/woodcut/assets/mask-edge.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('../../../components/sukima/woodcut/assets/mask-edge.svg') 0 0 / 100% 100% no-repeat;
 }
 
 /* ===================== fish2lab 外壳 ===================== */
-/* 这一区自带木刻导航（src/components/sukima/sukima-nav.tsx），主站的固定导航栏和
-   页脚就不出现了；<main> 也不必再为固定导航留上边距。三条规则照样跟着 data-sukima
-   走，主站页面一点都不受影响。 */
-
-html[data-sukima] body > header {
-  display: none;
-}
-
-/* 页脚留着：制品区是 fish2lab 的一部分，页脚里那条「隙间月影」和联系方式本来就指向这里。
-   它带 .wc-keep-font，所以用主站自己的字体，不跟着木刻的手写楷体走。 */
-
-html[data-sukima] body > main {
-  padding-top: 0;
-}
-
-/* 画廊页的舞台高度按「一屏减去导航栏」算，原站用的是 Docusaurus 的 --ifm-navbar-height。
+/* 制品区在独立的路由组 (sukima) 中自带木刻导航（src/components/sukima-nav.tsx）和共享页脚，
+   不再依赖隐藏主站导航栏或重置 <main> 顶距的覆盖规则。
+   画廊页的舞台高度按「一屏减去导航栏」算，原站用的是 Docusaurus 的 --ifm-navbar-height。
    这里换成制品区自己那条导航（.sukima-bar 的内边距 + InkButton 的 44px 高，一行不换行时）。 */
 html[data-sukima] {
   --ifm-navbar-height: 56px;

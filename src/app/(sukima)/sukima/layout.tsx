@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Mono, Inter } from "next/font/google";
+import { ViewTransition } from "react";
 
+import { Footer } from "@/components/footer";
 import { SukimaNav } from "@/components/sukima-nav";
 import SukimaScope from "@/components/sukima/woodcut/SukimaScope";
 import { sukimaCanonicalUrl } from "@/lib/routes";
@@ -46,7 +48,10 @@ export default function SukimaLayout({
       <style dangerouslySetInnerHTML={{ __html: FONT_VARS }} />
       <SukimaScope />
       <SukimaNav />
-      {children}
+      <main className="flex-1">
+        <ViewTransition name="page">{children}</ViewTransition>
+      </main>
+      <Footer />
     </>
   );
 }
