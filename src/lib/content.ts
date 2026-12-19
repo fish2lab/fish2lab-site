@@ -108,10 +108,10 @@ function readCollection(collection: Collection): Entry[] {
     });
 }
 
-const entriesCache = new Map<Collection, Entry[]>();
+const entriesCache = new Map<Collection, readonly Entry[]>();
+const entryBySlugCache = new Map<Collection, ReadonlyMap<string, Entry>>();
 
-/** Newest first. Drafts are dropped outside of `next dev`. */
-export function getEntries(collection: Collection): Entry[] {
+function loadCollection(collection: Collection): readonly Entry[] {
   const isDev = process.env.NODE_ENV === "development";
   if (!isDev) {
     const cached = entriesCache.get(collection);
@@ -124,21 +124,40 @@ export function getEntries(collection: Collection): Entry[] {
 
   if (!isDev) {
     entriesCache.set(collection, entries);
+    entryBySlugCache.set(
+      collection,
+      new Map(entries.map((entry) => [entry.slug, entry])),
+    );
   }
 
   return entries;
+}
+
+/** Newest first. Drafts are dropped outside of `next dev`. */
+export function getEntries(collection: Collection): Entry[] {
+  const entries = loadCollection(collection);
+  return process.env.NODE_ENV === "development"
+    ? (entries as Entry[])
+    : [...entries];
 }
 
 export function getEntry(
   collection: Collection,
   slug: string,
 ): Entry | undefined {
-  return getEntries(collection).find((entry) => entry.slug === slug);
+  if (process.env.NODE_ENV !== "development") {
+    if (!entryBySlugCache.has(collection)) {
+      loadCollection(collection);
+    }
+    return entryBySlugCache.get(collection)?.get(slug);
+  }
+
+  return loadCollection(collection).find((entry) => entry.slug === slug);
 }
 
 /** The single most recent entry, for the home page cards. */
 export function getLatestEntry(collection: Collection): Entry | undefined {
-  return getEntries(collection)[0];
+  return loadCollection(collection)[0];
 }
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {

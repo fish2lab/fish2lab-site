@@ -36,9 +36,14 @@ export function tagHref(tag: string): string {
   return `/tags/${encodeURIComponent(tagSlug(tag))}`;
 }
 
-let tagIndexCache: Map<string, TagInfo> | null = null;
+let tagIndexCache: ReadonlyMap<string, TagInfo> | null = null;
+let sortedTagsCache: readonly TagInfo[] | null = null;
 
-function collectTags(): Map<string, TagInfo> {
+function cloneTagInfo(info: TagInfo): TagInfo {
+  return { ...info, entries: [...info.entries] };
+}
+
+function collectTags(): ReadonlyMap<string, TagInfo> {
   const isDev = process.env.NODE_ENV === "development";
   if (!isDev && tagIndexCache) return tagIndexCache;
 
@@ -74,12 +79,28 @@ function collectTags(): Map<string, TagInfo> {
   return bySlug;
 }
 
-/** Every tag, most-used first; ties break alphabetically by label. */
-export function getAllTags(): TagInfo[] {
-  return [...collectTags().values()].sort(
+function getSortedTags(): readonly TagInfo[] {
+  const isDev = process.env.NODE_ENV === "development";
+  if (!isDev && sortedTagsCache) return sortedTagsCache;
+
+  const sorted = [...collectTags().values()].sort(
     (a, b) =>
       b.entries.length - a.entries.length || a.label.localeCompare(b.label),
   );
+
+  if (!isDev) {
+    sortedTagsCache = sorted;
+  }
+
+  return sorted;
+}
+
+/** Every tag, most-used first; ties break alphabetically by label. */
+export function getAllTags(): TagInfo[] {
+  const sorted = getSortedTags();
+  return process.env.NODE_ENV === "development"
+    ? (sorted as TagInfo[])
+    : sorted.map(cloneTagInfo);
 }
 
 /** One tag by slug — the /tags/[tag] page's lookup. The param may arrive
@@ -93,7 +114,9 @@ export function getTag(slug: string): TagInfo | undefined {
   } catch {
     // Not actually encoded — use as-is.
   }
-  return collectTags().get(tagSlug(decoded));
+  const info = collectTags().get(tagSlug(decoded));
+  if (!info) return undefined;
+  return process.env.NODE_ENV === "development" ? info : cloneTagInfo(info);
 }
 
 /**
@@ -105,9 +128,10 @@ export function getTopTags(
   collections: readonly Collection[],
   limit: number,
 ): TagInfo[] {
-  return getAllTags()
+  const top = getSortedTags()
     .filter((info) =>
       info.entries.some((entry) => collections.includes(entry.collection)),
     )
     .slice(0, limit);
+  return process.env.NODE_ENV === "development" ? top : top.map(cloneTagInfo);
 }
