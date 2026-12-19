@@ -75,6 +75,13 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--neobar-space) + 1rem);
+  }
+
+  @media (width < 80rem) {
+    html:has(.reading-bar) {
+      scroll-padding-top: calc(var(--neobar-space) + 4rem);
+    }
   }
 
   /* The guard behind the fixes: anything that still overhangs the screen
@@ -132,6 +139,10 @@
   :focus-visible {
     outline: 1px solid var(--color-accent);
     outline-offset: 3px;
+  }
+
+  #main-content:focus:not(:focus-visible) {
+    outline: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -492,6 +503,45 @@ a.surface-card:focus-visible {
 .card-row:hover,
 .card-row:focus-visible {
   background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Skip link — visually hidden until keyboard focus, then floats above the
+   NeoBar so keyboard readers can bypass the header directly to #main-content.
+   ────────────────────────────────────────────────────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: var(--neobar-top);
+  left: var(--neobar-side);
+  z-index: 60;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--color-rule);
+  overflow: visible;
+  clip-path: none;
+  box-shadow: var(--shadow-lift);
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
