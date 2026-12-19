@@ -2,11 +2,11 @@ import Link from "next/link";
 
 import {
   type Collection,
-  type Entry,
   type Shelf,
+  type ShelfEntry,
   formatDate,
   groupByShelf,
-} from "@/lib/content";
+} from "@/lib/shelf";
 
 /**
  * Shelf marks. The image carries the character of each shelf; the bilingual
@@ -52,7 +52,7 @@ export function ShelfRows({
   entries,
   collection,
 }: {
-  entries: Entry[];
+  entries: ShelfEntry[];
   collection: Collection;
 }) {
   if (entries.length === 0) {
@@ -107,7 +107,7 @@ export function ShelfRows({
   );
 }
 
-function EntryRow({ entry, index }: { entry: Entry; index: number }) {
+function EntryRow({ entry, index }: { entry: ShelfEntry; index: number }) {
   const detail = [entry.status, entry.venue].filter(Boolean).join(" · ");
 
   return (

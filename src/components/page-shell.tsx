@@ -11,12 +11,18 @@ export function PageShell({
    * narrower measure than the picture-led ones, which need the full width.
    */
   measure = "cover",
+  /**
+   * Lets a quiet control bar (such as the topic index strip) sit flush under
+   * the masthead's hairline rule instead of below the default top padding.
+   */
+  flushTop = false,
   children,
 }: {
   kicker: string;
   title: string;
   titleZh?: string;
   measure?: "cover" | "index";
+  flushTop?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -40,7 +46,13 @@ export function PageShell({
         ) : null}
       </header>
 
-      <div className="reveal reveal-1 py-14 lg:py-20">{children}</div>
+      <div
+        className={`reveal reveal-1 ${
+          flushTop ? "pb-14 lg:pb-20" : "py-14 lg:py-20"
+        }`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
