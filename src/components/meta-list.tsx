@@ -2,7 +2,7 @@ import clsx from "clsx";
 
 export type MetaItem = {
   term: string;
-  desc: string;
+  desc: React.ReactNode;
   href?: string;
 };
 
