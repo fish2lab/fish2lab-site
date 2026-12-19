@@ -54,9 +54,10 @@ html[data-sukima] [data-wc-tone='wall'] {
   --wc-bg: var(--wc-k-paper);
   --wc-fg: var(--wc-k-ink);
   --wc-fg-2: var(--wc-k-g3);
-  --wc-fg-3: var(--wc-k-g2);
+  --wc-fg-3: #68635a;
   --wc-line: var(--wc-k-ink);
   --wc-line-soft: rgba(22, 20, 18, 0.16);
+  --wc-control-border: rgba(22, 20, 18, 0.52);
   --wc-tint: rgba(22, 20, 18, 0.06);
   --wc-accent: var(--wc-k-plum);
   --wc-on-accent: var(--wc-k-paper);
@@ -99,9 +100,10 @@ html[data-sukima][data-theme='dark'] [data-wc-tone] {
   --wc-bg: var(--wc-k-ink);
   --wc-fg: var(--wc-k-paper);
   --wc-fg-2: var(--wc-k-g1);
-  --wc-fg-3: var(--wc-k-g2);
+  --wc-fg-3: #969085;
   --wc-line: var(--wc-k-paper);
   --wc-line-soft: rgba(235, 229, 216, 0.2);
+  --wc-control-border: rgba(235, 229, 216, 0.50);
   --wc-tint: rgba(235, 229, 216, 0.08);
   --wc-accent: #b7a3cb;
   --wc-on-accent: var(--wc-k-ink);

@@ -53,7 +53,7 @@
   width: 1rem;
   height: 1rem;
   margin-left: 0.15rem;
-  border: 1px solid var(--wc-line-soft);
+  border: 1px solid var(--wc-control-border);
   font-size: 0.9rem;
 }
 
