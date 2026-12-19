@@ -435,14 +435,14 @@ export default function MagicGallery(): ReactNode {
           {showInfo && bubbleAnchor && stageSize ? (
             <SpeechBubble
               id={bubbleId}
-              label={`八云紫的讲解：{title}`}
+              label={`八云紫的讲解：${title}`}
               place={placeBubble(bubbleAnchor, stageSize.w, stageSize.h, narrow)}
               maxBottom={narrow ? null : stageSize.h}
               onClose={closeBubble}
               pop={motionOK}
               closeLabel={'Close'}
               seed={51 + index * 13}>
-              <h3 className={styles.bubbleTitle}>{title}</h3>
+              <h2 className={styles.bubbleTitle}>{title}</h2>
               <div className={styles.bubbleSubtitle}>{getArtworkSubtitle(centerItem)}</div>
               <p className={styles.bubbleText}>“{getArtworkDescription(centerItem)}”</p>
               <div className={styles.bubbleArtist}>— {centerItem.artist}</div>
