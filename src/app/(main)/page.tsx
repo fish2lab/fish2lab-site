@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import Link from "next/link";
 
-import { AsciiOcean } from "@/components/ascii-sharks/react";
+import { HomeOcean } from "@/components/home-ocean";
 
 import { CollectionCard, LinkRow } from "@/components/card";
 import { ContactLinks } from "@/components/contact-links";
@@ -84,7 +84,7 @@ export default function HomePage() {
         }}
       />
       {/* Fixed under the whole page; the sections below scroll over it. */}
-      <AsciiOcean theme="light" className={geistMono.className} />
+      <HomeOcean className={geistMono.className} />
 
       {/* ── Hero ───────────────────────────────────────────────────────── */}
       <section className="mx-auto flex min-h-[calc(100svh-var(--neobar-space))] max-w-(--measure-cover) flex-col px-6 lg:px-10">
