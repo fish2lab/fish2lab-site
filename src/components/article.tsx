@@ -136,6 +136,7 @@ export function Article({ entry }: { entry: Entry }) {
                   height={frame.height}
                   alt={`${entry.title} — ${index + 1}`}
                   loading={index < 2 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : undefined}
                   decoding="async"
                 />
               </div>
@@ -144,7 +145,7 @@ export function Article({ entry }: { entry: Entry }) {
               {frame.width > PREVIEW_MAX ? (
                 <figcaption className="label-caps self-end">
                   <a
-                    href={frame.src}
+                    href={frame.originalSrc ?? frame.src}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-colors duration-300 hover:text-ink"

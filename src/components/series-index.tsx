@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { EagerImg } from "@/components/eager-img";
 import { type Entry } from "@/lib/content";
 import { COLLECTION_SITES } from "@/lib/routes";
 import { SERIES_FRAMES } from "@/lib/series-frames.generated";
@@ -17,13 +18,26 @@ export function SeriesIndex({ entries }: { entries: Entry[] }) {
   return (
     <div className="flex flex-col gap-20 lg:gap-28">
       {entries.map((entry, index) => (
-        <SeriesRow key={entry.slug} entry={entry} flipped={index % 2 === 1} />
+        <SeriesRow
+          key={entry.slug}
+          entry={entry}
+          flipped={index % 2 === 1}
+          priority={index === 0}
+        />
       ))}
     </div>
   );
 }
 
-function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
+function SeriesRow({
+  entry,
+  flipped,
+  priority,
+}: {
+  entry: Entry;
+  flipped: boolean;
+  priority: boolean;
+}) {
   const frame = SERIES_FRAMES[entry.slug]?.[0];
   const count = SERIES_FRAMES[entry.slug]?.length ?? 0;
   const href = `${COLLECTION_SITES[entry.collection].basePath}/${entry.slug}`;
@@ -36,16 +50,30 @@ function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
           className={`block ${flipped ? "lg:order-2" : "lg:order-1"}`}
         >
           <div className="framed aspect-4/3">
-            <img
-              src={frame.src}
-              srcSet={frame.srcSet}
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              width={frame.width}
-              height={frame.height}
-              alt={`${entry.title} — ${entry.titleZh ?? ""}`}
-              loading="lazy"
-              decoding="async"
-            />
+            {priority ? (
+              <EagerImg
+                src={frame.src}
+                srcSet={frame.srcSet}
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                width={frame.width}
+                height={frame.height}
+                alt={`${entry.title} — ${entry.titleZh ?? ""}`}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+              />
+            ) : (
+              <img
+                src={frame.src}
+                srcSet={frame.srcSet}
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                width={frame.width}
+                height={frame.height}
+                alt={`${entry.title} — ${entry.titleZh ?? ""}`}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
           </div>
         </Link>
       ) : null}
