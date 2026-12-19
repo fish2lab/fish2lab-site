@@ -37,7 +37,7 @@ const SERIES_ROOT = path.join(PUBLIC_DIR, "images/series");
 const SUKIMA_DIGITAL_ROOT = path.join(PUBLIC_DIR, "images/sukima/digital");
 const MAX_ORIGINAL = 2560;
 const IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
-const VARIANT_RE = /_(800|1600|2560)\.webp$/;
+const VARIANT_RE = /_(800|1200|1600|2000|2560)\.webp$/;
 const SUKIMA_ARCHIVAL_EXTS = new Set([".png", ".jpg", ".jpeg"]);
 
 const MIME_TYPES = {

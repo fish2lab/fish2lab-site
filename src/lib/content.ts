@@ -54,6 +54,8 @@ export type Entry = {
   legacy: boolean;
   /** Photography: cover image path under /public. */
   cover?: string;
+  /** Photography: per-frame alt text keyed by frame filename or stem. */
+  frameAlts?: Record<string, string>;
   /** Photography: where it was shot. */
   location?: string;
   /** Research: current state of the project. */
@@ -81,6 +83,21 @@ function normaliseDate(value: unknown, source: string): string {
   }
 
   return iso;
+}
+
+function parseFrameAlts(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const entries: [string, string][] = [];
+  for (const [key, rawAlt] of Object.entries(value)) {
+    if (typeof rawAlt !== "string") continue;
+    const alt = spaceCjk(rawAlt.trim());
+    if (alt) entries.push([String(key), alt]);
+  }
+
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
 function readCollection(collection: Collection): Entry[] {
@@ -116,6 +133,7 @@ function readCollection(collection: Collection): Entry[] {
         draft: Boolean(data.draft ?? false),
         legacy: Boolean(data.legacy ?? false),
         cover: data.cover ? String(data.cover) : undefined,
+        frameAlts: parseFrameAlts(data.frameAlts),
         location: data.location ? spaceCjk(String(data.location)) : undefined,
         status: data.status ? spaceCjk(String(data.status)) : undefined,
         venue: data.venue ? spaceCjk(String(data.venue)) : undefined,
@@ -124,10 +142,10 @@ function readCollection(collection: Collection): Entry[] {
     });
 }
 
-const entriesCache = new Map<Collection, Entry[]>();
+const entriesCache = new Map<Collection, readonly Entry[]>();
+const entryBySlugCache = new Map<Collection, ReadonlyMap<string, Entry>>();
 
-/** Newest first. Drafts are dropped outside of `next dev`. */
-export function getEntries(collection: Collection): Entry[] {
+function loadCollection(collection: Collection): readonly Entry[] {
   const isDev = process.env.NODE_ENV === "development";
   if (!isDev) {
     const cached = entriesCache.get(collection);
@@ -140,21 +158,40 @@ export function getEntries(collection: Collection): Entry[] {
 
   if (!isDev) {
     entriesCache.set(collection, entries);
+    entryBySlugCache.set(
+      collection,
+      new Map(entries.map((entry) => [entry.slug, entry])),
+    );
   }
 
   return entries;
+}
+
+/** Newest first. Drafts are dropped outside of `next dev`. */
+export function getEntries(collection: Collection): Entry[] {
+  const entries = loadCollection(collection);
+  return process.env.NODE_ENV === "development"
+    ? (entries as Entry[])
+    : [...entries];
 }
 
 export function getEntry(
   collection: Collection,
   slug: string,
 ): Entry | undefined {
-  return getEntries(collection).find((entry) => entry.slug === slug);
+  if (process.env.NODE_ENV !== "development") {
+    if (!entryBySlugCache.has(collection)) {
+      loadCollection(collection);
+    }
+    return entryBySlugCache.get(collection)?.get(slug);
+  }
+
+  return loadCollection(collection).find((entry) => entry.slug === slug);
 }
 
 /** The single most recent entry, for the home page cards. */
 export function getLatestEntry(collection: Collection): Entry | undefined {
-  return getEntries(collection)[0];
+  return loadCollection(collection)[0];
 }
 
 /** Groups entries by year for the timeline index pages. */

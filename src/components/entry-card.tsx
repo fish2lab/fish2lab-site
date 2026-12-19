@@ -59,7 +59,7 @@ export function EntryCard({ entry, index }: { entry: ShelfEntry; index: number }
           ) : null}
 
           <p className="label-caps mt-5 flex items-center gap-3 transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
-            Read <span className="cta-arrow">→</span>
+            Read <span aria-hidden="true" className="cta-arrow">→</span>
           </p>
         </div>
       </div>

@@ -94,7 +94,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <a href="#main-content" className="skip-link">
-          Skip to main content
+          跳到正文
         </a>
         {children}
       </body>

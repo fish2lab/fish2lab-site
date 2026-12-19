@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GroundedImg } from "@/components/grounded-img";
 import { type Entry } from "@/lib/content";
 import { COLLECTION_SITES } from "@/lib/routes";
 import { SERIES_FRAMES } from "@/lib/series-frames.generated";
@@ -17,37 +18,47 @@ export function SeriesIndex({ entries }: { entries: Entry[] }) {
   return (
     <div className="flex flex-col gap-20 lg:gap-28">
       {entries.map((entry, index) => (
-        <SeriesRow key={entry.slug} entry={entry} flipped={index % 2 === 1} />
+        <SeriesRow
+          key={entry.slug}
+          entry={entry}
+          flipped={index % 2 === 1}
+          priority={index === 0}
+        />
       ))}
     </div>
   );
 }
 
-function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
+function SeriesRow({
+  entry,
+  flipped,
+  priority,
+}: {
+  entry: Entry;
+  flipped: boolean;
+  priority: boolean;
+}) {
   const frame = SERIES_FRAMES[entry.slug]?.[0];
   const count = SERIES_FRAMES[entry.slug]?.length ?? 0;
   const href = `${COLLECTION_SITES[entry.collection].basePath}/${entry.slug}`;
 
   return (
-    <article className="group grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+    <article className="group relative grid items-center gap-8 transition-shadow has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-accent has-[:focus-visible]:ring-offset-8 has-[:focus-visible]:ring-offset-paper lg:grid-cols-2 lg:gap-16">
       {frame ? (
-        <Link
-          href={href}
-          className={`block ${flipped ? "lg:order-2" : "lg:order-1"}`}
+        <div
+          className={`${flipped ? "lg:order-2" : "lg:order-1"}`}
         >
-          <div className="framed aspect-4/3">
-            <img
-              src={frame.src}
-              srcSet={frame.srcSet}
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              width={frame.width}
-              height={frame.height}
-              alt={`${entry.title} — ${entry.titleZh ?? ""}`}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </Link>
+          <GroundedImg frameClassName="framed aspect-4/3"
+            src={frame.src}
+            srcSet={frame.srcSet}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            width={frame.width}
+            height={frame.height}
+            alt=""
+            loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined}
+            decoding="async"
+          />
+        </div>
       ) : null}
 
       <div
@@ -69,7 +80,7 @@ function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
           <h2 className="font-serif text-series leading-tight md:text-2xl">
             <Link
               href={href}
-              className="transition-colors duration-300 group-hover:text-accent"
+              className="transition-colors duration-300 after:absolute after:inset-0 after:z-[1] group-hover:text-accent focus-visible:text-accent"
             >
               {entry.title}
             </Link>
@@ -87,12 +98,12 @@ function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
           </p>
         ) : null}
 
-        <Link
-          href={href}
-          className="label-sm flex items-center gap-2 self-start pt-1 transition-colors duration-300 hover:text-ink"
-        >
-          View series / 查看系列 <span className="cta-arrow">→</span>
-        </Link>
+        <p className="label-sm flex items-center gap-2 self-start pt-1 transition-colors duration-300 group-hover:text-ink">
+          View series / 查看系列{" "}
+          <span aria-hidden="true" className="cta-arrow">
+            →
+          </span>
+        </p>
       </div>
     </article>
   );

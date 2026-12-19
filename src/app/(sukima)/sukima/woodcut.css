@@ -596,4 +596,5 @@ html[data-sukima] .footer::before {
    这里换成制品区自己那条导航（.sukima-bar 的内边距 + InkButton 的 44px 高，一行不换行时）。 */
 html[data-sukima] {
   --ifm-navbar-height: 56px;
+  scroll-padding-top: 0;
 }

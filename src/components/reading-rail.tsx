@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import type { TocItem } from "@/lib/reading";
 
@@ -22,6 +22,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
 
   const drawerShellRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const tocHeadingId = useId();
   const copyTimerRef = useRef<number | null>(null);
 
   const barFillRef = useRef<HTMLSpanElement>(null);
@@ -153,6 +154,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0 });
+    document.getElementById("article-title")?.focus({ preventScroll: true });
     setDrawerOpen(false);
   };
 
@@ -248,8 +250,10 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
         <p className={`reading-rail-title ${titleOn ? "is-on" : ""}`}>{title}</p>
 
         {toc.length > 0 ? (
-          <nav className="flex flex-col gap-3">
-            <p className="label-caps">Contents / 目录</p>
+          <nav className="flex flex-col gap-3" aria-labelledby={tocHeadingId}>
+            <p id={tocHeadingId} className="label-caps">
+              Contents / 目录
+            </p>
             <ol className="reading-tree">
               {toc.map((item, index) => {
                 if (item.depth === 3 && sectionOf[index] !== openSection) {
@@ -287,7 +291,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
           </button>
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0 })}
+            onClick={scrollToTop}
             className="reading-action"
           >
             <span aria-hidden="true">└</span>
@@ -295,6 +299,9 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
           </button>
         </div>
       </aside>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? "已复制链接" : ""}
+      </span>
     </>
   );
 }

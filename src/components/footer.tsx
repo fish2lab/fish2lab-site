@@ -27,6 +27,7 @@ export function Footer() {
 
         <nav
           aria-label="Footer"
+          lang="en"
           className="flex flex-col gap-8 sm:flex-row sm:gap-16"
         >
           <ul className="flex flex-col gap-2">
@@ -41,7 +42,7 @@ export function Footer() {
 
           {/* One site left: keep the two-row footprint the list had when
               Studio Phantasm was still here, so the column doesn't collapse. */}
-          <ul className="flex flex-col gap-2 sm:min-h-[3.9rem] sm:self-start sm:justify-center">
+          <ul lang="zh-CN" className="flex flex-col gap-2 sm:min-h-[3.9rem] sm:self-start sm:justify-center">
             {elsewhere.map(({ label, href }) => (
               <li key={href}>
                 <a

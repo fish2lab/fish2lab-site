@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import Link from "next/link";
 
-import { AsciiOcean } from "@/components/ascii-sharks/react";
+import { HomeOcean } from "@/components/home-ocean";
 
 import { CollectionCard, LinkRow } from "@/components/card";
 import { ContactLinks } from "@/components/contact-links";
@@ -85,10 +85,13 @@ export default function HomePage() {
         }}
       />
       {/* Fixed under the whole page; the sections below scroll over it. */}
-      <AsciiOcean theme="light" className={geistMono.className} />
+      <HomeOcean className={geistMono.className} />
 
       {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <section className="mx-auto flex min-h-[calc(100svh-var(--neobar-space))] max-w-(--measure-cover) flex-col px-6 lg:px-10">
+      <section
+        data-ocean-visible
+        className="mx-auto flex min-h-[calc(100svh-var(--neobar-space))] max-w-(--measure-cover) flex-col px-6 lg:px-10"
+      >
         <div className="flex flex-1 flex-col items-center justify-center gap-8 py-16 text-center">
           <span className="hero-mark reveal w-40 sm:w-48 md:w-56">
             <EagerImg
@@ -98,22 +101,23 @@ export default function HomePage() {
               width={534}
               height={534}
               alt="A whale spouting a fish — the fish²lab mark"
+              lang="en"
               fetchPriority="high"
               decoding="async"
             />
           </span>
 
           <div className="reveal reveal-1 flex max-w-3xl flex-col items-center gap-5">
-            <p className="kicker">
+            <p lang="en" className="kicker">
               fish²lab · Portfolio · Research · Blog
             </p>
-            <h1 className="font-serif text-3xl leading-display text-balance sm:text-4xl md:text-5xl">
+            <h1 lang="en" className="font-serif text-3xl leading-display text-balance sm:text-4xl md:text-5xl">
               {SITE_VISION}
             </h1>
           </div>
 
-          <p className="reveal reveal-2 label-caps">
-            by {SITE_AUTHOR.nameZh} in Beijing
+          <p lang="en" className="reveal reveal-2 label-caps">
+            by <span lang="zh-CN">{SITE_AUTHOR.nameZh}</span> in Beijing
           </p>
         </div>
 
@@ -166,7 +170,10 @@ export default function HomePage() {
       </section>
 
       {/* ── Who, and where else ─────────────────────────────────────────── */}
-      <section className="mx-auto max-w-(--measure-cover) px-6 py-20 sm:py-24 lg:px-10">
+      <section
+        data-ocean-visible
+        className="mx-auto max-w-(--measure-cover) px-6 py-20 sm:py-24 lg:px-10"
+      >
         <div className="scroll-reveal grid items-stretch gap-5 md:grid-cols-2 lg:gap-6">
           {/* Left: about me — a whole-card link, so it lifts like the three
               collection cards above it. */}
@@ -174,7 +181,7 @@ export default function HomePage() {
             href="/about"
             className="card-link surface-card group flex flex-col gap-7 bg-surface p-7 sm:p-9"
           >
-            <p className="kicker">About / 关于我</p>
+            <p className="kicker"><span lang="en">About</span> / 关于我</p>
 
             <div className="flex items-start gap-5 sm:gap-6">
               <img
@@ -194,7 +201,7 @@ export default function HomePage() {
                   {SITE_AUTHOR.nameZh}
                 </p>
                 <p className="mt-3 text-sm text-ink-soft">
-                  {ABOUT.role}
+                  <span lang="en">{ABOUT.role}</span>
                   <span className="mt-0.5 block text-muted">
                     {ABOUT.roleZh}
                   </span>
@@ -209,7 +216,7 @@ export default function HomePage() {
             </p>
 
             <MetaList
-              variant="inline"
+              variant="inline" lang="en"
               className="mt-auto"
               items={[
                 { term: "Affiliation", desc: ABOUT.affiliation },
@@ -219,7 +226,7 @@ export default function HomePage() {
             />
 
             <p className="label-caps flex items-baseline justify-between gap-3">
-              <span>Read the full page</span>
+              <span lang="en">Read the full page</span>
               <span aria-hidden="true" className="cta-arrow shrink-0">
                 →
               </span>
@@ -229,10 +236,10 @@ export default function HomePage() {
           {/* Right: everywhere else, my own sites and other people's, at the
               same weight. */}
           <section className="surface-card flex flex-col gap-7 bg-surface p-7 sm:p-9">
-            <p className="kicker">Elsewhere / 别处</p>
+            <p className="kicker"><span lang="en">Elsewhere</span> / 别处</p>
 
             <div>
-              <h2 className="font-serif text-2xl leading-tight sm:text-3xl">
+              <h2 lang="en" className="font-serif text-2xl leading-tight sm:text-3xl">
                 Other places I keep
               </h2>
             </div>
@@ -252,7 +259,7 @@ export default function HomePage() {
 
               <LinkRow
                 href="/friends"
-                label="Friends · 友情链接"
+                label={<><span lang="en">Friends</span> · 友情链接</>}
                 note="心贤的鱼缸"
               />
 

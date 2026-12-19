@@ -29,11 +29,13 @@ const ASSETS_URL = (
 ).replace(/\/+$/, "");
 
 /** Variants the srcset is built from, ascending. */
-const STEPS = [800, 1600, 2560];
+const STEPS = [800, 1200, 1600, 2000, 2560];
 /** Widest original kept in static assets; anything larger is offloaded to R2. */
 const MAX_ORIGINAL = STEPS[STEPS.length - 1];
+/** Widest fallback `src` for crawlers, sitemaps, and non-srcset clients. */
+const FALLBACK_MAX = 1600;
 
-const VARIANT_RE = /_(800|1600|2560)\.webp$/;
+const VARIANT_RE = new RegExp(`_(${STEPS.join("|")})\\.webp$`);
 const byNatural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 
 /**
@@ -59,11 +61,16 @@ function readExistingManifest(filePath) {
     const heightMatch = /height:\s*(\d+)/.exec(line);
     if (!srcMatch || !widthMatch || !heightMatch) continue;
 
+    const fileNameMatch = /fileName:\s*"([^"]+)"/.exec(line);
     const originalSrcMatch = /originalSrc:\s*"([^"]+)"/.exec(line);
-    const refPath = originalSrcMatch ? originalSrcMatch[1] : srcMatch[1];
+    const refPath = fileNameMatch
+      ? fileNameMatch[1]
+      : originalSrcMatch
+        ? originalSrcMatch[1]
+        : srcMatch[1];
     const stem = path
       .basename(refPath, ".webp")
-      .replace(/_(800|1600|2560)$/, "");
+      .replace(new RegExp(`_(${STEPS.join("|")})$`), "");
 
     map.set(`${currentSeries}/${stem}`, {
       width: Number(widthMatch[1]),
@@ -126,27 +133,31 @@ for (const id of fs.readdirSync(ROOT).sort()) {
         (step) => `${base}_${step}.webp ${step}w`,
       );
 
-      if (width > MAX_ORIGINAL) {
-        const fallbackStep =
-          presentSteps[presentSteps.length - 1] ?? MAX_ORIGINAL;
-        series[id].push({
-          src: `${base}_${fallbackStep}.webp`,
-          srcSet: candidates.join(", "),
-          originalSrc: `${ASSETS_URL}${base}.webp`,
-          width,
-          height,
-          portrait: height > width,
-        });
-      } else {
+      if (width <= MAX_ORIGINAL) {
         candidates.push(`${base}.webp ${width}w`);
-        series[id].push({
-          src: `${base}.webp`,
-          srcSet: candidates.join(", "),
-          width,
-          height,
-          portrait: height > width,
-        });
       }
+
+      const fallbackStep = [...presentSteps]
+        .reverse()
+        .find((step) => step <= FALLBACK_MAX);
+      const src =
+        width > FALLBACK_MAX && fallbackStep
+          ? `${base}_${fallbackStep}.webp`
+          : width > MAX_ORIGINAL
+            ? `${base}_${presentSteps[presentSteps.length - 1] ?? MAX_ORIGINAL}.webp`
+            : `${base}.webp`;
+
+      series[id].push({
+        fileName: `${stem}.webp`,
+        src,
+        ...(width > MAX_ORIGINAL
+          ? { originalSrc: `${ASSETS_URL}${base}.webp` }
+          : {}),
+        srcSet: candidates.join(", "),
+        width,
+        height,
+        portrait: height > width,
+      });
       continue;
     }
 
@@ -159,6 +170,9 @@ for (const id of fs.readdirSync(ROOT).sort()) {
     if (presentSteps.length === 0) continue;
 
     const largestStep = presentSteps[presentSteps.length - 1];
+    const fallbackStep =
+      [...presentSteps].reverse().find((step) => step <= FALLBACK_MAX) ??
+      largestStep;
     const srcSet = presentSteps
       .map((step) => `${base}_${step}.webp ${step}w`)
       .join(", ");
@@ -166,9 +180,10 @@ for (const id of fs.readdirSync(ROOT).sort()) {
 
     if (prev && prev.width > MAX_ORIGINAL) {
       series[id].push({
-        src: `${base}_${largestStep}.webp`,
-        srcSet,
+        fileName: `${stem}.webp`,
+        src: `${base}_${fallbackStep}.webp`,
         originalSrc: `${ASSETS_URL}${base}.webp`,
+        srcSet,
         width: prev.width,
         height: prev.height,
         portrait: prev.height > prev.width,
@@ -180,7 +195,8 @@ for (const id of fs.readdirSync(ROOT).sort()) {
         `  ! ${id}/${stem}: missing original and prior manifest entry; falling back to ${largestStep}w metadata`,
       );
       series[id].push({
-        src: `${base}_${largestStep}.webp`,
+        fileName: `${stem}.webp`,
+        src: `${base}_${fallbackStep}.webp`,
         srcSet,
         width,
         height,
@@ -199,8 +215,9 @@ const lines = [
   "",
   "export type Frame = {",
   "  src: string;",
-  "  srcSet: string;",
+  "  fileName: string;",
   "  originalSrc?: string;",
+  "  srcSet: string;",
   "  width: number;",
   "  height: number;",
   "  portrait: boolean;",
@@ -216,7 +233,7 @@ for (const [id, frames] of Object.entries(series)) {
       ? ` originalSrc: ${JSON.stringify(f.originalSrc)},`
       : "";
     lines.push(
-      `    { src: "${f.src}", srcSet: ${JSON.stringify(f.srcSet)},${originalField} width: ${f.width}, height: ${f.height}, portrait: ${f.portrait} },`,
+      `    { src: ${JSON.stringify(f.src)}, fileName: ${JSON.stringify(f.fileName)},${originalField} srcSet: ${JSON.stringify(f.srcSet)}, width: ${f.width}, height: ${f.height}, portrait: ${f.portrait} },`,
     );
   }
   lines.push("  ],");

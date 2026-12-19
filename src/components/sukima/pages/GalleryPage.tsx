@@ -353,7 +353,7 @@ export default function MagicGallery(): ReactNode {
   };
 
   const slots = view.from !== null ? [view.from, view.pos] : [view.pos];
-  const viewDetails = 'View Details';
+  const viewDetails = '查看详情';
   const title = getArtworkTitle(centerItem);
 
   return (
@@ -420,7 +420,7 @@ export default function MagicGallery(): ReactNode {
 
           <YukariStand
             src={'/images/sukima/shop/yukari.webp'}
-            alt={'Yukari Yakumo'}
+            alt={'八云紫'}
             label={'听八云紫讲解这幅画'}
             expanded={showInfo}
             controls={bubbleId}
@@ -447,7 +447,7 @@ export default function MagicGallery(): ReactNode {
               maxBottom={narrow ? null : stageSize.h}
               onClose={closeBubble}
               pop={motionOK}
-              closeLabel={'Close'}
+              closeLabel={'关闭'}
               seed={51 + index * 13}>
               <h2 className={styles.bubbleTitle}>{title}</h2>
               <div className={styles.bubbleSubtitle}>{getArtworkSubtitle(centerItem)}</div>
@@ -463,7 +463,7 @@ export default function MagicGallery(): ReactNode {
             dir="prev"
             seed={71}
             className={styles.navPrev}
-            label={'Previous artwork'}
+            label={'上一幅作品'}
             onClick={handlePrev}
             onPointerEnter={prefetch}
             onFocus={prefetch}
@@ -472,7 +472,7 @@ export default function MagicGallery(): ReactNode {
             dir="next"
             seed={83}
             className={styles.navNext}
-            label={'Next artwork'}
+            label={'下一幅作品'}
             onClick={handleNext}
             onPointerEnter={prefetch}
             onFocus={prefetch}

@@ -15,7 +15,7 @@ export default function MainLayout({
           reserves its own clearance instead. The ViewTransition wraps the
           page, not the chrome: every route change crossfades the content
           while the bar and footer hold still. */}
-      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-1 pt-(--neobar-space)">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-(--neobar-space)">
         <ViewTransition name="page">{children}</ViewTransition>
       </main>
       <Footer />

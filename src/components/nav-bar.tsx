@@ -121,7 +121,7 @@ export function NavBar() {
 
   return (
     <header className="neobar-shell">
-      <nav ref={panelRef} aria-label="Primary">
+      <nav ref={panelRef} aria-label="Primary" lang="en">
         <div className="neobar grid h-(--neobar-height) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 sm:px-5">
           {/* Not a `.link` — the wordmark should never carry the nav's
               current-page rule, which would read as a stray underline. */}
@@ -183,7 +183,7 @@ export function NavBar() {
             into the page. */}
         <div
           ref={mobileNavRef}
-          id="mobile-nav"
+          id="mobile-nav" lang="zh-CN"
           hidden={!open}
           className="neobar neobar-solid mt-2 max-h-[calc(100dvh-var(--neobar-space)-1.25rem)] overflow-y-auto overscroll-contain sm:hidden"
         >
@@ -201,7 +201,7 @@ export function NavBar() {
                   }`}
                 >
                   <span className="font-serif text-lg">{labelZh}</span>
-                  <span className="label-caps">{label}</span>
+                  <span lang="en" className="label-caps">{label}</span>
                 </Link>
               </li>
             ))}

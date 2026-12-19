@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Comments } from "@/components/comments";
-import { EagerImg } from "@/components/eager-img";
+import { GroundedImg } from "@/components/grounded-img";
 import { Mdx } from "@/components/mdx";
 import { type MetaItem, MetaList } from "@/components/meta-list";
 import { ReadingRail } from "@/components/reading-rail";
@@ -62,7 +62,7 @@ export function Article({ entry }: { entry: Entry }) {
       term: "Works / 作品",
       desc: frames.length ? `${frames.length} works` : undefined,
     },
-  ].filter((item): item is MetaItem => Boolean(item.desc));
+  ].filter((item): item is { term: string; desc: string } => Boolean(item.desc));
 
   return (
     <article className={isWriting ? "article-grid" : "flex flex-col"}>
@@ -77,12 +77,21 @@ export function Article({ entry }: { entry: Entry }) {
           href={back.href}
           className="label-caps group flex items-center gap-2 self-start transition-colors hover:text-ink"
         >
-          <span className="cta-arrow inline-block rotate-180">→</span>
+          <span
+            aria-hidden="true"
+            className="cta-arrow inline-block rotate-180"
+          >
+            →
+          </span>
           {back.label}
         </Link>
 
         <div className="flex flex-col gap-2">
-          <h1 className="font-serif text-3xl leading-tight tracking-wide md:text-4xl">
+          <h1
+            id="article-title"
+            tabIndex={-1}
+            className="font-serif text-3xl leading-tight tracking-wide md:text-4xl"
+          >
             {entry.title}
           </h1>
           {entry.titleZh ? (
@@ -113,20 +122,21 @@ export function Article({ entry }: { entry: Entry }) {
         <div className="reveal reveal-2 flex flex-col gap-8 sm:gap-12">
           {frames.map((frame, index) => (
             <figure key={frame.src} className="m-0 flex flex-col gap-2">
-              <div className="framed">
-                {/* The first two frames load eagerly; EagerImg keeps that
-                    from leaking a preload into pages that merely link here. */}
-                <EagerImg
-                  src={frame.src}
-                  srcSet={frame.srcSet}
-                  sizes="(min-width: 1024px) 62rem, 100vw"
-                  width={frame.width}
-                  height={frame.height}
-                  alt={`${entry.title} — ${index + 1}`}
-                  loading={index < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              </div>
+              {/* The first two frames load eagerly; GroundedImg is a client
+                  component so that does not leak a preload into pages that
+                  merely link here, and stops the shimmer once loaded. */}
+              <GroundedImg
+                frameClassName="framed"
+                src={frame.src}
+                srcSet={frame.srcSet}
+                sizes="(min-width: 1024px) 62rem, 100vw"
+                width={frame.width}
+                height={frame.height}
+                alt={entry.frameAlts?.[frame.fileName] ?? `${entry.title} — ${index + 1}`}
+                loading={index < 2 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : undefined}
+                decoding="async"
+              />
               {/* The gallery shows local previews; frames offloaded at full size
                   (the GFX100s's 100 MP) link out to their R2 original for pixel-peeping. */}
               {frame.originalSrc ? (
@@ -137,7 +147,8 @@ export function Article({ entry }: { entry: Entry }) {
                     rel="noopener noreferrer"
                     className="transition-colors duration-300 hover:text-ink"
                   >
-                    {Math.round((frame.width * frame.height) / 1e6)} MP 全尺寸 ↗
+                    {Math.round((frame.width * frame.height) / 1e6)} MP 全尺寸{" "}
+                    <span aria-hidden="true">↗</span>
                   </a>
                 </figcaption>
               ) : null}

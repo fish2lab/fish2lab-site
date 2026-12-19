@@ -14,7 +14,7 @@ export function PageShell({
   bodyClassName,
   children,
 }: {
-  kicker: string;
+  kicker: React.ReactNode;
   title: string;
   titleZh?: string;
   measure?: "cover" | "index";

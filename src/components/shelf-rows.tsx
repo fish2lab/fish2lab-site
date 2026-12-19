@@ -78,7 +78,6 @@ export function ShelfRows({
                   width={534}
                   height={534}
                   alt=""
-                  aria-hidden="true"
                   loading="lazy"
                   decoding="async"
                   className="size-7 shrink-0 sm:size-14"
