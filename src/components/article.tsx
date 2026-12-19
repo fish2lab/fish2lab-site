@@ -108,7 +108,7 @@ export function Article({ entry }: { entry: Entry }) {
         </div>
       ) : null}
 
-      <div id="article-body" className="reveal reveal-1 prose py-12">
+      <div id="article-body" className="reveal reveal-1 py-12">
         <Mdx source={entry.body} />
       </div>
 

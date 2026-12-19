@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import rehypeCjkSpacing from "@/lib/cjk-spacing";
 import rehypeCjkQuotes from "@/lib/rehype-cjk-quotes";
 
-function ContentImage({
+function GroundedImage({
   src,
   alt = "",
   width,
@@ -37,10 +37,36 @@ function ContentImage({
   );
 }
 
+type ContentImageProps = React.ComponentProps<"img"> & {
+  caption?: string;
+};
+
+function ContentImage({
+  src,
+  alt = "",
+  caption,
+  ...props
+}: ContentImageProps) {
+  if (typeof src !== "string") return null;
+
+  const captionText = (caption !== undefined ? caption : alt).trim();
+
+  if (!captionText) {
+    return <GroundedImage src={src} alt={alt} {...props} />;
+  }
+
+  return (
+    <figure>
+      <GroundedImage src={src} alt={alt} {...props} />
+      <figcaption>{captionText}</figcaption>
+    </figure>
+  );
+}
+
 /**
- * Typography lives in the `.prose` class in globals.css. The only override
- * that isn't pure typography is swapping in framework-aware primitives
- * (next/link) and grounding pictures with .plate-ground.
+ * Typography lives in the `.prose` class in globals.css. The only overrides
+ * that aren't pure typography are framework-aware primitives (next/link),
+ * grounding pictures with .plate-ground, and scrolling wide tables.
  */
 const components = {
   a: ({ href = "", ...props }: React.ComponentProps<"a">) => {
@@ -53,7 +79,13 @@ const components = {
     );
   },
 
-  img: ContentImage,
+  table: (props: React.ComponentProps<"table">) => (
+    <div className="prose-table">
+      <table {...props} />
+    </div>
+  ),
+
+  img: GroundedImage,
   ContentImage,
 };
 
