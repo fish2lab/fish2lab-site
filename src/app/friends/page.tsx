@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { MetaList } from "@/components/meta-list";
 import { PageShell } from "@/components/page-shell";
 import {
   friends,
@@ -81,12 +82,19 @@ export default function FriendsPage() {
 
           <h2 className="font-serif text-2xl">本站信息</h2>
 
-          <dl className="flex flex-col border-t border-rule">
-            <Row term="Name" desc={LINK_EXCHANGE.name} />
-            <Row term="URL" desc={LINK_EXCHANGE.url} href={LINK_EXCHANGE.url} />
-            <Row term="Avatar" desc={LINK_EXCHANGE.avatar} />
-            <Row term="Description" desc={LINK_EXCHANGE.description} />
-          </dl>
+          <MetaList
+            variant="tabular"
+            items={[
+              { term: "Name", desc: LINK_EXCHANGE.name },
+              {
+                term: "URL",
+                desc: LINK_EXCHANGE.url,
+                href: LINK_EXCHANGE.url,
+              },
+              { term: "Avatar", desc: LINK_EXCHANGE.avatar },
+              { term: "Description", desc: LINK_EXCHANGE.description },
+            ]}
+          />
 
           <p className="text-ink-soft">
             先在你的站上放好链接，然后把上面同样的四项发到{" "}
@@ -98,30 +106,5 @@ export default function FriendsPage() {
         </section>
       </div>
     </PageShell>
-  );
-}
-
-function Row({
-  term,
-  desc,
-  href,
-}: {
-  term: string;
-  desc: string;
-  href?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1 border-b border-rule py-3 last:border-b-0 sm:flex-row sm:items-baseline sm:gap-8">
-      <dt className="label-caps sm:w-32 sm:shrink-0">{term}</dt>
-      <dd className="min-w-0 text-sm break-words text-ink-soft">
-        {href ? (
-          <a href={href} className="link">
-            {desc}
-          </a>
-        ) : (
-          desc
-        )}
-      </dd>
-    </div>
   );
 }

@@ -1,10 +1,8 @@
-import Link from "next/link";
-
+import { EntryCard } from "@/components/entry-card";
 import {
   type Collection,
   type Entry,
   type Shelf,
-  formatDate,
   groupByShelf,
 } from "@/lib/content";
 
@@ -40,13 +38,13 @@ const MARKS: Record<
 };
 
 /**
- * Research and blog index — entries in shelves, each announced by a mark
- * in the left margin.
+ * Research and blog index — entries in shelves, each announced by a mark.
  *
- * The mark is sticky: it rides down the margin for as long as its own shelf
- * is on screen, parks under the NeoBar, and is pushed out by the next shelf's
- * mark. So the top-left corner always answers "what am I looking at" without
- * a heading ever being written down.
+ * Below `sm` (640px), the mark sits in a compact horizontal header strip above
+ * full-width cards so narrow screens do not lose a left gutter. From `sm` up,
+ * the mark moves into a sticky left-margin rail that rides down for as long as
+ * its own shelf is on screen, parks under the NeoBar, and is pushed out by the
+ * next shelf's mark.
  */
 export function ShelfRows({
   entries,
@@ -68,23 +66,24 @@ export function ShelfRows({
         return (
           <section
             key={shelf}
-            className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-7"
+            className="grid grid-cols-1 gap-y-3 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-7 sm:gap-y-0"
           >
-            {/* Full-height track for the mark to travel down. */}
+            {/* Horizontal header strip on mobile; full-height sticky track from sm up. */}
             <div>
-              <div className="sticky top-[calc(var(--neobar-space)+1rem)] flex flex-col items-center gap-2">
+              <div className="flex items-center gap-2.5 sm:sticky sm:top-[calc(var(--neobar-space)+1rem)] sm:flex-col sm:items-center sm:gap-2">
                 <img
                   src={`/images/mark/${file}_112.webp`}
                   srcSet={`/images/mark/${file}_112.webp 112w, /images/mark/${file}_224.webp 224w`}
-                  sizes="(min-width: 640px) 3.5rem, 2.25rem"
+                  sizes="(min-width: 640px) 3.5rem, 1.75rem"
                   width={534}
                   height={534}
-                  alt={`${mark.labelZh} · ${mark.labelEn}`}
+                  alt=""
+                  aria-hidden="true"
                   loading="lazy"
                   decoding="async"
-                  className="size-9 sm:size-14"
+                  className="size-7 shrink-0 sm:size-14"
                 />
-                <p className="label-caps hidden flex-col items-center leading-relaxed sm:flex">
+                <p className="label-caps flex items-center gap-1.5 leading-relaxed sm:flex-col sm:gap-0">
                   <span>{mark.labelZh}</span>
                   <span>· {mark.labelEn}</span>
                 </p>
@@ -93,7 +92,7 @@ export function ShelfRows({
 
             <div className="flex flex-col gap-5">
               {shelfEntries.map((entry, index) => (
-                <EntryRow
+                <EntryCard
                   key={entry.slug}
                   entry={entry}
                   index={offset + index}
@@ -104,48 +103,5 @@ export function ShelfRows({
         );
       })}
     </div>
-  );
-}
-
-function EntryRow({ entry, index }: { entry: Entry; index: number }) {
-  const detail = [entry.status, entry.venue].filter(Boolean).join(" · ");
-
-  return (
-    <Link
-      href={`/${entry.collection}/${entry.slug}`}
-      className="group relative block border border-rule p-5 transition-all duration-500 hover:border-ink/35 sm:p-6 lg:p-8"
-    >
-      <span className="label-caps absolute top-4 right-4 sm:top-5 sm:right-5 lg:top-7 lg:right-7">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-10">
-        {/* Even split: the narrower measure leaves a CJK title too little
-            room to set on two lines at anything less. */}
-        <div className="lg:w-1/2">
-          <p className="kicker mb-3">{formatDate(entry.date)}</p>
-          {/* Steps down on narrow screens: the mark's column plus the card's
-              own padding leaves a CJK title very little to work with. */}
-          <h2 className="pr-10 font-serif text-xl leading-tight transition-colors duration-300 group-hover:text-accent sm:text-2xl">
-            {entry.title}
-          </h2>
-          {detail ? <p className="label-caps mt-3">{detail}</p> : null}
-        </div>
-
-        {/* pr clears the index number sitting in the corner above. */}
-        <div className="lg:w-1/2 lg:border-l lg:border-rule lg:pr-10 lg:pl-8">
-          {entry.summary ? (
-            <p className="leading-relaxed text-ink-soft">{entry.summary}</p>
-          ) : null}
-
-          <p className="label-caps mt-5 flex items-center gap-3 transition-colors duration-300 group-hover:text-ink">
-            Read <span className="cta-arrow">→</span>
-          </p>
-        </div>
-      </div>
-
-      {/* Red rule wipes across the foot on hover — the diary's tell. */}
-      <span className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-500 ease-out group-hover:w-full" />
-    </Link>
   );
 }
