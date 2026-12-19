@@ -78,7 +78,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
     <>
       <div
         aria-hidden="true"
-        className={`reading-bar ${titleOn ? "is-on" : ""}`}
+        className={`reading-bar flex xl:hidden ${titleOn ? "is-on" : ""}`}
       >
         <span className="reading-bar-text">{activeText}</span>
         <span className="label-caps tabular-nums">
@@ -90,7 +90,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
         />
       </div>
 
-      <aside className="reading-rail" aria-label="文章导航">
+      <aside className="reading-rail hidden xl:flex" aria-label="文章导航">
         <p className={`reading-rail-title ${titleOn ? "is-on" : ""}`}>{title}</p>
 
         {toc.length > 0 ? (

@@ -106,7 +106,7 @@ export default function HomePage() {
             <p className="kicker">
               fish²lab · Portfolio · Research · Blog
             </p>
-            <h1 className="font-serif text-3xl leading-[1.15] text-balance sm:text-4xl md:text-5xl">
+            <h1 className="font-serif text-3xl leading-display text-balance sm:text-4xl md:text-5xl">
               {SITE_VISION}
             </h1>
           </div>
@@ -117,7 +117,7 @@ export default function HomePage() {
         </div>
 
         <p aria-hidden="true" className="flex flex-col items-center gap-4 pb-8">
-          <span className="font-mono text-xs tracking-[0.24em] uppercase text-ink-soft">
+          <span className="font-mono text-xs tracking-label-wide uppercase text-ink-soft">
             Dive / 向下
           </span>
           <span className="cue-line" />

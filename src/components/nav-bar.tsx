@@ -126,7 +126,7 @@ export function NavBar() {
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="link link-muted col-start-3 justify-self-end font-mono text-xs tracking-[0.14em] uppercase sm:hidden"
+            className="link link-muted col-start-3 justify-self-end font-mono text-xs tracking-label-tight uppercase sm:hidden"
           >
             {open ? "Close" : "Menu"}
           </button>
