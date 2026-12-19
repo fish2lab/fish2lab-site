@@ -4,6 +4,7 @@ import rehypeSlug from "rehype-slug";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
 
+import { GroundedImg } from "@/components/grounded-img";
 import rehypeCjkSpacing from "@/lib/cjk-spacing";
 import rehypeCjkQuotes from "@/lib/rehype-cjk-quotes";
 
@@ -22,18 +23,18 @@ function GroundedImage({
   /* .plate-ground lays the shimmering ground behind the picture while it
      loads — see "Image ground" in globals.css. */
   return (
-    <span className="plate-ground">
-      <img
-        src={src}
-        alt={alt}
-        width={intrinsicWidth}
-        height={intrinsicHeight}
-        loading="lazy"
-        decoding="async"
-        className="h-auto w-full"
-        {...props}
-      />
-    </span>
+    <GroundedImg
+      as="span"
+      frameClassName="plate-ground"
+      src={src}
+      alt={alt}
+      width={intrinsicWidth}
+      height={intrinsicHeight}
+      loading="lazy"
+      decoding="async"
+      className="h-auto w-full"
+      {...props}
+    />
   );
 }
 

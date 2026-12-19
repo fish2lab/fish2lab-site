@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Comments } from "@/components/comments";
-import { EagerImg } from "@/components/eager-img";
+import { GroundedImg } from "@/components/grounded-img";
 import { Mdx } from "@/components/mdx";
 import { type MetaItem, MetaList } from "@/components/meta-list";
 import { ReadingRail } from "@/components/reading-rail";
@@ -125,20 +125,20 @@ export function Article({ entry }: { entry: Entry }) {
         <div className="reveal reveal-2 flex flex-col gap-8 sm:gap-12">
           {frames.map((frame, index) => (
             <figure key={frame.src} className="m-0 flex flex-col gap-2">
-              <div className="framed">
-                {/* The first two frames load eagerly; EagerImg keeps that
-                    from leaking a preload into pages that merely link here. */}
-                <EagerImg
-                  src={frame.src}
-                  srcSet={frame.srcSet}
-                  sizes="(min-width: 1024px) 62rem, 100vw"
-                  width={frame.width}
-                  height={frame.height}
-                  alt={`${entry.title} — ${index + 1}`}
-                  loading={index < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              </div>
+              {/* The first two frames load eagerly; GroundedImg is a client
+                  component so that does not leak a preload into pages that
+                  merely link here, and stops the shimmer once loaded. */}
+              <GroundedImg
+                frameClassName="framed"
+                src={frame.src}
+                srcSet={frame.srcSet}
+                sizes="(min-width: 1024px) 62rem, 100vw"
+                width={frame.width}
+                height={frame.height}
+                alt={`${entry.title} — ${index + 1}`}
+                loading={index < 2 ? "eager" : "lazy"}
+                decoding="async"
+              />
               {/* The gallery shows previews; frames kept at full size (the
                   GFX100s's 100 MP) link out to that WebP for pixel-peeping. */}
               {frame.width > PREVIEW_MAX ? (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GroundedImg } from "@/components/grounded-img";
 import { type Entry } from "@/lib/content";
 import { COLLECTION_SITES } from "@/lib/routes";
 import { SERIES_FRAMES } from "@/lib/series-frames.generated";
@@ -32,9 +33,9 @@ function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
     <article className="group relative grid items-center gap-8 transition-shadow has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-accent has-[:focus-visible]:ring-offset-8 has-[:focus-visible]:ring-offset-paper lg:grid-cols-2 lg:gap-16">
       {frame ? (
         <div
-          className={`framed aspect-4/3 ${flipped ? "lg:order-2" : "lg:order-1"}`}
+          className={`${flipped ? "lg:order-2" : "lg:order-1"}`}
         >
-          <img
+          <GroundedImg frameClassName="framed aspect-4/3"
             src={frame.src}
             srcSet={frame.srcSet}
             sizes="(min-width: 1024px) 45vw, 100vw"
