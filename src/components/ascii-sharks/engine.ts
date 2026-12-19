@@ -15,12 +15,19 @@ export class OceanEngine {
   private last = 0;
   private acc = 0;
   private visible = true;
+  private paused = false;
   private reducedMotion: MediaQueryList;
   private resizeObserver: ResizeObserver;
   private intersectionObserver: IntersectionObserver;
   private disposed = false;
 
-  constructor(private canvas: HTMLCanvasElement, sharks?: SharkSpec[], theme: OceanTheme = "dark") {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    sharks?: SharkSpec[],
+    theme: OceanTheme = "dark",
+    paused = false,
+  ) {
+    this.paused = paused;
     this.world = new World(sharks);
     // The light theme paints the canvas's own CSS background, so it can sit on the page's paper.
     const css = getComputedStyle(canvas).backgroundColor;
@@ -46,9 +53,22 @@ export class OceanEngine {
     this.resize();
     // Canvas text can't trigger a webfont load; once the mono face is in, redraw.
     document.fonts?.load(`600 16px ${getComputedStyle(canvas).fontFamily}`).then(() => {
-      if (!this.disposed && this.reducedMotion.matches) this.drawStill();
+      if (!this.disposed && this.isPaused()) this.drawStill();
     });
     this.schedule();
+  }
+
+  setPaused(paused: boolean) {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (this.disposed) return;
+    if (this.isPaused()) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.drawStill();
+    } else {
+      this.schedule();
+    }
   }
 
   destroy() {
@@ -63,18 +83,22 @@ export class OceanEngine {
     window.removeEventListener("blur", this.onPointerLeave);
   }
 
+  private isPaused() {
+    return this.paused || this.reducedMotion.matches;
+  }
+
   private resize() {
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.renderer.resize(rect.width, rect.height, dpr);
     this.world.resize(rect.width, rect.height, this.renderer.cellWidth, this.renderer.cellHeight);
-    if (this.reducedMotion.matches) this.drawStill();
+    if (this.isPaused()) this.drawStill();
   }
 
   private schedule() {
     cancelAnimationFrame(this.raf);
-    if (this.disposed || !this.visible || this.reducedMotion.matches) return;
+    if (this.disposed || !this.visible || this.isPaused()) return;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -103,8 +127,9 @@ export class OceanEngine {
   }
 
   private onMotionPreference = () => {
-    if (this.reducedMotion.matches) {
+    if (this.isPaused()) {
       cancelAnimationFrame(this.raf);
+      this.raf = 0;
       this.drawStill();
     } else {
       this.schedule();
@@ -129,7 +154,7 @@ export class OceanEngine {
 
   private onPointerDown = (e: PointerEvent) => {
     const { x, y, inside } = this.toLocal(e);
-    if (inside && !this.reducedMotion.matches) this.world.splash(x, y);
+    if (inside && !this.isPaused()) this.world.splash(x, y);
   };
 
   private onPointerLeave = () => {
