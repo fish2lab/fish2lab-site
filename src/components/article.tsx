@@ -12,9 +12,6 @@ import { SITE_AUTHOR, SITE_URL } from "@/lib/site";
 import { tagHref } from "@/lib/tags";
 import { SERIES_FRAMES } from "@/lib/series-frames.generated";
 
-/** Widest preview step the gallery's srcset offers; see build-series-manifest. */
-const PREVIEW_MAX = 2560;
-
 const BACK = {
   photography: { href: "/portfolio", label: "All series / 全部系列" },
   research: { href: "/research", label: "All research / 全部研究" },
@@ -139,12 +136,12 @@ export function Article({ entry }: { entry: Entry }) {
                   decoding="async"
                 />
               </div>
-              {/* The gallery shows previews; frames kept at full size (the
-                  GFX100s's 100 MP) link out to that WebP for pixel-peeping. */}
-              {frame.width > PREVIEW_MAX ? (
+              {/* The gallery shows local previews; frames offloaded at full size
+                  (the GFX100s's 100 MP) link out to their R2 original for pixel-peeping. */}
+              {frame.originalSrc ? (
                 <figcaption className="label-caps self-end">
                   <a
-                    href={frame.src}
+                    href={frame.originalSrc}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-colors duration-300 hover:text-ink"

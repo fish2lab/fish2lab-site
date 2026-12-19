@@ -6,10 +6,12 @@
  * optimisation is needed on the Worker at all.
  *
  * Frames that arrive as full-resolution medium-format originals (wider than
- * any slot the layout can offer them) get their missing variants generated
- * here, and the original itself is left out of the srcset — otherwise a
- * retina browser would happily pull a multi-megabyte 11k file for a 62rem
- * column.
+ * MAX_ORIGINAL = 2560px) get their missing preview steps generated here, use
+ * the local `_2560.webp` variant as the gallery fallback `src`, and expose an
+ * external `originalSrc` pointing to the Cloudflare R2 custom domain. Once the
+ * full-size original has been uploaded to R2 and removed from `public/images/`,
+ * re-running this script stays idempotent by preserving the recorded original
+ * dimensions from the existing manifest.
  *
  * Run after adding or replacing frames:  npm run series:manifest
  */
@@ -20,69 +22,171 @@ import sharp from "sharp";
 
 const ROOT = "public/images/series";
 const OUT = "src/lib/series-frames.generated.ts";
+const ASSETS_URL = (
+  process.env.NEXT_PUBLIC_ASSETS_URL ||
+  process.env.ASSETS_URL ||
+  "https://assets.fish2lab.com"
+).replace(/\/+$/, "");
 
 /** Variants the srcset is built from, ascending. */
 const STEPS = [800, 1600, 2560];
-/** Widest original offered as-is; anything larger is served by its steps. */
+/** Widest original kept in static assets; anything larger is offloaded to R2. */
 const MAX_ORIGINAL = STEPS[STEPS.length - 1];
 
-const isVariant = (file) => /_(800|1600|2560)\.webp$/.test(file);
+const VARIANT_RE = /_(800|1600|2560)\.webp$/;
 const byNatural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 
+/**
+ * Reads previously recorded frame dimensions from the existing generated
+ * manifest so offloaded frames (whose full-size `.webp` is no longer on disk)
+ * retain their original dimensions and `originalSrc` across re-runs.
+ */
+function readExistingManifest(filePath) {
+  const map = new Map();
+  if (!fs.existsSync(filePath)) return map;
+
+  let currentSeries = null;
+  for (const line of fs.readFileSync(filePath, "utf8").split("\n")) {
+    const seriesMatch = /^\s*"([^"]+)":\s*\[$/.exec(line);
+    if (seriesMatch) {
+      currentSeries = seriesMatch[1];
+      continue;
+    }
+    if (!currentSeries) continue;
+
+    const srcMatch = /src:\s*"([^"]+)"/.exec(line);
+    const widthMatch = /width:\s*(\d+)/.exec(line);
+    const heightMatch = /height:\s*(\d+)/.exec(line);
+    if (!srcMatch || !widthMatch || !heightMatch) continue;
+
+    const originalSrcMatch = /originalSrc:\s*"([^"]+)"/.exec(line);
+    const refPath = originalSrcMatch ? originalSrcMatch[1] : srcMatch[1];
+    const stem = path
+      .basename(refPath, ".webp")
+      .replace(/_(800|1600|2560)$/, "");
+
+    map.set(`${currentSeries}/${stem}`, {
+      width: Number(widthMatch[1]),
+      height: Number(heightMatch[1]),
+      originalSrc: originalSrcMatch ? originalSrcMatch[1] : undefined,
+    });
+  }
+
+  return map;
+}
+
+const existingFrames = readExistingManifest(OUT);
 const series = {};
 
 for (const id of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, id);
   if (!fs.statSync(dir).isDirectory()) continue;
 
-  const frames = fs
+  const files = fs
     .readdirSync(dir)
-    .filter(
-      (file) =>
-        file.endsWith(".webp") && !isVariant(file) && !file.startsWith("cover"),
-    )
-    .sort(byNatural);
+    .filter((file) => file.endsWith(".webp") && !file.startsWith("cover"));
+
+  const stemSet = new Set();
+  for (const file of files) {
+    const stem = VARIANT_RE.test(file)
+      ? file.replace(VARIANT_RE, "")
+      : file.replace(/\.webp$/, "");
+    stemSet.add(stem);
+  }
+  const stems = [...stemSet].sort(byNatural);
 
   series[id] = [];
 
-  for (const file of frames) {
-    const stem = file.replace(/\.webp$/, "");
+  for (const stem of stems) {
     const base = `/images/series/${id}/${stem}`;
-    const filePath = path.join(dir, file);
-    const { width, height } = await sharp(filePath).metadata();
+    const originalPath = path.join(dir, `${stem}.webp`);
 
-    // Fill in any missing steps smaller than the original.
-    for (const step of STEPS) {
-      if (step >= width) continue;
-      const variant = path.join(dir, `${stem}_${step}.webp`);
-      if (fs.existsSync(variant)) continue;
+    if (fs.existsSync(originalPath)) {
+      const { width, height } = await sharp(originalPath).metadata();
 
-      await sharp(filePath)
-        .resize(step, null, { withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toFile(variant);
-      console.log(`  + ${id}/${stem}_${step}.webp`);
+      // Fill in any missing steps smaller than the original.
+      for (const step of STEPS) {
+        if (step >= width) continue;
+        const variant = path.join(dir, `${stem}_${step}.webp`);
+        if (fs.existsSync(variant)) continue;
+
+        await sharp(originalPath)
+          .resize(step, null, { withoutEnlargement: true })
+          .webp({ quality: 82 })
+          .toFile(variant);
+        console.log(`  + ${id}/${stem}_${step}.webp`);
+      }
+
+      // Re-scan now that steps may have been created above.
+      const present = new Set(fs.readdirSync(dir));
+      const presentSteps = STEPS.filter(
+        (step) => step < width && present.has(`${stem}_${step}.webp`),
+      );
+      const candidates = presentSteps.map(
+        (step) => `${base}_${step}.webp ${step}w`,
+      );
+
+      if (width > MAX_ORIGINAL) {
+        const fallbackStep =
+          presentSteps[presentSteps.length - 1] ?? MAX_ORIGINAL;
+        series[id].push({
+          src: `${base}_${fallbackStep}.webp`,
+          srcSet: candidates.join(", "),
+          originalSrc: `${ASSETS_URL}${base}.webp`,
+          width,
+          height,
+          portrait: height > width,
+        });
+      } else {
+        candidates.push(`${base}.webp ${width}w`);
+        series[id].push({
+          src: `${base}.webp`,
+          srcSet: candidates.join(", "),
+          width,
+          height,
+          portrait: height > width,
+        });
+      }
+      continue;
     }
 
-    // Re-scan now that steps may have been created above.
+    // Full-size original has been offloaded to R2; rebuild from local variants
+    // while preserving the original dimensions recorded in the manifest.
     const present = new Set(fs.readdirSync(dir));
-
-    const candidates = STEPS.filter((step) => step < width).map((step) =>
-      present.has(`${stem}_${step}.webp`)
-        ? `${base}_${step}.webp ${step}w`
-        : null,
+    const presentSteps = STEPS.filter((step) =>
+      present.has(`${stem}_${step}.webp`),
     );
-    // Oversized originals stay on disk but out of the srcset; the steps
-    // above already top out at MAX_ORIGINAL.
-    if (width <= MAX_ORIGINAL) candidates.push(`${base}.webp ${width}w`);
+    if (presentSteps.length === 0) continue;
 
-    series[id].push({
-      src: `${base}.webp`,
-      srcSet: candidates.filter(Boolean).join(", "),
-      width,
-      height,
-      portrait: height > width,
-    });
+    const largestStep = presentSteps[presentSteps.length - 1];
+    const srcSet = presentSteps
+      .map((step) => `${base}_${step}.webp ${step}w`)
+      .join(", ");
+    const prev = existingFrames.get(`${id}/${stem}`);
+
+    if (prev && prev.width > MAX_ORIGINAL) {
+      series[id].push({
+        src: `${base}_${largestStep}.webp`,
+        srcSet,
+        originalSrc: `${ASSETS_URL}${base}.webp`,
+        width: prev.width,
+        height: prev.height,
+        portrait: prev.height > prev.width,
+      });
+    } else {
+      const fallbackPath = path.join(dir, `${stem}_${largestStep}.webp`);
+      const { width, height } = await sharp(fallbackPath).metadata();
+      console.warn(
+        `  ! ${id}/${stem}: missing original and prior manifest entry; falling back to ${largestStep}w metadata`,
+      );
+      series[id].push({
+        src: `${base}_${largestStep}.webp`,
+        srcSet,
+        width,
+        height,
+        portrait: height > width,
+      });
+    }
   }
 }
 
@@ -96,6 +200,7 @@ const lines = [
   "export type Frame = {",
   "  src: string;",
   "  srcSet: string;",
+  "  originalSrc?: string;",
   "  width: number;",
   "  height: number;",
   "  portrait: boolean;",
@@ -107,8 +212,11 @@ const lines = [
 for (const [id, frames] of Object.entries(series)) {
   lines.push(`  ${JSON.stringify(id)}: [`);
   for (const f of frames) {
+    const originalField = f.originalSrc
+      ? ` originalSrc: ${JSON.stringify(f.originalSrc)},`
+      : "";
     lines.push(
-      `    { src: "${f.src}", srcSet: ${JSON.stringify(f.srcSet)}, width: ${f.width}, height: ${f.height}, portrait: ${f.portrait} },`,
+      `    { src: "${f.src}", srcSet: ${JSON.stringify(f.srcSet)},${originalField} width: ${f.width}, height: ${f.height}, portrait: ${f.portrait} },`,
     );
   }
   lines.push("  ],");
