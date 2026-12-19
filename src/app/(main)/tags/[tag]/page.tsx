@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { EntryCard } from "@/components/entry-card";
 import { PageShell } from "@/components/page-shell";
-import { type Collection, formatDate } from "@/lib/content";
-import { COLLECTION_SITES } from "@/lib/routes";
+import { type Collection } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import { getAllTags, getTag } from "@/lib/tags";
 
@@ -80,33 +79,12 @@ export default async function TagPage({
       <div className="flex flex-col gap-14">
         {groups.map(({ collection, entries }) => (
           <section key={collection}>
-            <h2 className="label-caps mb-5 leading-[1.7]">
-              {COLLECTION_LABEL[collection]}
-            </h2>
-            <ul className="flex flex-col border-t border-rule">
-              {entries.map((entry) => (
-                <li key={entry.slug}>
-                  <Link
-                    href={`${COLLECTION_SITES[entry.collection].basePath}/${entry.slug}`}
-                    className="group flex flex-col gap-2 border-b border-rule py-5"
-                  >
-                    <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <span className="font-serif text-xl leading-snug transition-colors duration-300 group-hover:text-accent group-focus-visible:text-accent">
-                        {entry.title}
-                      </span>
-                      <span className="label-caps shrink-0">
-                        {formatDate(entry.date)}
-                      </span>
-                    </span>
-                    {entry.summary ? (
-                      <span className="line-clamp-2 text-sm leading-relaxed text-ink-soft">
-                        {entry.summary}
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
+            <h2 className="label-caps mb-5 leading-[1.7]">{COLLECTION_LABEL[collection]}</h2>
+            <div className="flex flex-col gap-5">
+              {entries.map((entry, index) => (
+                <EntryCard key={entry.slug} entry={entry} index={index} />
               ))}
-            </ul>
+            </div>
           </section>
         ))}
       </div>

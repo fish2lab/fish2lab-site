@@ -7,6 +7,7 @@ import { AsciiOcean } from "@/components/ascii-sharks/react";
 import { CollectionCard, LinkRow } from "@/components/card";
 import { ContactLinks } from "@/components/contact-links";
 import { EagerImg } from "@/components/eager-img";
+import { MetaList } from "@/components/meta-list";
 import { getEntries } from "@/lib/content";
 import { collectionHost } from "@/lib/routes";
 import {
@@ -207,11 +208,15 @@ export default function HomePage() {
               human-in-the-loop 协作、学习数学，并持续摄影。
             </p>
 
-            <dl className="mt-auto flex flex-col border-t border-rule">
-              <Fact term="Affiliation" desc={ABOUT.affiliation} />
-              <Fact term="Field" desc={ABOUT.field} />
-              <Fact term="Interests" desc={ABOUT.interests.join(" · ")} />
-            </dl>
+            <MetaList
+              variant="inline"
+              className="mt-auto"
+              items={[
+                { term: "Affiliation", desc: ABOUT.affiliation },
+                { term: "Field", desc: ABOUT.field },
+                { term: "Interests", desc: ABOUT.interests.join(" · ") },
+              ]}
+            />
 
             <p className="label-caps flex items-baseline justify-between gap-3">
               <span>Read the full page</span>
@@ -257,15 +262,5 @@ export default function HomePage() {
         </div>
       </section>
     </>
-  );
-}
-
-/** One term/description pair in the about card's fact list. */
-function Fact({ term, desc }: { term: string; desc: string }) {
-  return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-2.5 last:border-b-0">
-      <dt className="label-caps">{term}</dt>
-      <dd className="text-sm text-ink-soft">{desc}</dd>
-    </div>
   );
 }

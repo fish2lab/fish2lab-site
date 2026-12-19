@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { ContactLinks } from "@/components/contact-links";
 import { EagerImg } from "@/components/eager-img";
+import { MetaList } from "@/components/meta-list";
+import { PageShell } from "@/components/page-shell";
 import { ABOUT, elsewhere, SITE_AUTHOR, SITE_URL } from "@/lib/site";
 
 const canonical = `${SITE_URL}/about`;
@@ -15,18 +17,14 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-(--measure-cover) px-6 py-12 lg:px-10">
-      <header className="reveal border-b border-rule pb-10">
-        <p className="kicker mb-4">About / 关于</p>
-        <h1 className="font-serif text-4xl leading-none tracking-wide md:text-5xl">
-          {SITE_AUTHOR.name}
-        </h1>
-        <p className="mt-3 font-serif text-lg text-muted">
-          {SITE_AUTHOR.nameZh}
-        </p>
-      </header>
-
-      <div className="grid gap-12 py-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+    <PageShell
+      kicker="About / 关于"
+      title={SITE_AUTHOR.name}
+      titleZh={SITE_AUTHOR.nameZh}
+      measure="cover"
+      bodyClassName="py-14 lg:py-20"
+    >
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
         {/* Portrait and the hard facts */}
         <aside className="reveal flex flex-col gap-6">
           <figure className="group m-0">
@@ -48,17 +46,20 @@ export default function AboutPage() {
             </figcaption>
           </figure>
 
-          <dl className="flex flex-col gap-4 border-t border-rule pt-6">
-            <Row term="Role" desc={ABOUT.role} />
-            <Row term="Affiliation" desc={ABOUT.affiliation} />
-            <Row term="Field" desc={ABOUT.field} />
-            <Row term="Based in" desc={ABOUT.location} />
-            <Row
-              term="Email"
-              desc={SITE_AUTHOR.email}
-              href={`mailto:${SITE_AUTHOR.email}`}
-            />
-          </dl>
+          <MetaList
+            variant="stacked"
+            items={[
+              { term: "Role", desc: ABOUT.role },
+              { term: "Affiliation", desc: ABOUT.affiliation },
+              { term: "Field", desc: ABOUT.field },
+              { term: "Based in", desc: ABOUT.location },
+              {
+                term: "Email",
+                desc: SITE_AUTHOR.email,
+                href: `mailto:${SITE_AUTHOR.email}`,
+              },
+            ]}
+          />
         </aside>
 
         {/* Everything else, in horizontal rows rather than a stacked column */}
@@ -99,17 +100,13 @@ export default function AboutPage() {
                 solid hairline that separates the sections: on a phone the
                 two kinds of division sit flush on the same left edge, and
                 only the rule itself can say which is which. */}
-            <dl className="flex flex-col">
-              {ABOUT.gear.map(({ name, detail }) => (
-                <div
-                  key={name}
-                  className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-dashed border-rule/70 py-3 first:pt-0 last:border-b-0"
-                >
-                  <dt className="font-serif">{name}</dt>
-                  <dd className="label-caps">{detail}</dd>
-                </div>
-              ))}
-            </dl>
+            <MetaList
+              variant="dashed"
+              items={ABOUT.gear.map(({ name, detail }) => ({
+                term: name,
+                desc: detail,
+              }))}
+            />
           </Block>
 
           <Block title="Elsewhere" titleZh="别处">
@@ -131,32 +128,7 @@ export default function AboutPage() {
           </Block>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Row({
-  term,
-  desc,
-  href,
-}: {
-  term: string;
-  desc: string;
-  href?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="label-caps">{term}</dt>
-      <dd className="text-ink-soft">
-        {href ? (
-          <a href={href} className="link">
-            {desc}
-          </a>
-        ) : (
-          desc
-        )}
-      </dd>
-    </div>
+    </PageShell>
   );
 }
 

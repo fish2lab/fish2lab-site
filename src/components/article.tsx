@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Comments } from "@/components/comments";
 import { EagerImg } from "@/components/eager-img";
 import { Mdx } from "@/components/mdx";
+import { type MetaItem, MetaList } from "@/components/meta-list";
 import { ReadingRail } from "@/components/reading-rail";
 import { spaceCjk } from "@/lib/cjk-spacing";
 import { type Entry, formatDate } from "@/lib/content";
@@ -51,20 +52,20 @@ export function Article({ entry }: { entry: Entry }) {
   const isWriting = entry.collection !== "photography";
   const toc = isWriting ? tableOfContents(entry.body) : [];
 
-  const meta = [
-    { label: "Published / 发布", value: entry.year ?? formatDate(entry.date) },
+  const meta: MetaItem[] = [
+    { term: "Published / 发布", desc: entry.year ?? formatDate(entry.date) },
     {
-      label: "Reading / 阅读",
-      value: isWriting ? `${readingMinutes(entry.body)} 分钟` : undefined,
+      term: "Reading / 阅读",
+      desc: isWriting ? `${readingMinutes(entry.body)} 分钟` : undefined,
     },
-    { label: "Status / 状态", value: entry.status },
-    { label: "Venue / 发表", value: entry.venue },
-    { label: "Location / 地点", value: entry.location },
+    { term: "Status / 状态", desc: entry.status },
+    { term: "Venue / 发表", desc: entry.venue },
+    { term: "Location / 地点", desc: entry.location },
     {
-      label: "Works / 作品",
-      value: frames.length ? `${frames.length} works` : undefined,
+      term: "Works / 作品",
+      desc: frames.length ? `${frames.length} works` : undefined,
     },
-  ].filter((item) => item.value);
+  ].filter((item): item is MetaItem => Boolean(item.desc));
 
   return (
     <article className={isWriting ? "article-grid" : "flex flex-col"}>
@@ -98,17 +99,7 @@ export function Article({ entry }: { entry: Entry }) {
           <p className="standfirst">{curlQuotes(entry.summary)}</p>
         ) : null}
 
-        <dl className="meta-grid">
-          {meta.map((item) => (
-            <div key={item.label}>
-              <dt className="label-caps">{item.label}</dt>
-              <dd>
-                <span aria-hidden="true">└</span>
-                {item.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <MetaList variant="grid" items={meta} />
       </header>
 
       {isWriting ? (

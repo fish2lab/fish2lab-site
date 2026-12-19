@@ -11,12 +11,14 @@ export function PageShell({
    * narrower measure than the picture-led ones, which need the full width.
    */
   measure = "cover",
+  bodyClassName,
   children,
 }: {
   kicker: string;
   title: string;
   titleZh?: string;
   measure?: "cover" | "index";
+  bodyClassName?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -40,7 +42,9 @@ export function PageShell({
         ) : null}
       </header>
 
-      <div className="reveal reveal-1 py-14 lg:py-20">{children}</div>
+      <div className={bodyClassName ?? "reveal reveal-1 py-14 lg:py-20"}>
+        {children}
+      </div>
     </div>
   );
 }
