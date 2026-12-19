@@ -117,7 +117,7 @@ export default function GicleePage() {
 
     return (
         <>
-<PaperSection as="main" tone="wall" width="narrow" space="md">
+            <PaperSection as="div" tone="wall" width="narrow" space="md">
                 <article className={styles.article}>
 
                     <header className={styles.header}>
