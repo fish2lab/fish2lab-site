@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Gelasio, Noto_Serif_SC, Ubuntu_Mono } from "next/font/google";
-import { ViewTransition } from "react";
 
-import { Footer } from "@/components/footer";
-import { NavBar } from "@/components/nav-bar";
 import {
   HTML_LANG,
   OG_LOCALE,
@@ -96,15 +93,10 @@ export default function RootLayout({
       className={`${gelasio.variable} ${notoSerifSC.variable} ${ubuntuMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
-        <NavBar />
-        {/* The NeoBar is fixed, so it takes no space in the flow; the page
-            reserves its own clearance instead. The ViewTransition wraps the
-            page, not the chrome: every route change crossfades the content
-            while the bar and footer hold still. */}
-        <main className="flex-1 pt-(--neobar-space)">
-          <ViewTransition name="page">{children}</ViewTransition>
-        </main>
-        <Footer />
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        {children}
       </body>
     </html>
   );

@@ -1,7 +1,4 @@
-'use client';
-
 import React from 'react';
-import Link from 'next/link';
 import { Caption, HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection } from '../woodcut';
 import InkQuote from './InkQuote';
 import styles from './about.module.css';
@@ -10,7 +7,7 @@ import { ABOUT } from '@/lib/site';
 export default function About() {
     return (
         <>
-<PaperSection as="main" tone="wall" width="wide" space="md">
+            <PaperSection as="div" tone="wall" width="wide" space="md">
                 <div className={styles.grid}>
                     {/* 左：挂在墙上的主催照片 + 图注展签（桌面跟着滚动停在视口里） */}
                     <div className={styles.visual}>

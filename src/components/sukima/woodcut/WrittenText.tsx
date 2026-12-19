@@ -1,5 +1,3 @@
-'use client';
-
 import React, { Fragment, memo, useMemo, type CSSProperties, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { layoutWriting } from './text';

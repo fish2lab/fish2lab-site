@@ -1,10 +1,12 @@
-'use client';
-
 import React, { type ReactNode } from 'react';
 import { HandTitle, InkFrame, InkRule, LabelCard, PaperSection, RoughBorder } from '../woodcut';
+import { getSukimaSrcSet } from '@/lib/sukima/images.generated';
 import type { DigitalOffer } from '@/lib/sukima/offers';
 import RichText from './RichText';
 import styles from './ArtworkDetail.module.css';
+
+const HERO_SIZES = '(max-width: 500px) 92vw, (max-width: 996px) 460px, 600px';
+const MORE_SIZES = '(max-width: 500px) 44vw, (max-width: 996px) 220px, 280px';
 
 /**
  * 数字作品页（ArtworkDetail 的数字版变体）：没有原作对照，只把图挂进木刻画框；
@@ -20,7 +22,16 @@ export default function DigitalDetail({ offer }: { offer: DigitalOffer }): React
           {main ? (
             <div className={styles.frameBox}>
               <InkFrame hang swing size="lg" caption={main.label} nominal={[560, 720]}>
-                <img src={main.image.src} alt={main.image.alt} width={main.image.width} height={main.image.height} fetchPriority="high" decoding="async" />
+                <img
+                  src={main.image.src}
+                  srcSet={getSukimaSrcSet(main.image.src)}
+                  sizes={HERO_SIZES}
+                  alt={main.image.alt}
+                  width={main.image.width}
+                  height={main.image.height}
+                  fetchPriority="high"
+                  decoding="async"
+                />
               </InkFrame>
             </div>
           ) : null}
@@ -28,7 +39,16 @@ export default function DigitalDetail({ offer }: { offer: DigitalOffer }): React
             <div className={styles.moreFrames}>
               {others.map((p, i) => (
                 <InkFrame key={p.image.src} size="md" caption={p.label} nominal={[260, 340]} seed={25 + i}>
-                  <img src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="lazy" decoding="async" />
+                  <img
+                    src={p.image.src}
+                    srcSet={getSukimaSrcSet(p.image.src)}
+                    sizes={MORE_SIZES}
+                    alt={p.image.alt}
+                    width={p.image.width}
+                    height={p.image.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </InkFrame>
               ))}
             </div>

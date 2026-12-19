@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useMemo, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { circleMark } from './marks';

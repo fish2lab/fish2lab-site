@@ -1,5 +1,3 @@
-'use client';
-
 import React, { type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { InkRule, RoughBorder } from '../woodcut';

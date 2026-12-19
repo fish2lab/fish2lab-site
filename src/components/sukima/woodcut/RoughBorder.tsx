@@ -1,5 +1,3 @@
-'use client';
-
 import React, { memo, type CSSProperties, type ReactNode } from 'react';
 import clsx from 'clsx';
 import type { Side } from './edges';

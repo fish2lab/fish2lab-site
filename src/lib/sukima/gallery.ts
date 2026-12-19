@@ -1,11 +1,15 @@
+import { getSukimaSrcSet } from './images.generated';
+
 export interface Artwork {
     id: string;
     title: string;
     subtitle: string;
     imagePath: string;
+    imageSrcSet?: string;
     imageWidth: number;
     imageHeight: number;
     originalImagePath: string;
+    originalImageSrcSet?: string;
     originalImageWidth: number;
     originalImageHeight: number;
     link: string;
@@ -17,7 +21,7 @@ export interface Artwork {
     introTouhou: string;
 }
 
-export const artworks: Artwork[] = [
+const rawArtworks: Artwork[] = [
     {
         id: '005',
         title: '灰与绿的和谐：帕秋莉·诺蕾姬肖像',
@@ -61,7 +65,7 @@ export const artworks: Artwork[] = [
         imagePath: '/images/sukima/artworks/artwork-004.webp',
         imageWidth: 1063,
         imageHeight: 1417,
-        originalImagePath: '/images/sukima/artworks/artwork-004-original.jpg',
+        originalImagePath: '/images/sukima/artworks/artwork-004-original.webp',
         originalImageWidth: 836,
         originalImageHeight: 1115,
         link: '/sukima/artwork/004/',
@@ -109,3 +113,9 @@ export const artworks: Artwork[] = [
         introTouhou: '而在永远亭的版本中，娇蛮的辉夜姬成为了视觉中心。永琳正恭敬递茶，而妹红似乎正被强迫"营业"。与其说是宫廷礼仪，不如说是蓬莱人漫长无聊时光中的一次盛大Cosplay闹剧。',
     },
 ];
+
+export const artworks: Artwork[] = rawArtworks.map((artwork) => ({
+    ...artwork,
+    imageSrcSet: getSukimaSrcSet(artwork.imagePath),
+    originalImageSrcSet: getSukimaSrcSet(artwork.originalImagePath),
+}));

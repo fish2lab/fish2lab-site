@@ -61,6 +61,8 @@ interface BayProps {
   viewDetails: string;
 }
 
+const BAY_SIZES = '(max-width: 560px) 82vw, (max-width: 996px) 460px, 560px';
+
 const Bay = memo(function Bay({ artwork, slot, settled, swingKey, priority, src, viewDetails }: BayProps): ReactNode {
   const title = getArtworkTitle(artwork);
   return (
@@ -76,6 +78,8 @@ const Bay = memo(function Bay({ artwork, slot, settled, swingKey, priority, src,
           <Link href={artwork.link} className={styles.artLink} draggable={false}>
             <img
               src={src}
+              srcSet={artwork.imageSrcSet}
+              sizes={BAY_SIZES}
               alt={title}
               width={artwork.imageWidth}
               height={artwork.imageHeight}
@@ -171,11 +175,14 @@ export default function MagicGallery(): ReactNode {
   // 快要换到的两幅先取图（只在要换幅的时候取：悬停、聚焦箭头，手指按上墙）
   const prefetch = useCallback(() => {
     for (const d of [-1, 1]) {
-      const src = artworks[wrap(index + d)].imagePath;
+      const target = artworks[wrap(index + d)];
+      const src = target.imagePath;
       if (prefetchedRef.current.has(src)) continue;
       prefetchedRef.current.add(src);
       const img = new Image();
       img.decoding = 'async';
+      img.sizes = BAY_SIZES;
+      if (target.imageSrcSet) img.srcset = target.imageSrcSet;
       img.src = src;
     }
   }, [index]);
@@ -351,7 +358,7 @@ export default function MagicGallery(): ReactNode {
 
   return (
     <>
-<main
+      <div
         className={styles.page}
         data-wc-tone="wall"
         style={{ '--ar-min': AR_MIN.toFixed(4) } as CSSProperties}
@@ -435,14 +442,14 @@ export default function MagicGallery(): ReactNode {
           {showInfo && bubbleAnchor && stageSize ? (
             <SpeechBubble
               id={bubbleId}
-              label={`八云紫的讲解：{title}`}
+              label={`八云紫的讲解：${title}`}
               place={placeBubble(bubbleAnchor, stageSize.w, stageSize.h, narrow)}
               maxBottom={narrow ? null : stageSize.h}
               onClose={closeBubble}
               pop={motionOK}
               closeLabel={'Close'}
               seed={51 + index * 13}>
-              <h3 className={styles.bubbleTitle}>{title}</h3>
+              <h2 className={styles.bubbleTitle}>{title}</h2>
               <div className={styles.bubbleSubtitle}>{getArtworkSubtitle(centerItem)}</div>
               <p className={styles.bubbleText}>“{getArtworkDescription(centerItem)}”</p>
               <div className={styles.bubbleArtist}>— {centerItem.artist}</div>
@@ -503,7 +510,7 @@ export default function MagicGallery(): ReactNode {
             ) : null}
           </AnimatePresence>
         </div>
-      </main>
+      </div>
 
       {/* 展厅下面那一排：四幅东方版挂在同一道挂画轨上，点进各自的详情页 */}
       <GalleryRow />

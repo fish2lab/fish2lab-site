@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { useIsSukimaHost } from "@/lib/sukima-host";
 
-import { InkButton } from "./sukima/woodcut";
+import InkButton from "./sukima/woodcut/InkButton";
 
 import styles from "./sukima-nav.module.css";
 
@@ -59,6 +59,7 @@ export function SukimaNav() {
             href={link.href}
             size="sm"
             variant={isActive(link.href) ? "solid" : "outline"}
+            aria-current={isActive(link.href) ? "page" : undefined}
             seed={11 + i}
           >
             {link.label}

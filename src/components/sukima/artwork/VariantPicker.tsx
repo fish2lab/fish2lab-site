@@ -2,6 +2,7 @@
 
 import React, { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { InkFrame, RoughBorder } from '../woodcut';
+import { getSukimaSrcSet } from '@/lib/sukima/images.generated';
 import type { Rich, VariantOptionView, VariantView } from '@/lib/sukima/offers';
 import { InkCheck, StepTitle } from './HandMarks';
 import RichText from './RichText';
@@ -15,12 +16,24 @@ export interface VariantPickerProps {
   onVariant: (code: 'A' | 'B') => void;
 }
 
+const THUMB_SIZES = '(max-width: 360px) 42vw, 150px';
+
 function Option({ o }: { o: VariantOptionView }): ReactNode {
   return (
     <>
       <span className={styles.thumb}>
         <InkFrame as="span" size="sm" nominal={[150, 200]} seed={o.code === 'A' ? 71 : 73}>
-          <img src={o.image.src} alt={o.image.alt} width={o.image.width} height={o.image.height} loading="lazy" decoding="async" draggable={false} />
+          <img
+            src={o.image.src}
+            srcSet={getSukimaSrcSet(o.image.src)}
+            sizes={THUMB_SIZES}
+            alt={o.image.alt}
+            width={o.image.width}
+            height={o.image.height}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
         </InkFrame>
       </span>
       <span className={styles.text}>

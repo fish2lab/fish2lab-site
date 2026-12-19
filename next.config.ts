@@ -13,17 +13,21 @@ const collections = Object.keys(COLLECTION_SITES) as Collection[];
  *
  * The subdomain rewrite below has to leave these alone, and hand-listing them
  * would rot the first time a page is added — so the list is derived. Route
- * groups, private folders and dynamic segments are skipped: none of them
- * claim a literal first segment.
+ * groups `(group)` are traversed because they omit themselves from the URL;
+ * private folders, parallel routes, and dynamic segments are skipped because
+ * none of them claim a literal first segment.
  */
-function topLevelRoutes(): string[] {
-  return fs
-    .readdirSync(path.join(process.cwd(), "src/app"), { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isDirectory() && !/^[_([]/.test(entry.name),
-    )
-    .map((entry) => entry.name);
+function topLevelRoutes(dir = path.join(process.cwd(), "src/app")): string[] {
+  const routes: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (/^\(.+\)$/.test(entry.name)) {
+      routes.push(...topLevelRoutes(path.join(dir, entry.name)));
+    } else if (!/^[_@[]/.test(entry.name)) {
+      routes.push(entry.name);
+    }
+  }
+  return Array.from(new Set(routes)).sort();
 }
 
 /**
@@ -40,10 +44,46 @@ function entrySource(): string {
   return `/:slug((?!(?:${reserved})(?:/|$))[^/.]+)`;
 }
 
+const isDev = process.env.NODE_ENV === "development";
+
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "frame-src https://giscus.app",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
+
 const nextConfig: NextConfig = {
   // Page-to-page crossfades come from React's <ViewTransition> in the root
   // layout. Since Next 16.4 the App Router supports it with no config flag
   // (the old `experimental.viewTransition` is gone and fails type check).
+  poweredByHeader: false,
+
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: SECURITY_HEADERS,
+      },
+    ];
+  },
 
   async rewrites() {
     const slugSource = entrySource();

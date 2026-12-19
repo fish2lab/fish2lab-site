@@ -1,5 +1,3 @@
-'use client';
-
 import React, { type ReactNode } from 'react';
 import { Caption, type CaptionProps } from '../woodcut';
 

@@ -18,7 +18,9 @@ import { navCentreLinks, navEdgeLink, navLinks } from "@/lib/site";
 export function NavBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
 
   // Route change closes the menu; otherwise it would stay open over the new
   // page. Adjusted during render rather than in an effect — the menu never
@@ -29,16 +31,56 @@ export function NavBar() {
     setOpen(false);
   }
 
-  // Escape, and any click outside the panel, dismisses it.
+  // Escape, outside clicks, and focus leaving the panel dismiss it; Tab stays
+  // contained between the toggle button and the open mobile navigation links.
   useEffect(() => {
     if (!open) return;
 
+    const panel = panelRef.current;
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        toggleButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const toggle = toggleButtonRef.current;
+        const links = Array.from(
+          mobileNavRef.current?.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ) ?? [],
+        );
+        const focusables = toggle ? [toggle, ...links] : links;
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || active === first || !focusables.includes(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !focusables.includes(active)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
 
     const onPointerDown = (event: PointerEvent) => {
       if (!panelRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+
+    const onFocusOut = (event: FocusEvent) => {
+      const nextFocus = event.relatedTarget as Node | null;
+      if (nextFocus && !panelRef.current?.contains(nextFocus)) {
+        setOpen(false);
+      }
     };
 
     // The menu only exists below `sm`. Turning a phone sideways can carry
@@ -61,6 +103,7 @@ export function NavBar() {
 
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+    panel?.addEventListener("focusout", onFocusOut);
     desktop.addEventListener("change", onBreakpoint);
 
     return () => {
@@ -68,6 +111,7 @@ export function NavBar() {
       root.style.scrollbarGutter = previous.gutter;
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
+      panel?.removeEventListener("focusout", onFocusOut);
       desktop.removeEventListener("change", onBreakpoint);
     };
   }, [open]);
@@ -77,16 +121,13 @@ export function NavBar() {
 
   return (
     <header className="neobar-shell">
-      <div ref={panelRef}>
-        <nav
-          aria-label="Primary"
-          className="neobar grid h-(--neobar-height) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 sm:px-5"
-        >
+      <nav ref={panelRef} aria-label="Primary">
+        <div className="neobar grid h-(--neobar-height) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 sm:px-5">
           {/* Not a `.link` — the wordmark should never carry the nav's
               current-page rule, which would read as a stray underline. */}
           <Link
             href="/"
-            className="wordmark justify-self-start text-lg transition-opacity duration-300 hover:opacity-65"
+            className="wordmark justify-self-start text-lg transition-opacity duration-300 hover:opacity-65 focus-visible:opacity-65"
           >
             fish<sup>2</sup>lab
           </Link>
@@ -122,15 +163,16 @@ export function NavBar() {
           {/* Mobile: a text toggle, still no button chrome. It shares the
               third track with About; exactly one of the two is ever shown. */}
           <button
+            ref={toggleButtonRef}
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="link link-muted col-start-3 justify-self-end font-mono text-xs tracking-[0.14em] uppercase sm:hidden"
+            className="link link-muted col-start-3 -mr-3 inline-flex min-h-11 min-w-11 items-center justify-end justify-self-end px-3 font-mono text-xs tracking-label-tight uppercase sm:hidden"
           >
             {open ? "Close" : "Menu"}
           </button>
-        </nav>
+        </div>
 
         {/* Dropdown: a second pane under the bar, not an extension of it.
             `neobar-solid`, not bare `neobar` — over scrolling content the
@@ -140,6 +182,7 @@ export function NavBar() {
             the bottom; `overscroll-contain` keeps that scroll from chaining
             into the page. */}
         <div
+          ref={mobileNavRef}
           id="mobile-nav"
           hidden={!open}
           className="neobar neobar-solid mt-2 max-h-[calc(100dvh-var(--neobar-space)-1.25rem)] overflow-y-auto overscroll-contain sm:hidden"
@@ -164,7 +207,7 @@ export function NavBar() {
             ))}
           </ul>
         </div>
-      </div>
+      </nav>
     </header>
   );
 }

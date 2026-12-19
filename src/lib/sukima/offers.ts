@@ -793,3 +793,47 @@ export function viewOffer(offer: ArtworkOffer, sel: Selection): OfferView {
     variant: variantView,
   };
 }
+
+export interface BuyPrefill {
+  product: string;
+  variant: string;
+  spec: string;
+  price: number;
+}
+
+export function resolveBuyPrefill(params: {
+  product: string | null;
+  variant: string | null;
+  spec: string | null;
+}): BuyPrefill | null {
+  const { product, variant, spec } = params;
+  if (!product || !variant || !spec) return null;
+
+  for (const offer of Object.values(artworkOffers)) {
+    if (offer.buy.product !== product) continue;
+
+    const matchedSpec = offer.specs.find((s) => !s.digital && specLabel(s) === spec);
+    if (!matchedSpec) continue;
+
+    const validVariants = offer.variants
+      ? matchedSpec.set
+        ? [offer.variants.codes.set]
+        : [offer.variants.codes.a, offer.variants.codes.b]
+      : offer.buy.variant
+        ? [offer.buy.variant]
+        : [];
+
+    const matchedVariant = validVariants.find((code) => code === variant);
+    if (!matchedVariant) continue;
+
+    return {
+      product: offer.buy.product,
+      variant: matchedVariant,
+      spec: specLabel(matchedSpec),
+      price: matchedSpec.price,
+    };
+  }
+
+  return null;
+}
+

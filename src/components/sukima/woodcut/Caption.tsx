@@ -2,9 +2,8 @@
 
 import React, { createElement, useMemo, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { useInView } from 'framer-motion';
 import RoughBorder from './RoughBorder';
-import { useJitterTick, useReveal } from './hooks';
+import { useInView, useJitterTick, useReveal } from './hooks';
 import { layoutWriting } from './text';
 import WrittenText from './WrittenText';
 import styles from './Caption.module.css';

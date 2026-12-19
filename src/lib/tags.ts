@@ -1,5 +1,8 @@
 import { spaceCjk } from "./cjk-spacing";
 import { COLLECTIONS, type Collection, type Entry, getEntries } from "./content";
+import { tagHref, tagSlug } from "./tag-utils";
+
+export { tagHref, tagSlug };
 
 /**
  * Tags — the site's one cross-collection index.
@@ -25,18 +28,25 @@ export type TagInfo = {
   entries: Entry[];
 };
 
-/** One tag → its slug. The only normalisation rule, kept in exactly one
- *  place so links, static params and lookups can never drift apart. */
-export function tagSlug(tag: string): string {
-  return tag.trim().toLowerCase();
-}
+export type CollectionTag = {
+  /** Normalised form — matches `tagSlug` and the `?tag=` query parameter. */
+  slug: string;
+  /** Display label with CJK spacing applied. */
+  label: string;
+  /** Matching entries within the current collection. */
+  count: number;
+  /** Matching entries across all collections on the site. */
+  totalCount: number;
+  /** Cross-collection tag page URL (`/tags/[tag]`). */
+  href: string;
+};
 
-/** URL of a tag's page, from anywhere in the app. */
-export function tagHref(tag: string): string {
-  return `/tags/${encodeURIComponent(tagSlug(tag))}`;
-}
+let tagIndexCache: Map<string, TagInfo> | null = null;
 
 function collectTags(): Map<string, TagInfo> {
+  const isDev = process.env.NODE_ENV === "development";
+  if (!isDev && tagIndexCache) return tagIndexCache;
+
   const bySlug = new Map<string, TagInfo>();
 
   for (const collection of COLLECTIONS) {
@@ -61,6 +71,11 @@ function collectTags(): Map<string, TagInfo> {
   for (const info of bySlug.values()) {
     info.entries.sort((a, b) => b.date.localeCompare(a.date));
   }
+
+  if (!isDev) {
+    tagIndexCache = bySlug;
+  }
+
   return bySlug;
 }
 
@@ -100,4 +115,35 @@ export function getTopTags(
       info.entries.some((entry) => collections.includes(entry.collection)),
     )
     .slice(0, limit);
+}
+
+/**
+ * Every tag used within a single collection, ordered by frequency within that
+ * collection (breaking ties by site-wide frequency, then label). Carries the
+ * cross-collection total count and `/tags/[tag]` href for the index strip.
+ */
+export function getCollectionTags(collection: Collection): CollectionTag[] {
+  const scoped: CollectionTag[] = [];
+
+  for (const info of getAllTags()) {
+    const count = info.entries.filter(
+      (entry) => entry.collection === collection,
+    ).length;
+    if (count === 0) continue;
+
+    scoped.push({
+      slug: info.slug,
+      label: info.label,
+      count,
+      totalCount: info.entries.length,
+      href: tagHref(info.slug),
+    });
+  }
+
+  return scoped.sort(
+    (a, b) =>
+      b.count - a.count ||
+      b.totalCount - a.totalCount ||
+      a.label.localeCompare(b.label),
+  );
 }
