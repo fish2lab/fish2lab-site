@@ -2,6 +2,7 @@
 
 import React, { type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { resolveBuyPrefill } from '@/lib/sukima/offers';
 import { HandTitle, InkFrame, InkRule, PaperSection, RoughBorder } from '../woodcut';
 import { StepTitle } from '../artwork/HandMarks';
 import Ticket from '../artwork/Ticket';
@@ -11,14 +12,11 @@ export default function BuyPage(): ReactNode {
     // 查询串在水合之后才读：静态 HTML 里没有订单，首帧和服务端输出一致
     const searchParams = useSearchParams();
 
-    const product = searchParams.get('product');
-    const variant = searchParams.get('variant');
-    const spec = searchParams.get('spec');
-    const price = searchParams.get('price');
-    // 作品页传来的是数字（68、6.5）；统一写成两位小数，不再在文案里硬拼 .00
-    const priceText = price && Number.isFinite(Number(price)) ? Number(price).toFixed(2) : (price ?? '');
-
-    const prefill = product && variant && spec ? { product, variant, spec } : null;
+    const prefill = resolveBuyPrefill({
+        product: searchParams.get('product'),
+        variant: searchParams.get('variant'),
+        spec: searchParams.get('spec'),
+    });
 
     return (
         <>
@@ -37,11 +35,9 @@ export default function BuyPage(): ReactNode {
                             <li>{`款式：${prefill.variant}`}</li>
                             <li>{`规格：${prefill.spec}`}</li>
                         </ul>
-                        {price ? (
-                            <p className={`${styles.slipAmount} wc-mono`}>
-                                {`待支付金额: ¥ ${priceText}`}
-                            </p>
-                        ) : null}
+                        <p className={`${styles.slipAmount} wc-mono`}>
+                            {`待支付金额: ¥ ${prefill.price.toFixed(2)}`}
+                        </p>
                     </Ticket>
                 ) : null}
 
