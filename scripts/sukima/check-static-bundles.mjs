@@ -13,12 +13,12 @@ const SRC = path.join(ROOT, "src");
 
 const MODULE_ENTRYPOINTS = [
   "src/components/sukima-nav.tsx",
-  "src/app/sukima/layout.tsx",
+  "src/app/(sukima)/sukima/layout.tsx",
   "src/components/sukima/woodcut/index.ts",
-  "src/app/sukima/about/page.tsx",
-  "src/app/sukima/buy/page.tsx",
-  "src/app/sukima/giclee/page.tsx",
-  "src/app/sukima/digital/[id]/page.tsx",
+  "src/app/(sukima)/sukima/about/page.tsx",
+  "src/app/(sukima)/sukima/buy/page.tsx",
+  "src/app/(sukima)/sukima/giclee/page.tsx",
+  "src/app/(sukima)/sukima/digital/[id]/page.tsx",
 ];
 
 const RESOLVE_EXTS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"];
