@@ -1,5 +1,3 @@
-'use client';
-
 import React, { type ReactNode } from 'react';
 import { HandTitle, InkFrame, InkRule, LabelCard, PaperSection, RoughBorder } from '../woodcut';
 import type { DigitalOffer } from '@/lib/sukima/offers';

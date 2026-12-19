@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, type CSSProperties, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import clsx from 'clsx';
 import { animate, useMotionValue } from 'framer-motion';
-import { SukimaSlit, useReveal } from '../woodcut';
+import { useReveal } from '../woodcut';
+import { SukimaSlit } from '../woodcut/motion';
 import { easeIn, easeOut } from '../woodcut/draw';
 import { YUKARI_BOX, YUKARI_IMAGE } from './yukari';
 import styles from './YukariStand.module.css';

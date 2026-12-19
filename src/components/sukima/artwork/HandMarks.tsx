@@ -1,5 +1,3 @@
-'use client';
-
 import React, { createElement, type ReactNode } from 'react';
 import clsx from 'clsx';
 import styles from './HandMarks.module.css';

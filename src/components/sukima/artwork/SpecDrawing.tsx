@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useId, type ReactNode } from 'react';
 import type { OfferImage, OfferSpec } from '@/lib/sukima/offers';
 import styles from './SpecDrawing.module.css';

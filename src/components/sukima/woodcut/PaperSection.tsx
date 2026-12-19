@@ -1,5 +1,3 @@
-'use client';
-
 import React, { createElement, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 import RoughBorder from './RoughBorder';

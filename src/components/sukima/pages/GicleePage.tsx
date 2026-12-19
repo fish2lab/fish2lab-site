@@ -1,10 +1,9 @@
-'use client';
-
-import React, { useState, type ReactNode } from 'react';
+import React, { type ReactNode } from 'react';
 import { HandTitle, InkFrame, InkRule, LabelCard, PaperSection } from '../woodcut';
 import ExhibitCard from './ExhibitCard';
+import { GicleeLightboxProvider, GicleeZoomButton } from './GicleeLightbox';
 import InkCircleNum from './InkCircleNum';
-import Lightbox, { type LightboxImage } from './Lightbox';
+import type { LightboxImage } from './Lightbox';
 import LongCaption from './LongCaption';
 import styles from './giclee.module.css';
 
@@ -28,19 +27,15 @@ function SectionHead({ num, title, seed }: { num: string; title: string; seed: n
 }
 
 /** 一张设备 / 纸张的照片：木刻框，点开看大图，下面一张小展签当图注 */
-function FramedFigure({ photo, caption, seed, narrow, onOpen }: { photo: Photo; caption: string; seed: number; narrow?: boolean; onOpen: (p: Photo) => void }): ReactNode {
+function FramedFigure({ photo, caption, seed, narrow }: { photo: Photo; caption: string; seed: number; narrow?: boolean }): ReactNode {
+    const lightboxPhoto: LightboxImage = { src: photo.src, alt: photo.alt, width: photo.width, height: photo.height };
     return (
         <figure className={styles.figure} data-narrow={narrow || undefined}>
-            <button
-                type="button"
-                className={styles.zoom}
-                onClick={() => onOpen(photo)}
-                aria-label={`查看大图：${photo.alt}`}
-            >
+            <GicleeZoomButton photo={lightboxPhoto} className={styles.zoom}>
                 <InkFrame as="span" size="md" seed={seed} nominal={narrow ? [440, 620] : [720, 490]}>
                     <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
                 </InkFrame>
-            </button>
+            </GicleeZoomButton>
             <figcaption className={styles.figcaption}>
                 <LongCaption size="sm" seed={seed + 3}>{caption}</LongCaption>
             </figcaption>
@@ -49,25 +44,23 @@ function FramedFigure({ photo, caption, seed, narrow, onOpen }: { photo: Photo; 
 }
 
 /** 细节照片墙：统一裁成竖幅挂成一排，点开看原图 */
-function PhotoWall({ photos, seed, onOpen }: { photos: readonly Photo[]; seed: number; onOpen: (p: Photo) => void }): ReactNode {
+function PhotoWall({ photos, seed }: { photos: readonly Photo[]; seed: number }): ReactNode {
     return (
         <ul className={styles.photoWall} data-count={photos.length}>
-            {photos.map((p, i) => (
-                <li key={p.src} className={styles.photoCell} data-wide={p.wide || undefined}>
-                    <button
-                        type="button"
-                        className={styles.zoom}
-                        onClick={() => onOpen(p)}
-                        aria-label={`查看大图：${p.alt}`}
-                    >
-                        <InkFrame as="span" size="sm" seed={seed + i * 5} nominal={[230, 300]}>
-                            <span className={styles.crop}>
-                                <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
-                            </span>
-                        </InkFrame>
-                    </button>
-                </li>
-            ))}
+            {photos.map((p, i) => {
+                const lightboxPhoto: LightboxImage = { src: p.src, alt: p.alt, width: p.width, height: p.height };
+                return (
+                    <li key={p.src} className={styles.photoCell} data-wide={p.wide || undefined}>
+                        <GicleeZoomButton photo={lightboxPhoto} className={styles.zoom}>
+                            <InkFrame as="span" size="sm" seed={seed + i * 5} nominal={[230, 300]}>
+                                <span className={styles.crop}>
+                                    <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+                                </span>
+                            </InkFrame>
+                        </GicleeZoomButton>
+                    </li>
+                );
+            })}
         </ul>
     );
 }
@@ -86,16 +79,6 @@ function Feature({ title, seed, children }: { title: ReactNode; seed: number; ch
 }
 
 export default function GicleePage() {
-    const [selectedImage, setSelectedImage] = useState<Photo | null>(null);
-
-    const openImage = (photo: Photo) => {
-        setSelectedImage(photo);
-    };
-
-    const closeImage = () => {
-        setSelectedImage(null);
-    };
-
     const epson: Photo = { src: '/images/sukima/giclee/epson9580_web.webp', alt: 'Epson SureColor P9580', width: 1200, height: 809 };
     const datasheet: Photo = {
         src: '/images/sukima/giclee/datasheet-PhotoRag308.webp',
@@ -116,7 +99,7 @@ export default function GicleePage() {
     ];
 
     return (
-        <>
+        <GicleeLightboxProvider>
             <PaperSection as="div" tone="wall" width="narrow" space="md">
                 <article className={styles.article}>
 
@@ -181,7 +164,6 @@ export default function GicleePage() {
                         <FramedFigure
                             photo={epson}
                             seed={61}
-                            onOpen={openImage}
                             caption={'Epson SureColor P9580 旗舰级大幅面打印机'}
                         />
 
@@ -215,7 +197,6 @@ export default function GicleePage() {
                             photo={datasheet}
                             seed={63}
                             narrow
-                            onOpen={openImage}
                             caption={'Hahnemühle Photo Rag® 308g 数据表'}
                         />
 
@@ -240,7 +221,7 @@ export default function GicleePage() {
                         <p className={styles.textBlock}>
                             {"为了让大家更直观地感受差异，我们拍摄了实际成品的细节图："}
                         </p>
-                        <PhotoWall photos={paperDetails} seed={91} onOpen={openImage} />
+                        <PhotoWall photos={paperDetails} seed={91} />
                     </section>
 
                     <InkRule weight="thin" length={720} seed={44} />
@@ -263,7 +244,7 @@ export default function GicleePage() {
                             </Feature>
                         </FeatureList>
 
-                        <PhotoWall photos={framingDetails} seed={101} onOpen={openImage} />
+                        <PhotoWall photos={framingDetails} seed={101} />
                     </section>
 
                     <InkRule weight="thin" length={720} seed={45} />
@@ -298,12 +279,6 @@ export default function GicleePage() {
 
                 </article>
             </PaperSection>
-
-            <Lightbox
-                image={selectedImage ? { ...selectedImage, alt: 'Full size' } : null}
-                label={selectedImage?.alt}
-                onClose={closeImage}
-            />
-        </>
+        </GicleeLightboxProvider>
     );
 }
