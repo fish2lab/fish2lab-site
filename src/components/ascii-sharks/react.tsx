@@ -10,19 +10,26 @@ export function AsciiOcean({
   className,
   sharks,
   theme,
+  visibilitySelector,
 }: {
   className?: string;
   sharks?: SharkSpec[];
   theme?: OceanTheme;
+  visibilitySelector?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = new OceanEngine(canvas, sharks, theme);
+    const engine = new OceanEngine(
+      canvas,
+      sharks,
+      theme,
+      visibilitySelector ? { visibilityTargets: visibilitySelector } : undefined,
+    );
     return () => engine.destroy();
-    // The roster and theme are fixed for the life of the canvas.
+    // The roster, theme, and visibility selector are fixed for the life of the canvas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -84,10 +84,17 @@ export default function HomePage() {
         }}
       />
       {/* Fixed under the whole page; the sections below scroll over it. */}
-      <AsciiOcean theme="light" className={geistMono.className} />
+      <AsciiOcean
+        theme="light"
+        className={geistMono.className}
+        visibilitySelector="[data-ocean-visible]"
+      />
 
       {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <section className="mx-auto flex min-h-[calc(100svh-var(--neobar-space))] max-w-(--measure-cover) flex-col px-6 lg:px-10">
+      <section
+        data-ocean-visible
+        className="mx-auto flex min-h-[calc(100svh-var(--neobar-space))] max-w-(--measure-cover) flex-col px-6 lg:px-10"
+      >
         <div className="flex flex-1 flex-col items-center justify-center gap-8 py-16 text-center">
           <span className="hero-mark reveal w-40 sm:w-48 md:w-56">
             <EagerImg
@@ -165,7 +172,10 @@ export default function HomePage() {
       </section>
 
       {/* ── Who, and where else ─────────────────────────────────────────── */}
-      <section className="mx-auto max-w-(--measure-cover) px-6 py-20 sm:py-24 lg:px-10">
+      <section
+        data-ocean-visible
+        className="mx-auto max-w-(--measure-cover) px-6 py-20 sm:py-24 lg:px-10"
+      >
         <div className="scroll-reveal grid items-stretch gap-5 md:grid-cols-2 lg:gap-6">
           {/* Left: about me — a whole-card link, so it lifts like the three
               collection cards above it. */}

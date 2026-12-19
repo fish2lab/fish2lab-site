@@ -4,9 +4,18 @@ import { World, type SharkSpec } from "./world";
 const STEP = 1 / 60;
 const MAX_STEPS = 4;
 
+export interface OceanEngineOptions {
+  /**
+   * Transparent regions where the ocean canvas peeks through the page.
+   * When provided and non-empty, the engine pauses whenever none of these
+   * targets intersect the viewport (e.g. when an opaque band covers it).
+   */
+  visibilityTargets?: string | Iterable<Element>;
+}
+
 /**
  * Wires World + AsciiRenderer to a canvas: fixed-timestep loop, resize,
- * pointer input, pausing off-screen, and prefers-reduced-motion.
+ * pointer input, pausing off-screen or in hidden tabs, and prefers-reduced-motion.
  */
 export class OceanEngine {
   private world: World;
@@ -14,13 +23,20 @@ export class OceanEngine {
   private raf = 0;
   private last = 0;
   private acc = 0;
-  private visible = true;
+  private inViewport = true;
+  private tabVisible = true;
+  private intersectingTargets = new Set<Element>();
   private reducedMotion: MediaQueryList;
   private resizeObserver: ResizeObserver;
   private intersectionObserver: IntersectionObserver;
   private disposed = false;
 
-  constructor(private canvas: HTMLCanvasElement, sharks?: SharkSpec[], theme: OceanTheme = "dark") {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    sharks?: SharkSpec[],
+    theme: OceanTheme = "dark",
+    options?: OceanEngineOptions,
+  ) {
     this.world = new World(sharks);
     // The light theme paints the canvas's own CSS background, so it can sit on the page's paper.
     const css = getComputedStyle(canvas).backgroundColor;
@@ -28,15 +44,47 @@ export class OceanEngine {
     this.renderer = new AsciiRenderer(canvas, theme, ground);
     this.renderer.setFontFamily(getComputedStyle(canvas).fontFamily);
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.tabVisible = !document.hidden;
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
-    this.intersectionObserver = new IntersectionObserver(([entry]) => {
-      this.visible = entry.isIntersecting;
+
+    const resolvedTargets: Element[] = [];
+    if (options?.visibilityTargets) {
+      const raw =
+        typeof options.visibilityTargets === "string"
+          ? document.querySelectorAll(options.visibilityTargets)
+          : options.visibilityTargets;
+      for (const el of raw) resolvedTargets.push(el);
+    }
+    const observedTargets = resolvedTargets.length > 0 ? resolvedTargets : [canvas];
+
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    for (const target of observedTargets) {
+      const rect = target.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < vh && rect.right > 0 && rect.left < vw) {
+        this.intersectingTargets.add(target);
+      }
+    }
+    this.inViewport = this.intersectingTargets.size > 0;
+
+    this.intersectionObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          this.intersectingTargets.add(entry.target);
+        } else {
+          this.intersectingTargets.delete(entry.target);
+        }
+      }
+      this.inViewport = this.intersectingTargets.size > 0;
       this.schedule();
     });
-    this.intersectionObserver.observe(canvas);
+    for (const target of observedTargets) {
+      this.intersectionObserver.observe(target);
+    }
 
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
     window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     window.addEventListener("pointerdown", this.onPointerDown, { passive: true });
@@ -54,13 +102,20 @@ export class OceanEngine {
   destroy() {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
+    this.raf = 0;
     this.resizeObserver.disconnect();
     this.intersectionObserver.disconnect();
+    this.intersectingTargets.clear();
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
     this.reducedMotion.removeEventListener("change", this.onMotionPreference);
     window.removeEventListener("pointermove", this.onPointerMove);
     window.removeEventListener("pointerdown", this.onPointerDown);
     document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
     window.removeEventListener("blur", this.onPointerLeave);
+  }
+
+  private isPaused() {
+    return this.disposed || !this.inViewport || !this.tabVisible || this.reducedMotion.matches;
   }
 
   private resize() {
@@ -73,14 +128,22 @@ export class OceanEngine {
   }
 
   private schedule() {
-    cancelAnimationFrame(this.raf);
-    if (this.disposed || !this.visible || this.reducedMotion.matches) return;
+    if (this.isPaused()) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.world.pointer.active = false;
+      return;
+    }
+    if (this.raf !== 0) return;
+    this.acc = 0;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
 
   private frame = (now: number) => {
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    this.raf = 0;
+    if (this.isPaused()) return;
+    const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     this.acc += dt;
     let steps = 0;
@@ -91,7 +154,9 @@ export class OceanEngine {
     }
     if (steps === MAX_STEPS) this.acc = 0;
     this.renderer.render(this.world, dt);
-    this.raf = requestAnimationFrame(this.frame);
+    if (!this.isPaused()) {
+      this.raf = requestAnimationFrame(this.frame);
+    }
   };
 
   /** Reduced motion: let the ecosystem settle, then show a single frame. */
@@ -102,9 +167,16 @@ export class OceanEngine {
     this.renderer.render(this.world, STEP);
   }
 
+  private onVisibilityChange = () => {
+    this.tabVisible = !document.hidden;
+    this.schedule();
+  };
+
   private onMotionPreference = () => {
     if (this.reducedMotion.matches) {
       cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.world.pointer.active = false;
       this.drawStill();
     } else {
       this.schedule();
@@ -120,6 +192,7 @@ export class OceanEngine {
   }
 
   private onPointerMove = (e: PointerEvent) => {
+    if (this.isPaused()) return;
     const { x, y, inside } = this.toLocal(e);
     const p = this.world.pointer;
     p.x = x;
@@ -128,8 +201,9 @@ export class OceanEngine {
   };
 
   private onPointerDown = (e: PointerEvent) => {
+    if (this.isPaused()) return;
     const { x, y, inside } = this.toLocal(e);
-    if (inside && !this.reducedMotion.matches) this.world.splash(x, y);
+    if (inside) this.world.splash(x, y);
   };
 
   private onPointerLeave = () => {
