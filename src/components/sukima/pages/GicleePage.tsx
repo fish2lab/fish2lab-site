@@ -111,7 +111,7 @@ function Feature({ title, seed, children }: { title: ReactNode; seed: number; ch
 }
 
 export default function GicleePage() {
-    const epson: Photo = withSrcSet({ src: '/images/sukima/giclee/epson9580_web.webp', alt: 'Epson SureColor P9580', width: 1200, height: 809 });
+    const epson: Photo = { src: '/images/sukima/giclee/epson9580_web.webp', alt: 'Epson SureColor P9580', width: 1200, height: 809 };
     const datasheet: Photo = withSrcSet({
         src: '/images/sukima/giclee/datasheet-PhotoRag308.webp',
         alt: 'Hahnemühle Photo Rag 308g',
@@ -119,15 +119,15 @@ export default function GicleePage() {
         height: 1697,
     });
     const paperDetails: Photo[] = [
-        { src: '/images/sukima/giclee/BaS-huaxin.webp', alt: 'Detail Shot 1', width: 1200, height: 1490 },
-        { src: '/images/sukima/giclee/IMG_0199.webp', alt: 'Detail Shot 2', width: 1200, height: 1600 },
-        { src: '/images/sukima/giclee/IMG_0202.webp', alt: 'Detail Shot 3', width: 1200, height: 900, wide: true },
+        { src: '/images/sukima/giclee/BaS-huaxin.webp', alt: '硫化钡纯棉纸印制的八云紫油画肖像画芯成品，深邃黑色背景层次细腻', width: 1200, height: 1490 },
+        { src: '/images/sukima/giclee/IMG_0199.webp', alt: '哈内姆勒纯棉哑光纸上的帕秋莉与小恶魔书房微喷画芯，色彩饱满柔和', width: 1200, height: 1600 },
+        { src: '/images/sukima/giclee/IMG_0202.webp', alt: '斜角灯光下的哑光纯棉画芯纸面细节，帕秋莉读书画面清晰且完全不反光', width: 1200, height: 900, wide: true },
     ].map(withSrcSet);
     const framingDetails: Photo[] = [
-        { src: '/images/sukima/giclee/F253B61EBC19D9DF60101EEC6BAF2242.webp', alt: 'Framing Detail 1', width: 1200, height: 2133 },
-        { src: '/images/sukima/giclee/IMG_0195.webp', alt: 'Framing Detail 2', width: 1200, height: 1600 },
-        { src: '/images/sukima/giclee/IMG_0196.webp', alt: 'Framing Detail 3', width: 1200, height: 1600 },
-        { src: '/images/sukima/giclee/IMG_0197.webp', alt: 'Framing Detail 4', width: 1200, height: 1600 },
+        { src: '/images/sukima/giclee/F253B61EBC19D9DF60101EEC6BAF2242.webp', alt: '装入黑色铝合金画框与宽白无酸卡纸的八云紫油画肖像装裱成品', width: 1200, height: 2133 },
+        { src: '/images/sukima/giclee/IMG_0195.webp', alt: '高透亚克力板下的装裱局部特写，展现小恶魔托举书本的精细印制与无酸卡纸边缘', width: 1200, height: 1600 },
+        { src: '/images/sukima/giclee/IMG_0196.webp', alt: '高透亚克力板下的帕秋莉读书局部特写，画面通透清晰、发丝与书页纹理分明', width: 1200, height: 1600 },
+        { src: '/images/sukima/giclee/IMG_0197.webp', alt: '靠墙摆放的黑色铝合金画框与无酸卡纸装裱成品，内嵌帕秋莉与小恶魔微喷画作', width: 1200, height: 1600 },
     ].map(withSrcSet);
 
     return (

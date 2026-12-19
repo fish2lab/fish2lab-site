@@ -135,7 +135,7 @@ export function Article({ entry }: { entry: Entry }) {
                 sizes="(min-width: 1024px) 62rem, 100vw"
                 width={frame.width}
                 height={frame.height}
-                alt={`${entry.title} — ${index + 1}`}
+                alt={entry.frameAlts?.[frame.src.split("/").pop()!] ?? `${entry.title} — ${index + 1}`}
                 loading={index < 2 ? "eager" : "lazy"}
                 decoding="async"
               />

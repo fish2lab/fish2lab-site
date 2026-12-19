@@ -24,7 +24,7 @@ export function GicleeLightboxProvider({ children }: { children: ReactNode }): R
     <LightboxContext.Provider value={openImage}>
       {children}
       <Lightbox
-        image={selectedImage ? { ...selectedImage, alt: 'Full size' } : null}
+        image={selectedImage}
         label={selectedImage?.alt}
         onClose={closeImage}
       />
