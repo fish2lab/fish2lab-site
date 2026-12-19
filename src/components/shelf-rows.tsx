@@ -1,10 +1,10 @@
 import { EntryCard } from "@/components/entry-card";
 import {
   type Collection,
-  type Entry,
+  type ShelfEntry,
   type Shelf,
   groupByShelf,
-} from "@/lib/content";
+} from "@/lib/shelf";
 
 /**
  * Shelf marks. The image carries the character of each shelf; the bilingual
@@ -50,7 +50,7 @@ export function ShelfRows({
   entries,
   collection,
 }: {
-  entries: Entry[];
+  entries: ShelfEntry[];
   collection: Collection;
 }) {
   if (entries.length === 0) {

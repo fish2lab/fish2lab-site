@@ -4,15 +4,31 @@ import path from "node:path";
 import matter from "gray-matter";
 
 import { spaceCjk } from "@/lib/cjk-spacing";
+import {
+  COLLECTIONS,
+  type Collection,
+  type Shelf,
+  type ShelfEntry,
+  type ShelfGroup,
+  formatDate,
+  groupByShelf,
+} from "@/lib/shelf";
+
+export {
+  COLLECTIONS,
+  type Collection,
+  type Shelf,
+  type ShelfEntry,
+  type ShelfGroup,
+  formatDate,
+  groupByShelf,
+};
 
 /**
  * Content is read from disk at build time only. Every route that touches this
  * module sets `generateStaticParams` + `dynamicParams = false`, so the
  * Cloudflare Worker serves prerendered HTML and never calls `fs`.
  */
-
-export const COLLECTIONS = ["photography", "research", "blog"] as const;
-export type Collection = (typeof COLLECTIONS)[number];
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
 
@@ -139,58 +155,6 @@ export function getEntry(
 /** The single most recent entry, for the home page cards. */
 export function getLatestEntry(collection: Collection): Entry | undefined {
   return getEntries(collection)[0];
-}
-
-const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-export function formatDate(iso: string): string {
-  return DATE_FORMAT.format(new Date(`${iso}T00:00:00Z`));
-}
-
-/**
- * The three shelves an index page sorts itself into: the newest piece, then
- * everything else still worth reading, then the archive.
- *
- * Each shelf is announced by a mark rather than a heading — see
- * `src/components/shelf-rows.tsx` — so the names here are never printed.
- */
-export type Shelf = "latest" | "current" | "legacy";
-
-export type ShelfGroup = {
-  shelf: Shelf;
-  entries: Entry[];
-  /** Position of this shelf's first entry in the collection as a whole. */
-  offset: number;
-};
-
-/**
- * Splits a newest-first list into its shelves, dropping any that came out
- * empty. A collection whose newest entry is marked legacy has no `latest`
- * shelf at all, which is the honest reading: nothing current has landed yet.
- */
-export function groupByShelf(entries: Entry[]): ShelfGroup[] {
-  const live = entries.filter((entry) => !entry.legacy);
-  const legacy = entries.filter((entry) => entry.legacy);
-
-  const groups: { shelf: Shelf; entries: Entry[] }[] = [
-    { shelf: "latest", entries: live.slice(0, 1) },
-    { shelf: "current", entries: live.slice(1) },
-    { shelf: "legacy", entries: legacy },
-  ];
-
-  let offset = 0;
-  return groups
-    .filter((group) => group.entries.length > 0)
-    .map((group) => {
-      const withOffset = { ...group, offset };
-      offset += group.entries.length;
-      return withOffset;
-    });
 }
 
 /** Groups entries by year for the timeline index pages. */

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { type Entry, formatDate } from "@/lib/content";
+import { type ShelfEntry, formatDate } from "@/lib/shelf";
 import { COLLECTION_SITES } from "@/lib/routes";
 
 /**
@@ -28,7 +28,7 @@ export function formatEntryDetail(values: (string | undefined)[]): string {
  * Editorial bordered entry card shared across /blog, /research, and /tags/[tag].
  * Keeps the corner index number and bottom crimson accent wipe on hover.
  */
-export function EntryCard({ entry, index }: { entry: Entry; index: number }) {
+export function EntryCard({ entry, index }: { entry: ShelfEntry; index: number }) {
   const detail = formatEntryDetail([entry.status, entry.venue]);
   const href = `${COLLECTION_SITES[entry.collection].basePath}/${entry.slug}`;
 
