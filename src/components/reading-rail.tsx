@@ -136,7 +136,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
 
   return (
     <>
-      <div ref={drawerShellRef} className="reading-bar-shell">
+      <div ref={drawerShellRef} className="reading-bar-shell xl:hidden">
         <button
           ref={toggleRef}
           type="button"
@@ -222,7 +222,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
         </div>
       </div>
 
-      <aside className="reading-rail" aria-label="文章导航">
+      <aside className="reading-rail hidden xl:flex" aria-label="文章导航">
         <p className={`reading-rail-title ${titleOn ? "is-on" : ""}`}>{title}</p>
 
         {toc.length > 0 ? (

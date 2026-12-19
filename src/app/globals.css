@@ -9,13 +9,12 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Colour — one warm family, three grounds. The change of ground is what
+  /* Colour — one warm family, two grounds. The change of ground is what
      separates sections; there are no black rules doing the same job twice.
-     Values follow xian-yuyu-diary (#f5f3ee band, #6e665b muted, #b71c1c red)
+     Values follow xian-yuyu-diary (#f5f3ee band, #696259 muted, #b71c1c red)
      rather than the cold white/grey the editorial preset shipped with. */
   --color-paper: #faf8f4; /* page */
   --color-surface: #f5f3ee; /* lifted band */
-  --color-linen: #ebe5d9; /* deepest band */
 
   --color-ink: #26231f; /* warm near-black */
   --color-ink-soft: #5a544c;
@@ -23,6 +22,8 @@
 
   --color-rule: #ddd6ca; /* hairline, warm */
   --color-accent: #b71c1c; /* the one red */
+  --color-glass: #ffffff; /* translucent neobar tint & edge highlights */
+  --color-hero-bloom: #6fa8bf; /* soft radial halo behind the hero mark */
 
   --shadow-lift: 0 10px 30px rgba(38, 35, 31, 0.08);
 
@@ -48,12 +49,19 @@
   --text-base: 1rem; /* 16px */
   --text-lg: 1.125rem; /* 18px — reading body */
   --text-xl: 1.5rem; /* 24px */
+  --text-series: 1.75rem; /* 28px — mobile series index heading */
   --text-2xl: 2rem; /* 32px */
   --text-3xl: 2.5rem; /* 40px */
   --text-4xl: 3rem; /* 48px */
   --text-5xl: 3.75rem; /* 60px */
   --text-6xl: 4.5rem; /* 72px */
   --text-7xl: 5.5rem; /* 88px — wordmark only */
+
+  /* Display leading and uppercase label tracking */
+  --leading-display: 1.15;
+  --tracking-label-tight: 0.14em;
+  --tracking-label: 0.18em;
+  --tracking-label-wide: 0.24em;
 
   /* NeoBar geometry. The bar floats clear of all four edges; the side inset
      is twice the top one, which is what stops a full-bleed pane from reading
@@ -152,6 +160,7 @@
   }
 }
 
+@layer components {
 /* ──────────────────────────────────────────────────────────────────────────
    The ASCII ocean on the front page (stackedlol/ascii-sharks, light theme).
    A fixed canvas: z-index −1 puts it above the body's paper and under all
@@ -462,11 +471,9 @@
 /* ──────────────────────────────────────────────────────────────────────────
    Cards — the home page's one departure from the square editorial grid.
 
-   Deliberately background-free: these rules sit outside `@layer`, so they
-   would out-specify any Tailwind `bg-*` utility placed on the same element.
-   Each card picks its own ground with a utility instead, which is what lets
-   the same class read as paper-on-surface in one band and surface-on-paper
-   in the next.
+   Background-free by design: each card picks its own ground with a Tailwind
+   `bg-*` utility (`bg-paper` or `bg-surface`), which lets the same class
+   read as paper-on-surface in one band and surface-on-paper in the next.
    ────────────────────────────────────────────────────────────────────────── */
 .surface-card {
   position: relative;
@@ -560,18 +567,18 @@ a.surface-card:focus-visible {
 .neobar {
   position: relative;
   isolation: isolate;
-  border: 1px solid color-mix(in srgb, #ffffff 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-glass) 60%, transparent);
   /* Tinted enough that nav text stays readable over whatever scrolls under
      it, translucent enough that you can still see it move. */
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, #ffffff 74%, transparent),
+    color-mix(in srgb, var(--color-glass) 74%, transparent),
     color-mix(in srgb, var(--color-paper) 62%, transparent)
   );
   /* Edge highlights only — no drop shadow. The pane is defined by its lit
      border and by the blur behind it, not by a cast shadow. */
   box-shadow:
-    inset 0 1px 0 0 color-mix(in srgb, #ffffff 75%, transparent),
+    inset 0 1px 0 0 color-mix(in srgb, var(--color-glass) 75%, transparent),
     inset 0 -1px 0 0 color-mix(in srgb, var(--color-ink) 5%, transparent);
   /* A heavy blur is what turns whatever passes underneath into a wash of
      colour rather than ghosted, still-readable text competing with the nav. */
@@ -589,7 +596,7 @@ a.surface-card:focus-visible {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, #ffffff 42%, transparent) 0%,
+    color-mix(in srgb, var(--color-glass) 42%, transparent) 0%,
     transparent 58%
   );
 }
@@ -611,7 +618,7 @@ a.surface-card:focus-visible {
   background: var(--color-paper);
   box-shadow:
     var(--shadow-lift),
-    inset 0 1px 0 0 color-mix(in srgb, #ffffff 75%, transparent);
+    inset 0 1px 0 0 color-mix(in srgb, var(--color-glass) 75%, transparent);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -696,7 +703,7 @@ a.surface-card:focus-visible {
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 45%,
-    color-mix(in srgb, #6fa8bf 26%, transparent),
+    color-mix(in srgb, var(--color-hero-bloom) 26%, transparent),
     transparent 68%
   );
 }
@@ -1008,12 +1015,10 @@ a.surface-card:focus-visible {
   color: var(--color-rule);
 }
 
-/* Shown only from xl. This rule is unlayered, so it would beat Tailwind's
-   `hidden` utility — the breakpoint has to live here, not in the markup. */
+/* Shown only from xl via Tailwind utilities (`hidden xl:flex`) in markup. */
 .reading-rail {
   position: sticky;
   top: calc(var(--neobar-space) + 2rem);
-  display: none;
   flex-direction: column;
   gap: 1.75rem;
   max-height: calc(100vh - var(--neobar-space) - 4rem);
@@ -1231,16 +1236,6 @@ a.surface-card:focus-visible {
   }
 }
 
-@media (min-width: 80rem) {
-  .reading-bar-shell {
-    display: none;
-  }
-
-  .reading-rail {
-    display: flex;
-  }
-}
-
 /* ──────────────────────────────────────────────────────────────────────────
    Entrance motion
    ────────────────────────────────────────────────────────────────────────── */
@@ -1344,4 +1339,5 @@ a.surface-card:focus-visible {
     transform-origin: top;
     opacity: 0;
   }
+}
 }

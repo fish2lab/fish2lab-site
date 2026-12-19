@@ -1,14 +1,15 @@
 ---
 name: Editorial
 colors:
-  primary: "#111111"
-  secondary: "#f1f1f1"
-  success: "#16A34A"
-  warning: "#D97706"
-  danger: "#DC2626"
-  surface: "#FFFFFF"
-  text: "#111827"
-  neutral: "#FFFFFF"
+  paper: "#faf8f4"
+  surface: "#f5f3ee"
+  ink: "#26231f"
+  ink-soft: "#5a544c"
+  muted: "#696259"
+  rule: "#ddd6ca"
+  accent: "#b71c1c"
+  glass: "#ffffff"
+  hero-bloom: "#6fa8bf"
 typography:
   h1:
     fontFamily: "Gelasio"
@@ -18,12 +19,23 @@ typography:
     fontSize: 1rem
   label-caps:
     fontFamily: "Ubuntu Mono"
-    fontSize: 0.875rem
-  sourceScale: "14/16/18/24/32/40"
-  weights: "100, 200, 300, 400, 500, 600, 700, 800, 900"
+    fontSize: 0.8125rem
+  sourceScale: "13/14/16/18/24/28/32/40/48/60/72/88"
+  fonts:
+    gelasio:
+      styles: ["normal", "italic"]
+    notoSerifSC:
+      weights: [400, 600]
+    ubuntuMono:
+      weights: [400, 700]
+  weights: "400, 600, 700"
 rounded:
-  sm: 4px
-  md: 8px
+  none: 0px
+measures:
+  read: 44rem
+  plate: 52rem
+  index: 60rem
+  cover: 76rem
 spacing:
   sm: 8px
   md: 16px
@@ -32,24 +44,30 @@ spacing:
 
 ## Overview
 
-Magazine-inspired editorial layout with refined serif typography, structured grids, and elegant reading experiences.
+Warm, magazine-inspired editorial layout with refined serif typography, square corners (`0px` radius), alternating warm paper grounds, and bilingual Latin/CJK reading rhythm. Design tokens are defined in `src/app/globals.css` (`@theme`) and fonts are loaded in `src/app/layout.tsx`.
 
 ## Style Foundations
 
-- **Visual style:** modern, editorial
-- **Typography scale:** 14/16/18/24/32/40
-- **Typography fonts:** primary=Gelasio, display=Gelasio, mono=Ubuntu Mono
-- **Typography weights:** 100, 200, 300, 400, 500, 600, 700, 800, 900
-- **Color palette:** primary, secondary, neutral, success
+- **Visual style:** warm, editorial
+- **Corner geometry:** square corners (`0px` radius throughout; circular geometry is reserved for the hero bloom pseudo-element)
+- **Typography scale:** `13px` (`--text-xs`), `14px` (`--text-sm`), `16px` (`--text-base`), `18px` (`--text-lg`), `24px` (`--text-xl`), `28px` (`--text-series`), `32px` (`--text-2xl`), `40px` (`--text-3xl`), `48px` (`--text-4xl`), `60px` (`--text-5xl`), `72px` (`--text-6xl`), `88px` (`--text-7xl`)
+- **Typography fonts:**
+  - `Gelasio` (`normal`, `italic`) — Latin display and body serif (`--font-serif`)
+  - `Noto_Serif_SC` (`400`, `600`) — self-hosted Chinese serif fallback after system Songti SC / STSong (`--font-zh`)
+  - `Ubuntu_Mono` (`400`, `700`) — labels, kickers, metadata, and code (`--font-mono`)
+- **Typography weights:** `Gelasio` normal and italic, `Noto_Serif_SC` `400` and `600`, `Ubuntu_Mono` `400` and `700`
+- **Measures:** `--measure-read` (`44rem` / `704px`), `--measure-plate` (`52rem` / `832px`), `--measure-index` (`60rem` / `960px`), `--measure-cover` (`76rem` / `1216px`)
 - **Spacing scale:** 8pt baseline grid
+- **CSS cascade:** `@theme` tokens, `@layer base` element defaults, and `@layer components` component classes so Tailwind utilities in `@layer utilities` always override component declarations without `!important`.
 
 ## Colors
 
-- **Primary (#111111):** Token from style foundations.
-- **Secondary (#f1f1f1):** Token from style foundations.
-- **Success (#16A34A):** Token from style foundations.
-- **Warning (#D97706):** Token from style foundations.
-- **Danger (#DC2626):** Token from style foundations.
-- **Surface (#FFFFFF):** Token from style foundations.
-- **Text (#111827):** Token from style foundations.
-- **Neutral (#FFFFFF):** Derived from the surface token for official format compatibility.
+- **Paper (`--color-paper`, `#faf8f4`):** Primary warm paper page ground.
+- **Surface (`--color-surface`, `#f5f3ee`):** Lifted warm band and alternate card ground.
+- **Ink (`--color-ink`, `#26231f`):** Warm near-black primary text and active controls.
+- **Ink Soft (`--color-ink-soft`, `#5a544c`):** Secondary body copy, blockquotes, and scroll cues.
+- **Muted (`--color-muted`, `#696259`):** Metadata labels, captions, and inactive navigation links.
+- **Rule (`--color-rule`, `#ddd6ca`):** Warm hairline borders, dividers, and frame rules.
+- **Accent (`--color-accent`, `#b71c1c`):** Editorial red for kickers, focus rings, prose links, and current-section markers.
+- **Glass (`--color-glass`, `#ffffff`):** Translucent tint and lit edge highlights for the floating `.neobar` pane.
+- **Hero Bloom (`--color-hero-bloom`, `#6fa8bf`):** Soft radial halo behind `.hero-mark`.

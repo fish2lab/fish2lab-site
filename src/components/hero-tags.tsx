@@ -55,7 +55,7 @@ function TagColumn({
         >
           <Link
             href={tagHref(info.slug)}
-            className="link link-muted pointer-events-auto font-mono text-xs tracking-[0.18em] uppercase"
+            className="link link-muted pointer-events-auto font-mono text-xs tracking-label uppercase"
           >
             {info.label}
           </Link>

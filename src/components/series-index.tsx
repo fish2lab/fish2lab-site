@@ -66,7 +66,7 @@ function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
         </p>
 
         <div className="flex flex-col gap-1">
-          <h2 className="font-serif text-xl leading-tight md:text-2xl">
+          <h2 className="font-serif text-series leading-tight md:text-2xl">
             <Link
               href={href}
               className="transition-colors duration-300 group-hover:text-accent"
