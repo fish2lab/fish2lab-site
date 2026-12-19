@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { TocItem } from "@/lib/reading";
 
@@ -19,6 +19,16 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
   const [active, setActive] = useState<string | null>(null);
   const [titleOn, setTitleOn] = useState(false);
   const [copied, setCopied] = useState(false);
+  const tocHeadingId = useId();
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const body = document.getElementById("article-body");
@@ -69,9 +79,31 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
   const activeText = toc[activeIndex]?.text ?? title;
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href.split("#")[0]);
+    try {
+      await navigator.clipboard.writeText(window.location.href.split("#")[0]);
+    } catch {
+      return;
+    }
+    if (copyTimerRef.current !== null) {
+      clearTimeout(copyTimerRef.current);
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    copyTimerRef.current = setTimeout(() => {
+      setCopied(false);
+      copyTimerRef.current = null;
+    }, 1600);
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0 });
+    const target =
+      document.getElementById("article-title") ??
+      document.querySelector<HTMLElement>("main") ??
+      document.body;
+    if (target && !target.hasAttribute("tabindex") && target.tabIndex < 0) {
+      target.setAttribute("tabindex", "-1");
+    }
+    target?.focus({ preventScroll: true });
   };
 
   return (
@@ -94,8 +126,10 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
         <p className={`reading-rail-title ${titleOn ? "is-on" : ""}`}>{title}</p>
 
         {toc.length > 0 ? (
-          <nav className="flex flex-col gap-3">
-            <p className="label-caps">Contents / 目录</p>
+          <nav className="flex flex-col gap-3" aria-labelledby={tocHeadingId}>
+            <p id={tocHeadingId} className="label-caps">
+              Contents / 目录
+            </p>
             <ol className="reading-tree">
               {toc.map((item, index) => {
                 if (item.depth === 3 && sectionOf[index] !== openSection) {
@@ -133,12 +167,15 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
           </button>
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0 })}
+            onClick={scrollToTop}
             className="reading-action"
           >
             <span aria-hidden="true">└</span>
             回到顶部
           </button>
+          <span role="status" aria-live="polite" className="sr-only">
+            {copied ? "已复制链接" : ""}
+          </span>
         </div>
       </aside>
     </>

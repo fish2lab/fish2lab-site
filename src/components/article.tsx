@@ -84,7 +84,11 @@ export function Article({ entry }: { entry: Entry }) {
         </Link>
 
         <div className="flex flex-col gap-2">
-          <h1 className="font-serif text-3xl leading-tight tracking-wide md:text-4xl">
+          <h1
+            id="article-title"
+            tabIndex={-1}
+            className="font-serif text-3xl leading-tight tracking-wide md:text-4xl"
+          >
             {entry.title}
           </h1>
           {entry.titleZh ? (
