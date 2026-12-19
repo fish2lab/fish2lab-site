@@ -77,7 +77,9 @@ export default async function TagPage({
       <div className="flex flex-col gap-14">
         {groups.map(({ collection, entries }) => (
           <section key={collection}>
-            <p className="label-caps mb-5">{COLLECTION_LABEL[collection]}</p>
+            <h2 className="label-caps mb-5 leading-[1.7]">
+              {COLLECTION_LABEL[collection]}
+            </h2>
             <ul className="flex flex-col border-t border-rule">
               {entries.map((entry) => (
                 <li key={entry.slug}>
@@ -86,7 +88,7 @@ export default async function TagPage({
                     className="group flex flex-col gap-2 border-b border-rule py-5"
                   >
                     <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <span className="font-serif text-xl leading-snug transition-colors duration-300 group-hover:text-accent">
+                      <span className="font-serif text-xl leading-snug transition-colors duration-300 group-hover:text-accent group-focus-visible:text-accent">
                         {entry.title}
                       </span>
                       <span className="label-caps shrink-0">

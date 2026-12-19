@@ -22,7 +22,7 @@ export function Footer() {
           <p className="font-serif text-muted">
             {SITE_AUTHOR.name} · {SITE_AUTHOR.nameZh}
           </p>
-          <ContactLinks className="-ml-2" />
+          <ContactLinks className="-ml-3.5" />
         </div>
 
         <nav

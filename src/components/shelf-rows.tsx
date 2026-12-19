@@ -113,7 +113,7 @@ function EntryRow({ entry, index }: { entry: Entry; index: number }) {
   return (
     <Link
       href={`/${entry.collection}/${entry.slug}`}
-      className="group relative block border border-rule p-5 transition-all duration-500 hover:border-ink/35 sm:p-6 lg:p-8"
+      className="group relative block border border-rule p-5 transition-all duration-500 hover:border-ink/35 focus-visible:border-ink/35 sm:p-6 lg:p-8"
     >
       <span className="label-caps absolute top-4 right-4 sm:top-5 sm:right-5 lg:top-7 lg:right-7">
         {String(index + 1).padStart(2, "0")}
@@ -126,7 +126,7 @@ function EntryRow({ entry, index }: { entry: Entry; index: number }) {
           <p className="kicker mb-3">{formatDate(entry.date)}</p>
           {/* Steps down on narrow screens: the mark's column plus the card's
               own padding leaves a CJK title very little to work with. */}
-          <h2 className="pr-10 font-serif text-xl leading-tight transition-colors duration-300 group-hover:text-accent sm:text-2xl">
+          <h2 className="pr-10 font-serif text-xl leading-tight transition-colors duration-300 group-hover:text-accent group-focus-visible:text-accent sm:text-2xl">
             {entry.title}
           </h2>
           {detail ? <p className="label-caps mt-3">{detail}</p> : null}
@@ -138,14 +138,14 @@ function EntryRow({ entry, index }: { entry: Entry; index: number }) {
             <p className="leading-relaxed text-ink-soft">{entry.summary}</p>
           ) : null}
 
-          <p className="label-caps mt-5 flex items-center gap-3 transition-colors duration-300 group-hover:text-ink">
+          <p className="label-caps mt-5 flex items-center gap-3 transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
             Read <span className="cta-arrow">→</span>
           </p>
         </div>
       </div>
 
       {/* Red rule wipes across the foot on hover — the diary's tell. */}
-      <span className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-500 ease-out group-hover:w-full" />
+      <span className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-500 ease-out group-hover:w-full group-focus-visible:w-full" />
     </Link>
   );
 }

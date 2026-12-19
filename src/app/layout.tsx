@@ -96,12 +96,19 @@ export default function RootLayout({
       className={`${gelasio.variable} ${notoSerifSC.variable} ${ubuntuMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <NavBar />
         {/* The NeoBar is fixed, so it takes no space in the flow; the page
             reserves its own clearance instead. The ViewTransition wraps the
             page, not the chrome: every route change crossfades the content
             while the bar and footer hold still. */}
-        <main className="flex-1 pt-(--neobar-space)">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 pt-(--neobar-space) focus:outline-none"
+        >
           <ViewTransition name="page">{children}</ViewTransition>
         </main>
         <Footer />

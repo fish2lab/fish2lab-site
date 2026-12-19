@@ -31,7 +31,7 @@ export function ContactLinks({ className = "" }: { className?: string }) {
               {...(external
                 ? { target: "_blank", rel: "me noopener noreferrer" }
                 : {})}
-              className="card-row flex size-8 items-center justify-center text-muted transition-colors hover:text-ink"
+              className="card-row flex size-11 items-center justify-center text-muted transition-colors hover:text-ink focus-visible:text-ink"
             >
               <Glyph className="size-4" />
             </a>

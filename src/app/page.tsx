@@ -251,7 +251,7 @@ export default function HomePage() {
                 note="心贤的鱼缸"
               />
 
-              <ContactLinks className="mt-4 -ml-2" />
+              <ContactLinks className="mt-4 -ml-3.5" />
             </div>
           </section>
         </div>

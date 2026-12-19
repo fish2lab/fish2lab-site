@@ -19,6 +19,7 @@ export function NavBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Route change closes the menu; otherwise it would stay open over the new
   // page. Adjusted during render rather than in an effect — the menu never
@@ -34,7 +35,10 @@ export function NavBar() {
     if (!open) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -86,7 +90,7 @@ export function NavBar() {
               current-page rule, which would read as a stray underline. */}
           <Link
             href="/"
-            className="wordmark justify-self-start text-lg transition-opacity duration-300 hover:opacity-65"
+            className="wordmark justify-self-start text-lg transition-opacity duration-300 hover:opacity-65 focus-visible:opacity-65"
           >
             fish<sup>2</sup>lab
           </Link>
@@ -122,11 +126,12 @@ export function NavBar() {
           {/* Mobile: a text toggle, still no button chrome. It shares the
               third track with About; exactly one of the two is ever shown. */}
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="link link-muted col-start-3 justify-self-end font-mono text-xs tracking-[0.14em] uppercase sm:hidden"
+            className="link link-muted col-start-3 -mr-3 inline-flex min-h-11 min-w-11 items-center justify-end justify-self-end px-3 font-mono text-xs tracking-[0.14em] uppercase sm:hidden"
           >
             {open ? "Close" : "Menu"}
           </button>

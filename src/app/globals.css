@@ -130,7 +130,7 @@
   }
 
   :focus-visible {
-    outline: 1px solid var(--color-accent);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
@@ -378,11 +378,15 @@
   pointer-events: none;
 }
 
-.group:hover .framed img {
+.group:hover .framed img,
+.group:focus-visible .framed img,
+.group:has(:focus-visible) .framed img {
   transform: scale(1.05);
 }
 
-.group:hover .framed::after {
+.group:hover .framed::after,
+.group:focus-visible .framed::after,
+.group:has(:focus-visible) .framed::after {
   border-color: color-mix(in srgb, var(--color-ink) 30%, transparent);
   background-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
@@ -393,7 +397,9 @@
   transition: transform 0.3s ease;
 }
 
-.group:hover .cta-arrow {
+.group:hover .cta-arrow,
+.group:focus-visible .cta-arrow,
+.group:has(:focus-visible) .cta-arrow {
   transform: translateX(0.25rem);
 }
 
@@ -492,6 +498,46 @@ a.surface-card:focus-visible {
 .card-row:hover,
 .card-row:focus-visible {
   background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Skip link — visually hidden until keyboard focus, then floats above the
+   NeoBar so keyboard users can jump straight to `#main-content`.
+   ────────────────────────────────────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  position: fixed;
+  top: var(--neobar-top);
+  left: var(--neobar-side);
+  z-index: 60;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.625rem 1rem;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: var(--shadow-lift);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -723,7 +769,8 @@ a.surface-card:focus-visible {
   cursor: pointer;
 }
 
-.prose a:hover {
+.prose a:hover,
+.prose a:focus-visible {
   border-bottom-color: var(--color-accent);
 }
 
@@ -936,8 +983,10 @@ a.surface-card:focus-visible {
 }
 
 .reading-tree a:hover,
+.reading-tree a:focus-visible,
 .reading-tree a[aria-current],
-.reading-action:hover {
+.reading-action:hover,
+.reading-action:focus-visible {
   color: var(--color-ink);
 }
 
