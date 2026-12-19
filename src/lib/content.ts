@@ -108,13 +108,25 @@ function readCollection(collection: Collection): Entry[] {
     });
 }
 
+const entriesCache = new Map<Collection, Entry[]>();
+
 /** Newest first. Drafts are dropped outside of `next dev`. */
 export function getEntries(collection: Collection): Entry[] {
-  const showDrafts = process.env.NODE_ENV === "development";
+  const isDev = process.env.NODE_ENV === "development";
+  if (!isDev) {
+    const cached = entriesCache.get(collection);
+    if (cached) return cached;
+  }
 
-  return readCollection(collection)
-    .filter((entry) => showDrafts || !entry.draft)
+  const entries = readCollection(collection)
+    .filter((entry) => isDev || !entry.draft)
     .sort((a, b) => b.date.localeCompare(a.date));
+
+  if (!isDev) {
+    entriesCache.set(collection, entries);
+  }
+
+  return entries;
 }
 
 export function getEntry(
