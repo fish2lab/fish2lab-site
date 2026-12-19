@@ -11,11 +11,13 @@ export function AsciiOcean({
   sharks,
   theme,
   paused = false,
+  visibilitySelector,
 }: {
   className?: string;
   sharks?: SharkSpec[];
   theme?: OceanTheme;
   paused?: boolean;
+  visibilitySelector?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<OceanEngine | null>(null);
@@ -23,7 +25,7 @@ export function AsciiOcean({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = new OceanEngine(canvas, sharks, theme, Boolean(paused));
+    const engine = new OceanEngine(canvas, sharks, theme, { paused, visibilityTargets: visibilitySelector });
     engineRef.current = engine;
     return () => {
       engine.destroy();

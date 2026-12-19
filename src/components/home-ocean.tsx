@@ -94,7 +94,7 @@ export function HomeOcean({ className }: { className?: string }) {
 
   return (
     <>
-      <AsciiOcean theme="light" className={className} paused={paused} />
+      <AsciiOcean theme="light" className={className} paused={paused} visibilitySelector="[data-ocean-visible]" />
       <button
         type="button"
         aria-pressed={paused}
