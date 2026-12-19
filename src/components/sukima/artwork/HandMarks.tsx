@@ -23,16 +23,24 @@ export function HandCircle({ n, className }: { n: string; className?: string }):
 const NUMBERED = /^(\d+)\.\s*([\s\S]*)$/;
 
 export interface StepTitleProps {
-  /** 原来的整句标题，如「1. 扫码支付 / Payment」：开头的「1.」画成手画圈里的 1，读屏照读整句 */
+  /** 原来的整句标题，如「1. 扫码支付」：开头的「1.」画成手画圈里的 1，读屏照读整句 */
   text: string;
+  /** 可选英文副标题，渲染为 ` / <span lang="en">{textEn}</span>` */
+  textEn?: string;
   as?: 'h2' | 'h3';
   id?: string;
   className?: string;
 }
 
 /** 带编号的小标题：「01」等宽小字在前。没有「数字.」开头时原样输出 */
-export function StepTitle({ text, as = 'h2', id, className }: StepTitleProps): ReactNode {
+export function StepTitle({ text, textEn, as = 'h2', id, className }: StepTitleProps): ReactNode {
   const m = NUMBERED.exec(text);
+  const enSuffix = textEn ? (
+    <>
+      {' / '}
+      <span lang="en">{textEn}</span>
+    </>
+  ) : null;
   return createElement(
     as,
     { id, className: clsx(styles.step, className) },
@@ -40,10 +48,16 @@ export function StepTitle({ text, as = 'h2', id, className }: StepTitleProps): R
       <>
         <HandCircle n={m[1]} />
         <span className="wc-sr-only">{`${m[1]}. `}</span>
-        <span className={styles.stepText}>{m[2]}</span>
+        <span className={styles.stepText}>
+          {m[2]}
+          {enSuffix}
+        </span>
       </>
     ) : (
-      <span className={styles.stepText}>{text}</span>
+      <span className={styles.stepText}>
+        {text}
+        {enSuffix}
+      </span>
     ),
   );
 }

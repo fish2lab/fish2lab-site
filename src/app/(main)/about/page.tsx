@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <PageShell
-      kicker="About / 关于"
+      kicker={<><span lang="en">About</span> / 关于</>}
       title={SITE_AUTHOR.name}
       titleZh={SITE_AUTHOR.nameZh}
       measure="cover"
@@ -40,19 +40,19 @@ export default function AboutPage() {
                 decoding="async"
               />
             </div>
-            <figcaption className="label-caps mt-3 flex items-baseline justify-between gap-4">
+            <figcaption lang="en" className="label-caps mt-3 flex items-baseline justify-between gap-4">
               <span>Fig 1.</span>
               <span>The Creator</span>
             </figcaption>
           </figure>
 
           <MetaList
-            variant="stacked"
+            variant="stacked" lang="en"
             items={[
               { term: "Role", desc: ABOUT.role },
               { term: "Affiliation", desc: ABOUT.affiliation },
               { term: "Field", desc: ABOUT.field },
-              { term: "Based in", desc: ABOUT.location },
+              { term: "Based in", desc: <>Beijing / <span lang="zh-CN">北京</span></> },
               {
                 term: "Email",
                 desc: SITE_AUTHOR.email,
@@ -65,7 +65,7 @@ export default function AboutPage() {
         {/* Everything else, in horizontal rows rather than a stacked column */}
         <div className="reveal reveal-1 flex flex-col gap-12">
           <Block title="Research" titleZh="研究方向">
-            <ul className="flex flex-col gap-2.5">
+            <ul lang="en" className="flex flex-col gap-2.5">
               {ABOUT.research.map((line) => (
                 <li key={line} className="text-ink-soft">
                   {line}
@@ -86,7 +86,7 @@ export default function AboutPage() {
           </Block>
 
           <Block title="Interests" titleZh="兴趣">
-            <ul className="flex flex-col gap-2.5">
+            <ul lang="en" className="flex flex-col gap-2.5">
               {ABOUT.interests.map((interest) => (
                 <li key={interest} className="text-ink-soft">
                   {interest}
@@ -104,7 +104,7 @@ export default function AboutPage() {
               variant="dashed"
               items={ABOUT.gear.map(({ name, detail }) => ({
                 term: name,
-                desc: detail,
+                desc: <span lang="en">{detail}</span>,
               }))}
             />
           </Block>
@@ -145,7 +145,7 @@ function Block({
   return (
     <section className="flex flex-col gap-4 border-t border-rule pt-6 sm:flex-row sm:gap-10">
       <div className="sm:w-1/4 sm:shrink-0">
-        <h2 className="font-serif text-lg">{title}</h2>
+        <h2 lang="en" className="font-serif text-lg">{title}</h2>
         <p className="label-caps mt-1">{titleZh}</p>
       </div>
       <div className="sm:flex-1">{children}</div>

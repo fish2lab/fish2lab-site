@@ -55,16 +55,18 @@ const DESC_CLASSES: Record<MetaListVariant, string | undefined> = {
 export function MetaList({
   items,
   variant = "stacked",
+  lang,
   className,
 }: {
   items: MetaItem[];
+  lang?: string;
   variant?: MetaListVariant;
   className?: string;
 }) {
   if (items.length === 0) return null;
 
   return (
-    <dl className={clsx(LIST_CLASSES[variant], className)}>
+    <dl lang={lang} className={clsx(LIST_CLASSES[variant], className)}>
       {items.map((item) => (
         <div key={item.term} className={ROW_CLASSES[variant]}>
           <dt className={TERM_CLASSES[variant]}>{item.term}</dt>
