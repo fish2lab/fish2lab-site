@@ -59,11 +59,11 @@ export function CollectionCard({
           alt=""
           loading="lazy"
           decoding="async"
-          className="mb-5 block size-20 transition-transform duration-500 ease-out group-hover:-translate-y-1"
+          className="mb-5 block size-20 transition-transform duration-500 ease-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1"
         />
-        <h3 className="card-title font-serif text-2xl leading-tight">
+        <h2 className="card-title font-serif text-2xl leading-tight">
           {title}
-        </h3>
+        </h2>
       </div>
 
       <div className="mt-auto flex flex-col gap-3 border-t border-rule pt-5">

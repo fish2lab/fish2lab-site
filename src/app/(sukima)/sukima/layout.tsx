@@ -48,7 +48,7 @@ export default function SukimaLayout({
       <style dangerouslySetInnerHTML={{ __html: FONT_VARS }} />
       <SukimaScope />
       <SukimaNav />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-1">
         <ViewTransition name="page">{children}</ViewTransition>
       </main>
       <Footer />

@@ -92,7 +92,12 @@ export default function RootLayout({
       lang={HTML_LANG}
       className={`${gelasio.variable} ${notoSerifSC.variable} ${ubuntuMono.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

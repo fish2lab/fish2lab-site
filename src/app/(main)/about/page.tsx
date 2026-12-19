@@ -127,7 +127,7 @@ export default function AboutPage() {
                 </li>
               ))}
             </ul>
-            <ContactLinks className="mt-4 -ml-2" />
+            <ContactLinks className="mt-4 -ml-3.5" />
           </Block>
         </div>
       </div>
