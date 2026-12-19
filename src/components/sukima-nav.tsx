@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { useIsSukimaHost } from "@/lib/sukima-host";
 
-import { InkButton } from "./sukima/woodcut";
+import InkButton from "./sukima/woodcut/InkButton";
 
 import styles from "./sukima-nav.module.css";
 

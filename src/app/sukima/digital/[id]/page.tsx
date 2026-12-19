@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import ArtworkDetail from "@/components/sukima/artwork/ArtworkDetail";
+import DigitalDetail from "@/components/sukima/artwork/DigitalDetail";
 import { digitalOffers, type DigitalOffer } from "@/lib/sukima/offers";
 
 export const dynamicParams = false;
@@ -44,5 +44,5 @@ export default async function Page({
   const offer = await offerFor(id);
   if (!offer) notFound();
 
-  return <ArtworkDetail offer={offer} />;
+  return <DigitalDetail offer={offer} />;
 }

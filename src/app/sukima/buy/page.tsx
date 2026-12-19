@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import BuyPage from "@/components/sukima/pages/BuyPage";
 
@@ -10,13 +9,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * 订单票据是从查询串读出来的，而查询串只在浏览器上有。Suspense 边界让这一块
- * 在浏览器里渲染：静态 HTML 里没有订单（和服务端输出一致），水合后补上。
+ * 静态内容由服务端直接输出，仅订单票据与邮件预填两块在 BuyPage 内部用
+ * 局部 <Suspense> 隔离客户端查询串读取。
  */
 export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <BuyPage />
-    </Suspense>
-  );
+  return <BuyPage />;
 }

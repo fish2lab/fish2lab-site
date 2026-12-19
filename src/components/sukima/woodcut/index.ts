@@ -1,10 +1,7 @@
 /**
- * 木刻画风组件（东方部分）。用法见同目录 README.md。
- *
- *   import { InkFrame, SweepReveal, LabelCard } from '.';
+ * 木刻画风组件（东方部分，无 framer-motion 依赖）。用法见同目录 README.md。
+ * 依赖 framer-motion 的 SukimaSlit / SweepReveal 在 ./motion 导出。
  */
-export { default as SukimaSlit, type SukimaSlitProps } from './SukimaSlit';
-export { default as SweepReveal, type SweepRevealProps, type SweepImage } from './SweepReveal';
 export { default as InkFrame, type InkFrameProps } from './InkFrame';
 export { default as LabelCard, type LabelCardProps } from './LabelCard';
 export { default as HandTitle, type HandTitleProps, type HandTitleTag } from './HandTitle';
@@ -15,5 +12,5 @@ export { default as PaperSection, type PaperSectionProps, type Tone } from './Pa
 export { default as Seal, type SealProps } from './Seal';
 export { default as RoughBorder, type RoughBorderProps, type RoughSides } from './RoughBorder';
 export { default as SukimaScope } from './SukimaScope';
-export { useMotionAllowed, useJitterTick, useReveal, motionAllowedNow, type RevealState } from './hooks';
+export { useInView, useMotionAllowed, useJitterTick, useReveal, motionAllowedNow, type InViewOptions, type RevealState } from './hooks';
 export { K, SWEEP_TIMING } from './draw';

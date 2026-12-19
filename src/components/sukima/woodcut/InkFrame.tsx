@@ -1,10 +1,6 @@
-'use client';
-
-import React, { createElement, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import React, { createElement, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { motion, useInView, useMotionValue } from 'framer-motion';
-import { hangAngle } from './draw';
-import { motionAllowedNow } from './hooks';
+import InkFrameSwing from './InkFrameSwing';
 import styles from './InkFrame.module.css';
 
 export interface InkFrameProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
@@ -52,62 +48,49 @@ export default function InkFrame({
   className,
   ...rest
 }: InkFrameProps): ReactNode {
-  const ref = useRef<HTMLElement>(null);
-  const rotate = useMotionValue(0);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
   const showRail = hang && (rail ?? true);
 
-  useEffect(() => {
-    if (!swing || !inView || !motionAllowedNow()) return undefined;
-    let raf = 0;
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const t = (now - t0) / 1000;
-      if (t >= 2.4) {
-        rotate.set(0);
-        return;
-      }
-      rotate.set((hangAngle(t) * 180) / Math.PI);
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(raf);
-      rotate.set(0);
-    };
-  }, [swing, inView, swingKey, rotate]);
+  const swingBody = (
+    <>
+      {hang ? (
+        <span className={styles.cords} aria-hidden="true">
+          <svg className={styles.cordSvg} viewBox="0 0 100 13" preserveAspectRatio="none" focusable="false">
+            <path d="M24.2 0L2.9 13M75.8 0L97.1 13" fill="none" stroke="currentColor" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className={styles.hook} style={{ left: '24.2%' }} />
+          <span className={styles.hook} style={{ left: '75.8%' }} />
+        </span>
+      ) : null}
+      <span className={styles.body}>
+        <span className={styles.rails} aria-hidden="true">
+          <span data-side="t" />
+          <span data-side="r" />
+          <span data-side="b" />
+          <span data-side="l" />
+        </span>
+        <span className={styles.mat}>
+          <span className={styles.bevel}>
+            <span className={styles.art}>
+              {children}
+              <span className={styles.paper} aria-hidden="true" />
+            </span>
+          </span>
+        </span>
+        <span className={styles.glass} aria-hidden="true" />
+      </span>
+    </>
+  );
 
   const inner = (
     <>
       {showRail ? <span className={styles.rail} aria-hidden="true" /> : null}
-      <motion.span className={styles.swing} style={{ rotate }}>
-        {hang ? (
-          <span className={styles.cords} aria-hidden="true">
-            <svg className={styles.cordSvg} viewBox="0 0 100 13" preserveAspectRatio="none" focusable="false">
-              <path d="M24.2 0L2.9 13M75.8 0L97.1 13" fill="none" stroke="currentColor" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-            </svg>
-            <span className={styles.hook} style={{ left: '24.2%' }} />
-            <span className={styles.hook} style={{ left: '75.8%' }} />
-          </span>
-        ) : null}
-        <span className={styles.body}>
-          <span className={styles.rails} aria-hidden="true">
-            <span data-side="t" />
-            <span data-side="r" />
-            <span data-side="b" />
-            <span data-side="l" />
-          </span>
-          <span className={styles.mat}>
-            <span className={styles.bevel}>
-              <span className={styles.art}>
-                {children}
-                <span className={styles.paper} aria-hidden="true" />
-              </span>
-            </span>
-          </span>
-          <span className={styles.glass} aria-hidden="true" />
-        </span>
-      </motion.span>
+      {swing ? (
+        <InkFrameSwing className={styles.swing} swingKey={swingKey}>
+          {swingBody}
+        </InkFrameSwing>
+      ) : (
+        <span className={styles.swing}>{swingBody}</span>
+      )}
       {caption && as === 'figure' ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
     </>
   );
@@ -116,7 +99,6 @@ export default function InkFrame({
     as,
     {
       ...rest,
-      ref,
       className: clsx(styles.frame, className),
       'data-size': size,
       'data-hang': hang || undefined,

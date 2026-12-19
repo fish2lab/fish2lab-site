@@ -1,7 +1,8 @@
 'use client';
 
 import React, { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
-import { HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection, Seal, SweepReveal } from '../woodcut';
+import { HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection, Seal } from '../woodcut';
+import { SweepReveal } from '../woodcut/motion';
 import { artworks } from '@/lib/sukima/gallery';
 import { getOriginalPaintingTitle } from '@/lib/sukima/galleryTranslations';
 import { initialSelection, viewOffer, type ArtworkOffer, type DigitalOffer, type Selection, type TextSection } from '@/lib/sukima/offers';

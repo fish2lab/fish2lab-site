@@ -1,5 +1,3 @@
-'use client';
-
 import React, { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { Rich } from '@/lib/sukima/offers';
