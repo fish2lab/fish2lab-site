@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import { PageShell } from "@/components/page-shell";
 import { type Collection, formatDate } from "@/lib/content";
 import { COLLECTION_SITES } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 import { getAllTags, getTag } from "@/lib/tags";
+
+const getCachedTag = cache(getTag);
 
 // NOTE: no `dynamicParams = false` here. This Next version cannot serve
 // prerendered dynamic paths that need percent-encoding (Chinese tags,
@@ -24,7 +27,7 @@ export async function generateMetadata({
   params: Promise<{ tag: string }>;
 }): Promise<Metadata> {
   const { tag } = await params;
-  const info = getTag(tag);
+  const info = getCachedTag(tag);
   if (!info) return {};
 
   // Tag pages live on the apex host only — they cut across collections, so
@@ -57,7 +60,7 @@ export default async function TagPage({
   params: Promise<{ tag: string }>;
 }) {
   const { tag } = await params;
-  const info = getTag(tag);
+  const info = getCachedTag(tag);
   if (!info) notFound();
 
   const groups = (Object.keys(COLLECTION_LABEL) as Collection[])

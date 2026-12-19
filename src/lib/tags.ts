@@ -36,7 +36,12 @@ export function tagHref(tag: string): string {
   return `/tags/${encodeURIComponent(tagSlug(tag))}`;
 }
 
+let tagIndexCache: Map<string, TagInfo> | null = null;
+
 function collectTags(): Map<string, TagInfo> {
+  const isDev = process.env.NODE_ENV === "development";
+  if (!isDev && tagIndexCache) return tagIndexCache;
+
   const bySlug = new Map<string, TagInfo>();
 
   for (const collection of COLLECTIONS) {
@@ -61,6 +66,11 @@ function collectTags(): Map<string, TagInfo> {
   for (const info of bySlug.values()) {
     info.entries.sort((a, b) => b.date.localeCompare(a.date));
   }
+
+  if (!isDev) {
+    tagIndexCache = bySlug;
+  }
+
   return bySlug;
 }
 
