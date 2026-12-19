@@ -11,7 +11,7 @@
 @theme {
   /* Colour — one warm family, three grounds. The change of ground is what
      separates sections; there are no black rules doing the same job twice.
-     Values follow xian-yuyu-diary (#f5f3ee band, #9c9285 muted, #b71c1c red)
+     Values follow xian-yuyu-diary (#f5f3ee band, #6e665b muted, #b71c1c red)
      rather than the cold white/grey the editorial preset shipped with. */
   --color-paper: #faf8f4; /* page */
   --color-surface: #f5f3ee; /* lifted band */
@@ -325,18 +325,18 @@
 
 .kicker {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.3em;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--color-accent);
 }
 
-/* 10px metadata, for places where the pictures should carry the page and
+/* 12px metadata, for places where the pictures should carry the page and
    the type has to stay out of the way. */
 .label-sm {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--color-muted);
 }
