@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ContactLinks } from "@/components/contact-links";
-import { EagerImg } from "@/components/eager-img";
+import { GroundedImg } from "@/components/grounded-img";
 import { ABOUT, elsewhere, SITE_AUTHOR, SITE_URL } from "@/lib/site";
 
 const canonical = `${SITE_URL}/about`;
@@ -30,18 +30,17 @@ export default function AboutPage() {
         {/* Portrait and the hard facts */}
         <aside className="reveal flex flex-col gap-6">
           <figure className="group m-0">
-            <div className="framed aspect-3/4">
-              <EagerImg
-                src="/images/portrait/silas.webp"
-                srcSet="/images/portrait/silas_800.webp 800w, /images/portrait/silas_1600.webp 1200w"
-                sizes="(min-width: 1024px) 30vw, 100vw"
-                width={1200}
-                height={1600}
-                alt={`${SITE_AUTHOR.name} · ${SITE_AUTHOR.nameZh}`}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </div>
+            <GroundedImg
+              frameClassName="framed aspect-3/4"
+              src="/images/portrait/silas.webp"
+              srcSet="/images/portrait/silas_800.webp 800w, /images/portrait/silas_1600.webp 1200w"
+              sizes="(min-width: 1024px) 30vw, 100vw"
+              width={1200}
+              height={1600}
+              alt={`${SITE_AUTHOR.name} · ${SITE_AUTHOR.nameZh}`}
+              fetchPriority="high"
+              decoding="async"
+            />
             <figcaption className="label-caps mt-3 flex items-baseline justify-between gap-4">
               <span>Fig 1.</span>
               <span>The Creator</span>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GroundedImg } from "@/components/grounded-img";
 import { type Entry } from "@/lib/content";
 import { COLLECTION_SITES } from "@/lib/routes";
 import { SERIES_FRAMES } from "@/lib/series-frames.generated";
@@ -35,18 +36,17 @@ function SeriesRow({ entry, flipped }: { entry: Entry; flipped: boolean }) {
           href={href}
           className={`block ${flipped ? "lg:order-2" : "lg:order-1"}`}
         >
-          <div className="framed aspect-4/3">
-            <img
-              src={frame.src}
-              srcSet={frame.srcSet}
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              width={frame.width}
-              height={frame.height}
-              alt={`${entry.title} — ${entry.titleZh ?? ""}`}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
+          <GroundedImg
+            frameClassName="framed aspect-4/3"
+            src={frame.src}
+            srcSet={frame.srcSet}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            width={frame.width}
+            height={frame.height}
+            alt={`${entry.title} — ${entry.titleZh ?? ""}`}
+            loading="lazy"
+            decoding="async"
+          />
         </Link>
       ) : null}
 

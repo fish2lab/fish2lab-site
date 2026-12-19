@@ -402,15 +402,16 @@
 
    Every page shell arrives with the HTML, so the only async resource is the
    image itself. Frames reserve their aspect ratio up front, and a quiet
-   shimmer sweeps the warm ground *behind* the picture while it loads; when
-   the picture is ready it simply covers the shimmer. Nothing ever hides or
-   veils the image element — hiding a lazy image from Chromium defers its
-   fetch forever — and no JavaScript is involved at any point. Reduced
-   motion gets the still ground alone.
+   shimmer sweeps the warm ground *behind* the picture on the compositor
+   while it loads; once the picture loads or errors, `data-loaded` removes
+   the pseudo-element so the animation stops completely. Nothing ever hides
+   or veils the image element — hiding a lazy image from Chromium defers its
+   fetch forever. Reduced motion gets the still ground alone.
    ────────────────────────────────────────────────────────────────────────── */
 .plate-ground {
   position: relative;
   display: block;
+  overflow: hidden;
   background-color: var(--color-surface);
 }
 
@@ -419,14 +420,14 @@
   content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: linear-gradient(
     100deg,
     transparent 25%,
     color-mix(in srgb, var(--color-paper) 70%, transparent) 50%,
     transparent 75%
   );
-  background-size: 220% 100%;
-  background-position: 180% 0;
+  transform: translateX(-100%);
   opacity: 0;
 }
 
@@ -438,6 +439,12 @@
   }
 }
 
+.framed[data-loaded]::before,
+.plate-ground[data-loaded]::before {
+  animation: none;
+  content: none;
+}
+
 /* The picture sits above its ground, so a loaded frame covers the sweep. */
 .framed img,
 .plate-ground img {
@@ -446,10 +453,10 @@
 
 @keyframes ground-sweep {
   from {
-    background-position: 180% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: -100% 0;
+    transform: translateX(100%);
   }
 }
 
