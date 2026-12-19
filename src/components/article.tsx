@@ -79,7 +79,12 @@ export function Article({ entry }: { entry: Entry }) {
           href={back.href}
           className="label-caps group flex items-center gap-2 self-start transition-colors hover:text-ink"
         >
-          <span className="cta-arrow inline-block rotate-180">→</span>
+          <span
+            aria-hidden="true"
+            className="cta-arrow inline-block rotate-180"
+          >
+            →
+          </span>
           {back.label}
         </Link>
 
@@ -149,7 +154,8 @@ export function Article({ entry }: { entry: Entry }) {
                     rel="noopener noreferrer"
                     className="transition-colors duration-300 hover:text-ink"
                   >
-                    {Math.round((frame.width * frame.height) / 1e6)} MP 全尺寸 ↗
+                    {Math.round((frame.width * frame.height) / 1e6)} MP 全尺寸{" "}
+                    <span aria-hidden="true">↗</span>
                   </a>
                 </figcaption>
               ) : null}

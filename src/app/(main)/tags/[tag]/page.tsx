@@ -80,7 +80,7 @@ export default async function TagPage({
       <div className="flex flex-col gap-14">
         {groups.map(({ collection, entries }) => (
           <section key={collection}>
-            <p className="label-caps mb-5">{COLLECTION_LABEL[collection]}</p>
+            <h2 className="label-caps mb-5">{COLLECTION_LABEL[collection]}</h2>
             <ul className="flex flex-col border-t border-rule">
               {entries.map((entry) => (
                 <li key={entry.slug}>
