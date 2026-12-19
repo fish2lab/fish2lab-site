@@ -22,11 +22,14 @@ const ROOT = "public/images/series";
 const OUT = "src/lib/series-frames.generated.ts";
 
 /** Variants the srcset is built from, ascending. */
-const STEPS = [800, 1600, 2560];
+const STEPS = [800, 1200, 1600, 2000, 2560];
 /** Widest original offered as-is; anything larger is served by its steps. */
 const MAX_ORIGINAL = STEPS[STEPS.length - 1];
+/** Widest fallback `src` for crawlers, sitemaps, and non-srcset clients. */
+const FALLBACK_MAX = 1600;
 
-const isVariant = (file) => /_(800|1600|2560)\.webp$/.test(file);
+const VARIANT_RE = new RegExp(`_(${STEPS.join("|")})\\.webp$`);
+const isVariant = (file) => VARIANT_RE.test(file);
 const byNatural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 
 const series = {};
@@ -76,8 +79,23 @@ for (const id of fs.readdirSync(ROOT).sort()) {
     // above already top out at MAX_ORIGINAL.
     if (width <= MAX_ORIGINAL) candidates.push(`${base}.webp ${width}w`);
 
+    const fallbackStep = [...STEPS]
+      .reverse()
+      .find(
+        (step) =>
+          step <= FALLBACK_MAX &&
+          step < width &&
+          present.has(`${stem}_${step}.webp`),
+      );
+    const src =
+      width > FALLBACK_MAX && fallbackStep
+        ? `${base}_${fallbackStep}.webp`
+        : `${base}.webp`;
+
     series[id].push({
-      src: `${base}.webp`,
+      fileName: file,
+      src,
+      ...(width > MAX_ORIGINAL ? { originalSrc: `${base}.webp` } : {}),
       srcSet: candidates.filter(Boolean).join(", "),
       width,
       height,
@@ -95,6 +113,8 @@ const lines = [
   "",
   "export type Frame = {",
   "  src: string;",
+  "  fileName: string;",
+  "  originalSrc?: string;",
   "  srcSet: string;",
   "  width: number;",
   "  height: number;",
@@ -107,8 +127,11 @@ const lines = [
 for (const [id, frames] of Object.entries(series)) {
   lines.push(`  ${JSON.stringify(id)}: [`);
   for (const f of frames) {
+    const originalField = f.originalSrc
+      ? ` originalSrc: ${JSON.stringify(f.originalSrc)},`
+      : "";
     lines.push(
-      `    { src: "${f.src}", srcSet: ${JSON.stringify(f.srcSet)}, width: ${f.width}, height: ${f.height}, portrait: ${f.portrait} },`,
+      `    { src: ${JSON.stringify(f.src)}, fileName: ${JSON.stringify(f.fileName)},${originalField} srcSet: ${JSON.stringify(f.srcSet)}, width: ${f.width}, height: ${f.height}, portrait: ${f.portrait} },`,
     );
   }
   lines.push("  ],");

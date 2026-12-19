@@ -65,7 +65,7 @@ export function Article({ entry }: { entry: Entry }) {
       term: "Works / 作品",
       desc: frames.length ? `${frames.length} works` : undefined,
     },
-  ].filter((item): item is MetaItem => Boolean(item.desc));
+  ].filter((item): item is { term: string; desc: string } => Boolean(item.desc));
 
   return (
     <article className={isWriting ? "article-grid" : "flex flex-col"}>
@@ -135,8 +135,9 @@ export function Article({ entry }: { entry: Entry }) {
                 sizes="(min-width: 1024px) 62rem, 100vw"
                 width={frame.width}
                 height={frame.height}
-                alt={entry.frameAlts?.[frame.src.split("/").pop()!] ?? `${entry.title} — ${index + 1}`}
+                alt={entry.frameAlts?.[frame.fileName] ?? `${entry.title} — ${index + 1}`}
                 loading={index < 2 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : undefined}
                 decoding="async"
               />
               {/* The gallery shows previews; frames kept at full size (the
@@ -144,7 +145,7 @@ export function Article({ entry }: { entry: Entry }) {
               {frame.width > PREVIEW_MAX ? (
                 <figcaption className="label-caps self-end">
                   <a
-                    href={frame.src}
+                    href={frame.originalSrc ?? frame.src}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-colors duration-300 hover:text-ink"
