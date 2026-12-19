@@ -97,22 +97,23 @@ export default function HomePage() {
               width={534}
               height={534}
               alt="A whale spouting a fish — the fish²lab mark"
+              lang="en"
               fetchPriority="high"
               decoding="async"
             />
           </span>
 
           <div className="reveal reveal-1 flex max-w-3xl flex-col items-center gap-5">
-            <p className="kicker">
+            <p lang="en" className="kicker">
               fish²lab · Portfolio · Research · Blog
             </p>
-            <h1 className="font-serif text-3xl leading-[1.15] text-balance sm:text-4xl md:text-5xl">
+            <h1 lang="en" className="font-serif text-3xl leading-[1.15] text-balance sm:text-4xl md:text-5xl">
               {SITE_VISION}
             </h1>
           </div>
 
-          <p className="reveal reveal-2 label-caps">
-            by {SITE_AUTHOR.nameZh} in Beijing
+          <p lang="en" className="reveal reveal-2 label-caps">
+            by <span lang="zh-CN">{SITE_AUTHOR.nameZh}</span> in Beijing
           </p>
         </div>
 
@@ -173,7 +174,7 @@ export default function HomePage() {
             href="/about"
             className="card-link surface-card group flex flex-col gap-7 bg-surface p-7 sm:p-9"
           >
-            <p className="kicker">About / 关于我</p>
+            <p className="kicker"><span lang="en">About</span> / 关于我</p>
 
             <div className="flex items-start gap-5 sm:gap-6">
               <img
@@ -193,7 +194,7 @@ export default function HomePage() {
                   {SITE_AUTHOR.nameZh}
                 </p>
                 <p className="mt-3 text-sm text-ink-soft">
-                  {ABOUT.role}
+                  <span lang="en">{ABOUT.role}</span>
                   <span className="mt-0.5 block text-muted">
                     {ABOUT.roleZh}
                   </span>
@@ -214,7 +215,7 @@ export default function HomePage() {
             </dl>
 
             <p className="label-caps flex items-baseline justify-between gap-3">
-              <span>Read the full page</span>
+              <span lang="en">Read the full page</span>
               <span aria-hidden="true" className="cta-arrow shrink-0">
                 →
               </span>
@@ -224,10 +225,10 @@ export default function HomePage() {
           {/* Right: everywhere else, my own sites and other people's, at the
               same weight. */}
           <section className="surface-card flex flex-col gap-7 bg-surface p-7 sm:p-9">
-            <p className="kicker">Elsewhere / 别处</p>
+            <p className="kicker"><span lang="en">Elsewhere</span> / 别处</p>
 
             <div>
-              <h2 className="font-serif text-2xl leading-tight sm:text-3xl">
+              <h2 lang="en" className="font-serif text-2xl leading-tight sm:text-3xl">
                 Other places I keep
               </h2>
             </div>
@@ -247,7 +248,7 @@ export default function HomePage() {
 
               <LinkRow
                 href="/friends"
-                label="Friends · 友情链接"
+                label={<><span lang="en">Friends</span> · 友情链接</>}
                 note="心贤的鱼缸"
               />
 
@@ -263,7 +264,7 @@ export default function HomePage() {
 /** One term/description pair in the about card's fact list. */
 function Fact({ term, desc }: { term: string; desc: string }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-2.5 last:border-b-0">
+    <div lang="en" className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-2.5 last:border-b-0">
       <dt className="label-caps">{term}</dt>
       <dd className="text-sm text-ink-soft">{desc}</dd>
     </div>

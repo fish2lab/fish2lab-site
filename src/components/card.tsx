@@ -45,7 +45,7 @@ export function CollectionCard({
         <span className="kicker">
           {index} / {titleZh}
         </span>
-        <span className="label-caps shrink-0">{count}</span>
+        <span lang="en" className="label-caps shrink-0">{count}</span>
       </div>
 
       <div>
@@ -61,7 +61,7 @@ export function CollectionCard({
           decoding="async"
           className="mb-5 block size-20 transition-transform duration-500 ease-out group-hover:-translate-y-1"
         />
-        <h3 className="card-title font-serif text-2xl leading-tight">
+        <h3 lang="en" className="card-title font-serif text-2xl leading-tight">
           {title}
         </h3>
       </div>
@@ -69,7 +69,7 @@ export function CollectionCard({
       <div className="mt-auto flex flex-col gap-3 border-t border-rule pt-5">
         {latest ? (
           <p className="truncate text-sm text-muted">
-            Latest — <span className="text-ink-soft">{latest}</span>
+            <span lang="en">Latest</span> — <span className="text-ink-soft">{latest}</span>
           </p>
         ) : null}
         <p className="label-caps flex items-baseline justify-between gap-3">
@@ -95,7 +95,7 @@ export function LinkRow({
   external = false,
 }: {
   href: string;
-  label: string;
+  label: React.ReactNode;
   note?: string;
   external?: boolean;
 }) {

@@ -26,6 +26,7 @@ export function ContactLinks({ className = "" }: { className?: string }) {
           <li key={id}>
             <a
               href={href}
+              lang="en"
               aria-label={label}
               title={label}
               {...(external

@@ -42,21 +42,21 @@ export default function BuyPage(): ReactNode {
                 ) : null}
 
                 <section className={styles.step}>
-                    <StepTitle text={'1. 扫码支付 / Payment'} />
+                    <StepTitle text={'1. 扫码支付'} textEn={'Payment'} />
                     <div className={styles.qrRow}>
-                        <InkFrame size="sm" seed={33} nominal={[220, 230]} className={styles.qr} caption={"支付宝 (Alipay)"}>
+                        <InkFrame size="sm" seed={33} nominal={[220, 230]} className={styles.qr} caption={<>支付宝 (<span lang="en">Alipay</span>)</>}>
                             <img
                                 src="/images/sukima/shop/alipay_receiveMoney.webp"
-                                alt={'Alipay payment QR code'}
+                                alt={'支付宝收款二维码'}
                                 width={922}
                                 height={964}
                                 decoding="async"
                             />
                         </InkFrame>
-                        <InkFrame size="sm" seed={34} nominal={[220, 230]} className={styles.qr} caption={"微信支付 (WeChat)"}>
+                        <InkFrame size="sm" seed={34} nominal={[220, 230]} className={styles.qr} caption={<>微信支付 (<span lang="en">WeChat</span>)</>}>
                             <img
                                 src="/images/sukima/shop/IMG_0944.webp"
-                                alt={'WeChat Pay payment QR code'}
+                                alt={'微信支付收款二维码'}
                                 width={1200}
                                 height={1182}
                                 decoding="async"
@@ -68,16 +68,16 @@ export default function BuyPage(): ReactNode {
                 <InkRule weight="thin" dry={0.25} seed={101} className={styles.rule} />
 
                 <section className={styles.step}>
-                    <StepTitle text={'2. 联系方式 / Contact'} />
+                    <StepTitle text={'2. 联系方式'} textEn={'Contact'} />
                     <p className={styles.para}>{"推荐发邮件给我，使用你的任意邮箱，包括QQ邮箱均可，确认信息和快递单号都会通过邮件回信给出。"}</p>
                     <p className={styles.para}>{"发送购买邮件后，请添加社团交流群。我会以邮件回复确认订单并提供快递运输信息，若遇到问题请邮件联系或在群中发起私聊联系主催。"}</p>
                     <ul className={styles.emails}>
                         <li className={styles.primary}>
                             <RoughBorder variant="line" weight={1.8} amp={0.45} seed={103} nominal={[560, 52]} className={styles.emailEdge} />
-                            <span className={styles.emailText}>{"To: fish2lab@gmail.com (推荐/Recommended)"}</span>
+                            <span className={styles.emailText}><span lang="en">To:</span> fish2lab@gmail.com (推荐/<span lang="en">Recommended</span>)</span>
                         </li>
                         <li className={styles.secondary}>
-                            {"Cc: kanade271828@icloud.com (备选/Backup)"}
+                            <span lang="en">Cc:</span> kanade271828@icloud.com (备选/<span lang="en">Backup</span>)
                         </li>
                     </ul>
                 </section>
@@ -85,10 +85,10 @@ export default function BuyPage(): ReactNode {
                 <InkRule weight="thin" dry={0.25} seed={107} className={styles.rule} />
 
                 <section className={styles.step}>
-                    <StepTitle text={'3. 邮件填写模板 / Email Template'} />
+                    <StepTitle text={'3. 邮件填写模板'} textEn={'Email Template'} />
                     <div className={styles.templateBox} data-wc-tone="paper">
                         <RoughBorder variant="fill" amp={0.9} freq={30} seed={109} nominal={[720, 520]} className={styles.templateEdge} />
-                        <span className={styles.copyHint}>{"请复制下方内容 / Copy below"}</span>
+                        <span className={styles.copyHint}>请复制下方内容 / <span lang="en">Copy below</span></span>
 
                         {prefill ? (
                             <>
@@ -127,7 +127,7 @@ export default function BuyPage(): ReactNode {
                 </section>
 
                 <p className={styles.signature}>
-                    {"Sincerely,"}<br />
+                    <span lang="en">Sincerely,</span><br />
                     {"苏心贤 (主催)"}
                 </p>
             </PaperSection>

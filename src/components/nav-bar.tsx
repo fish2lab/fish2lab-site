@@ -80,6 +80,7 @@ export function NavBar() {
       <div ref={panelRef}>
         <nav
           aria-label="Primary"
+          lang="en"
           className="neobar grid h-(--neobar-height) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 sm:px-5"
         >
           {/* Not a `.link` — the wordmark should never carry the nav's
@@ -158,7 +159,7 @@ export function NavBar() {
                   }`}
                 >
                   <span className="font-serif text-lg">{labelZh}</span>
-                  <span className="label-caps">{label}</span>
+                  <span lang="en" className="label-caps">{label}</span>
                 </Link>
               </li>
             ))}

@@ -21,12 +21,12 @@ export default function About() {
                                 size="md"
                                 seed={27}
                                 nominal={[340, 340]}
-                                caption={<Caption size="sm">{'Fig 1. The Creator, 2025.'}</Caption>}
+                                caption={<Caption size="sm" lang="en">{'Fig 1. The Creator, 2025.'}</Caption>}
                                 className={styles.frame}
                             >
                                 <img
                                     src={'/images/sukima/authors/xinxian.webp'}
-                                    alt="Su Xinxian"
+                                    alt="苏心贤"
                                     width={1000}
                                     height={1000}
                                     loading="eager"
@@ -48,7 +48,7 @@ export default function About() {
                             <p className={styles.name}>
                                 {"苏心贤"}
                             </p>
-                            <p className={styles.role}>
+                            <p lang="en" className={styles.role}>
                                 {"Founder & Chief Developer · Photographer"}
                             </p>
                         </header>
@@ -56,9 +56,9 @@ export default function About() {
                         <InkRule weight="thin" length={560} seed={11} />
 
                         <section className={styles.block}>
-                            <h2 className={styles.blockTitle}>{"Profile"}</h2>
+                            <h2 lang="en" className={styles.blockTitle}>{"Profile"}</h2>
                             <p>
-                                <strong>{"Organizer's Personal Site"}</strong>: <a href="https://fish2lab.com" target="_blank" rel="noopener noreferrer">fish2lab.com</a>
+                                <strong lang="en">{"Organizer's Personal Site"}</strong>: <a href="https://fish2lab.com" target="_blank" rel="noopener noreferrer">fish2lab.com</a>
                             </p>
                             <p>
                                 <a href="https://research.fish2lab.com" target="_blank" rel="noopener noreferrer">{"研究"}</a>
@@ -77,7 +77,7 @@ export default function About() {
                         <InkRule weight="thin" length={560} seed={12} />
 
                         <section className={styles.block}>
-                            <h2 className={styles.blockTitle}>{"Recently"}</h2>
+                            <h2 lang="en" className={styles.blockTitle}>{"Recently"}</h2>
                             <ul className={styles.plainList}>
                                 {ABOUT.recently.map(({ title, body }) => (
                                     <li key={title}>
@@ -91,7 +91,7 @@ export default function About() {
                         <InkRule weight="thin" length={560} seed={13} />
 
                         <InkQuote className={styles.quote} seed={19} nominal={170}>
-                            <p>
+                            <p lang="en">
                                 {"\"sukima-ml stands for Sukima Moonlight, but Machine Learning? I can do that too 😉\""}
                             </p>
                             <p>
@@ -99,7 +99,7 @@ export default function About() {
                             </p>
                         </InkQuote>
 
-                        <p className={styles.notice}>
+                        <p lang="en" className={styles.notice}>
                             {"* Currently, this circle is just me working solo, but I'm excited about what we'll create together!"}
                         </p>
                     </LabelCard>
