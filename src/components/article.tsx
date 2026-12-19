@@ -123,38 +123,48 @@ export function Article({ entry }: { entry: Entry }) {
 
       {frames.length > 0 ? (
         <div className="reveal reveal-2 flex flex-col gap-8 sm:gap-12">
-          {frames.map((frame, index) => (
-            <figure key={frame.src} className="m-0 flex flex-col gap-2">
-              <div className="framed">
-                {/* The first two frames load eagerly; EagerImg keeps that
-                    from leaking a preload into pages that merely link here. */}
-                <EagerImg
-                  src={frame.src}
-                  srcSet={frame.srcSet}
-                  sizes="(min-width: 1024px) 62rem, 100vw"
-                  width={frame.width}
-                  height={frame.height}
-                  alt={`${entry.title} — ${index + 1}`}
-                  loading={index < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              </div>
-              {/* The gallery shows previews; frames kept at full size (the
-                  GFX100s's 100 MP) link out to that WebP for pixel-peeping. */}
-              {frame.width > PREVIEW_MAX ? (
-                <figcaption className="label-caps self-end">
-                  <a
-                    href={frame.src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="transition-colors duration-300 hover:text-ink"
-                  >
-                    {Math.round((frame.width * frame.height) / 1e6)} MP 全尺寸 ↗
-                  </a>
-                </figcaption>
-              ) : null}
-            </figure>
-          ))}
+          {frames.map((frame, index) => {
+            const fileName = frame.src.split("/").pop() ?? frame.src;
+            const stem = fileName.replace(/\.[^.]+$/, "");
+            const frameAlt =
+              entry.frameAlts?.[fileName] ??
+              entry.frameAlts?.[stem] ??
+              entry.frameAlts?.[frame.src] ??
+              `${entry.title} — ${index + 1}`;
+
+            return (
+              <figure key={frame.src} className="m-0 flex flex-col gap-2">
+                <div className="framed">
+                  {/* The first two frames load eagerly; EagerImg keeps that
+                      from leaking a preload into pages that merely link here. */}
+                  <EagerImg
+                    src={frame.src}
+                    srcSet={frame.srcSet}
+                    sizes="(min-width: 1024px) 62rem, 100vw"
+                    width={frame.width}
+                    height={frame.height}
+                    alt={frameAlt}
+                    loading={index < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                </div>
+                {/* The gallery shows previews; frames kept at full size (the
+                    GFX100s's 100 MP) link out to that WebP for pixel-peeping. */}
+                {frame.width > PREVIEW_MAX ? (
+                  <figcaption className="label-caps self-end">
+                    <a
+                      href={frame.src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="transition-colors duration-300 hover:text-ink"
+                    >
+                      {Math.round((frame.width * frame.height) / 1e6)} MP 全尺寸 ↗
+                    </a>
+                  </figcaption>
+                ) : null}
+              </figure>
+            );
+          })}
         </div>
       ) : null}
 

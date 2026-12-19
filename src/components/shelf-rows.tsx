@@ -79,12 +79,12 @@ export function ShelfRows({
                   sizes="(min-width: 640px) 3.5rem, 2.25rem"
                   width={534}
                   height={534}
-                  alt={`${mark.labelZh} · ${mark.labelEn}`}
+                  alt=""
                   loading="lazy"
                   decoding="async"
                   className="size-9 sm:size-14"
                 />
-                <p className="label-caps hidden flex-col items-center leading-relaxed sm:flex">
+                <p className="label-caps sr-only flex-col items-center leading-relaxed sm:not-sr-only sm:flex">
                   <span>{mark.labelZh}</span>
                   <span>· {mark.labelEn}</span>
                 </p>

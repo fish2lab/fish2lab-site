@@ -38,6 +38,8 @@ export type Entry = {
   legacy: boolean;
   /** Photography: cover image path under /public. */
   cover?: string;
+  /** Photography: per-frame alt text keyed by frame filename or stem. */
+  frameAlts?: Record<string, string>;
   /** Photography: where it was shot. */
   location?: string;
   /** Research: current state of the project. */
@@ -65,6 +67,21 @@ function normaliseDate(value: unknown, source: string): string {
   }
 
   return iso;
+}
+
+function parseFrameAlts(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const entries: [string, string][] = [];
+  for (const [key, rawAlt] of Object.entries(value)) {
+    if (typeof rawAlt !== "string") continue;
+    const alt = spaceCjk(rawAlt.trim());
+    if (alt) entries.push([String(key), alt]);
+  }
+
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
 function readCollection(collection: Collection): Entry[] {
@@ -100,6 +117,7 @@ function readCollection(collection: Collection): Entry[] {
         draft: Boolean(data.draft ?? false),
         legacy: Boolean(data.legacy ?? false),
         cover: data.cover ? String(data.cover) : undefined,
+        frameAlts: parseFrameAlts(data.frameAlts),
         location: data.location ? spaceCjk(String(data.location)) : undefined,
         status: data.status ? spaceCjk(String(data.status)) : undefined,
         venue: data.venue ? spaceCjk(String(data.venue)) : undefined,

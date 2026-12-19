@@ -14,7 +14,10 @@
  * warning. Rendered from here, the image is still preloaded in its own
  * page's HTML (the SSR pass does that), and nowhere else.
  */
-export function EagerImg(props: React.ComponentProps<"img">) {
-  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-  return <img {...props} />;
+export function EagerImg({
+  alt,
+  ...props
+}: Omit<React.ComponentProps<"img">, "alt"> & { alt: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img {...props} alt={alt} />;
 }
