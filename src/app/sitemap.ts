@@ -18,6 +18,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     { url: `${SITE_URL}/about`, changeFrequency: "yearly", priority: 0.6 },
     { url: `${SITE_URL}/friends`, changeFrequency: "monthly", priority: 0.4 },
+    {
+      url: `${SITE_URL}/tags`,
+      lastModified: latestContentDate,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     ...tags.map((tag) => ({
       url: `${SITE_URL}/tags/${encodeURIComponent(tag.slug)}`,
       lastModified: tag.entries[0]?.date,

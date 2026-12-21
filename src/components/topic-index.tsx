@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useMemo, useState } from "react";
 
+import { EntryCard } from "@/components/entry-card";
 import { ShelfRows } from "@/components/shelf-rows";
 import type { Collection, ShelfEntry } from "@/lib/shelf";
 import { tagSlug } from "@/lib/tag-utils";
@@ -15,6 +16,7 @@ export type TopicIndexEntry = ShelfEntry & {
 };
 
 const INITIAL_VISIBLE_TAGS = 6;
+const MAX_EXPANDED_TAGS = 18;
 
 const ITEM_BASE =
   "cursor-pointer min-h-6 border-b pb-0.5 uppercase transition-colors duration-200";
@@ -131,21 +133,33 @@ function TopicIndexView({
   }, [activeSlug, entries]);
 
   const hasMore = tags.length > INITIAL_VISIBLE_TAGS;
+  const visibleLimit = expanded ? MAX_EXPANDED_TAGS : INITIAL_VISIBLE_TAGS;
   const visibleTags = useMemo(() => {
-    if (expanded || !hasMore) return tags;
-    const head = tags.slice(0, INITIAL_VISIBLE_TAGS);
+    if (tags.length <= visibleLimit) return tags;
+    const head = tags.slice(0, visibleLimit);
     if (activeTag && !head.some((t) => t.slug === activeTag.slug)) {
-      return [...head.slice(0, INITIAL_VISIBLE_TAGS - 1), activeTag];
+      return [...head.slice(0, visibleLimit - 1), activeTag];
     }
     return head;
-  }, [activeTag, expanded, hasMore, tags]);
+  }, [activeTag, tags, visibleLimit]);
+
+  const showCrossCollection = Boolean(
+    activeTag && activeTag.totalCount > activeTag.count,
+  );
+  const activeLabel = activeTag?.label ?? rawTag?.trim() ?? activeSlug;
+  const entryWord = (count: number) => (count === 1 ? "entry" : "entries");
+  const statusMessage = activeSlug
+    ? filteredEntries.length > 0
+      ? `Showing ${filteredEntries.length} ${entryWord(filteredEntries.length)} for ${activeLabel}.`
+      : `No entries tagged “${activeLabel}”.`
+    : `Showing all ${entries.length} ${entryWord(entries.length)}.`;
 
   return (
     <div>
       {tags.length > 0 ? (
         <nav
           aria-label={ariaLabel}
-          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule py-3.5"
+          className="flex flex-col gap-y-2.5 border-b border-rule py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-6"
         >
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-xs tracking-label-tight uppercase">
             <button
@@ -170,7 +184,7 @@ function TopicIndexView({
                     aria-pressed={isActive}
                     className={`${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_IDLE}`}
                   >
-                    {tag.label}
+                    {tag.label} ({tag.count})
                   </button>
                 </Fragment>
               );
@@ -193,38 +207,85 @@ function TopicIndexView({
             ) : null}
           </div>
 
-          {activeTag ? (
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs tracking-label-tight uppercase">
+            {showCrossCollection && activeTag ? (
+              <Link
+                href={activeTag.href}
+                className="group inline-flex min-h-6 shrink-0 items-center gap-1.5 pb-0.5 text-ink-soft transition-colors duration-200 hover:text-ink"
+              >
+                <span>Cross-collection · {activeTag.totalCount}</span>
+                <span className="cta-arrow" aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            ) : null}
+
             <Link
-              href={activeTag.href}
-              className="group inline-flex shrink-0 items-center gap-1.5 font-mono text-xs tracking-label-tight uppercase text-ink-soft transition-colors duration-200 hover:text-ink"
+              href="/tags"
+              className="group inline-flex min-h-6 shrink-0 items-center gap-1.5 pb-0.5 text-muted transition-colors duration-200 hover:text-ink"
             >
-              <span>Cross-collection · {activeTag.totalCount}</span>
+              <span>All tags</span>
               <span className="cta-arrow" aria-hidden="true">
                 →
               </span>
             </Link>
-          ) : null}
+          </div>
         </nav>
       ) : null}
 
-      <div className="pt-10 lg:pt-12">
-        {activeSlug && filteredEntries.length === 0 ? (
-          <div className="border border-rule p-6 sm:p-8">
-            <p className="font-serif text-lg text-ink">
-              No entries tagged “{rawTag?.trim()}”.
-            </p>
-            <button
-              type="button"
-              onClick={() => onSelectTag(null)}
-              className="mt-4 cursor-pointer border-b border-accent pb-0.5 font-mono text-xs tracking-label-tight uppercase text-accent transition-opacity duration-200 hover:opacity-75"
-            >
-              Show all entries
-            </button>
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {statusMessage}
+      </p>
+
+      {activeSlug ? (
+        filteredEntries.length === 0 ? (
+          <div className="pt-10 lg:pt-12">
+            <div className="border border-rule p-6 sm:p-8">
+              <p className="font-serif text-lg text-ink">
+                No entries tagged “{activeLabel}”.
+              </p>
+              <button
+                type="button"
+                onClick={() => onSelectTag(null)}
+                className="mt-4 cursor-pointer border-b border-accent pb-0.5 font-mono text-xs tracking-label-tight uppercase text-accent transition-opacity duration-200 hover:opacity-75"
+              >
+                Show all entries
+              </button>
+            </div>
           </div>
         ) : (
-          <ShelfRows entries={filteredEntries} collection={collection} />
-        )}
-      </div>
+          <div>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
+              <p className="font-mono text-xs tracking-label-tight uppercase text-muted">
+                Showing {filteredEntries.length}{" "}
+                {entryWord(filteredEntries.length)} for {activeLabel}
+              </p>
+              <button
+                type="button"
+                onClick={() => onSelectTag(null)}
+                className="cursor-pointer border-b border-accent pb-0.5 font-mono text-xs tracking-label-tight uppercase text-accent transition-opacity duration-200 hover:opacity-75"
+              >
+                Clear filter
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-5">
+              {filteredEntries.map((entry, index) => (
+                <EntryCard key={entry.slug} entry={entry} index={index} />
+              ))}
+            </div>
+          </div>
+        )
+      ) : (
+        <div className="pt-10 lg:pt-12">
+          <ShelfRows entries={entries} collection={collection} />
+        </div>
+      )}
     </div>
   );
 }
