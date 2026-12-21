@@ -16,7 +16,9 @@
     "sukima:manifest": "node scripts/build-sukima-manifest.mjs",
     "sukima:verify": "node --test scripts/verify-sukima-images.test.mjs",
     "check:headers": "node scripts/check-headers.mjs",
-    "series:verify": "node scripts/verify-series-manifest.mjs"
+    "series:verify": "node scripts/verify-series-manifest.mjs",
+    "research:manifest": "node scripts/build-research-manifest.mjs",
+    "research:verify": "node --test scripts/verify-research-images.test.mjs"
   },
   "dependencies": {
     "@giscus/react": "^3.1.0",

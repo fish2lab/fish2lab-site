@@ -7,18 +7,24 @@ import remarkGfm from "remark-gfm";
 import { GroundedImg } from "@/components/grounded-img";
 import rehypeCjkSpacing from "@/lib/cjk-spacing";
 import rehypeCjkQuotes from "@/lib/rehype-cjk-quotes";
+import { getResearchImage } from "@/lib/research-images.generated";
+
+const RESEARCH_IMAGE_SIZES = "(max-width: 752px) calc(100vw - 3rem), 704px";
 
 function GroundedImage({
   src,
   alt = "",
   width,
   height,
+  srcSet,
+  sizes,
   ...props
 }: React.ComponentProps<"img">) {
   if (typeof src !== "string") return null;
 
-  const intrinsicWidth = Number(width) || 1600;
-  const intrinsicHeight = Number(height) || 1067;
+  const entry = getResearchImage(src);
+  const intrinsicWidth = Number(width) || entry?.width || 1600;
+  const intrinsicHeight = Number(height) || entry?.height || 1067;
 
   /* .plate-ground lays the shimmering ground behind the picture while it
      loads — see "Image ground" in globals.css. */
@@ -26,7 +32,9 @@ function GroundedImage({
     <GroundedImg
       as="span"
       frameClassName="plate-ground"
-      src={src}
+      src={entry?.src ?? src}
+      srcSet={srcSet ?? entry?.srcSet}
+      sizes={sizes ?? (entry ? RESEARCH_IMAGE_SIZES : undefined)}
       alt={alt}
       width={intrinsicWidth}
       height={intrinsicHeight}
