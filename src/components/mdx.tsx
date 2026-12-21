@@ -50,7 +50,7 @@ function ContentImage({
 }: ContentImageProps) {
   if (typeof src !== "string") return null;
 
-  const captionText = (caption !== undefined ? caption : alt).trim();
+  const captionText = caption?.trim();
 
   if (!captionText) {
     return <GroundedImage src={src} alt={alt} {...props} />;
@@ -64,10 +64,40 @@ function ContentImage({
   );
 }
 
+type CalloutVariant = "abstract" | "note" | "warning";
+
+const CALLOUT_LABELS: Record<CalloutVariant, string> = {
+  abstract: "Abstract",
+  note: "Note",
+  warning: "Warning",
+};
+
+type CalloutProps = {
+  variant?: CalloutVariant;
+  label?: string;
+  children: React.ReactNode;
+};
+
+function Callout({ variant = "note", label, children }: CalloutProps) {
+  const heading = label?.trim() || CALLOUT_LABELS[variant];
+
+  return (
+    <aside
+      className="prose-callout"
+      data-variant={variant}
+      aria-label={heading}
+    >
+      <p className="prose-callout-label">{heading}</p>
+      <div className="prose-callout-body">{children}</div>
+    </aside>
+  );
+}
+
 /**
  * Typography lives in the `.prose` class in globals.css. The only overrides
  * that aren't pure typography are framework-aware primitives (next/link),
- * grounding pictures with .plate-ground, and scrolling wide tables.
+ * grounding pictures with .plate-ground, callouts, and keyboard-scrollable
+ * wrappers for wide tables and code blocks.
  */
 const components = {
   a: ({ href = "", ...props }: React.ComponentProps<"a">) => {
@@ -80,14 +110,24 @@ const components = {
     );
   },
 
+  pre: (props: React.ComponentProps<"pre">) => (
+    <pre tabIndex={0} role="region" aria-label="Code block" {...props} />
+  ),
+
   table: (props: React.ComponentProps<"table">) => (
-    <div className="prose-table">
+    <div
+      className="prose-table"
+      tabIndex={0}
+      role="region"
+      aria-label="Scrollable table"
+    >
       <table {...props} />
     </div>
   ),
 
   img: GroundedImage,
   ContentImage,
+  Callout,
 };
 
 export function Mdx({ source }: { source: string }) {
