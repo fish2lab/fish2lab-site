@@ -20,7 +20,13 @@ typography:
   label-caps:
     fontFamily: "Ubuntu Mono"
     fontSize: 0.8125rem
-  sourceScale: "13/14/16/18/24/28/32/40/48/60/72/88"
+  sourceScale: "12/13/14/16/18/24/28/32/40/48/60"
+  leading:
+    display: 1.15
+  tracking:
+    label-tight: 0.14em
+    label: 0.18em
+    label-wide: 0.24em
   fonts:
     gelasio:
       styles: ["normal", "italic"]
@@ -31,6 +37,13 @@ typography:
   weights: "400, 600, 700"
 rounded:
   none: 0px
+shadows:
+  lift: "0 10px 30px rgba(38, 35, 31, 0.08)"
+neobar:
+  top: 0.75rem
+  side: 1.5rem
+  height: 3.25rem
+  space: 4rem
 measures:
   read: 44rem
   plate: 52rem
@@ -50,12 +63,15 @@ Warm, magazine-inspired editorial layout with refined serif typography, square c
 
 - **Visual style:** warm, editorial
 - **Corner geometry:** square corners (`0px` radius throughout; circular geometry is reserved for the hero bloom pseudo-element)
-- **Typography scale:** `13px` (`--text-xs`), `14px` (`--text-sm`), `16px` (`--text-base`), `18px` (`--text-lg`), `24px` (`--text-xl`), `28px` (`--text-series`), `32px` (`--text-2xl`), `40px` (`--text-3xl`), `48px` (`--text-4xl`), `60px` (`--text-5xl`), `72px` (`--text-6xl`), `88px` (`--text-7xl`)
+- **Typography scale:** `12px` (`--text-2xs`), `13px` (`--text-xs`), `14px` (`--text-sm`), `16px` (`--text-base`), `18px` (`--text-lg`), `24px` (`--text-xl`), `28px` (`--text-series`), `32px` (`--text-2xl`), `40px` (`--text-3xl`), `48px` (`--text-4xl`), `60px` (`--text-5xl`) (`--text-6xl` and `--text-7xl` are disabled with `initial` to keep the ladder monotonic)
+- **Display leading & label tracking:** `--leading-display` (`1.15`), `--tracking-label-tight` (`0.14em`), `--tracking-label` (`0.18em`), `--tracking-label-wide` (`0.24em`)
 - **Typography fonts:**
   - `Gelasio` (`normal`, `italic`) — Latin display and body serif (`--font-serif`)
   - `Noto_Serif_SC` (`400`, `600`) — self-hosted Chinese serif fallback after system Songti SC / STSong (`--font-zh`)
   - `Ubuntu_Mono` (`400`, `700`) — labels, kickers, metadata, and code (`--font-mono`)
 - **Typography weights:** `Gelasio` normal and italic, `Noto_Serif_SC` `400` and `600`, `Ubuntu_Mono` `400` and `700`
+- **Elevation:** `--shadow-lift` (`0 10px 30px rgba(38, 35, 31, 0.08)`)
+- **NeoBar geometry:** `--neobar-top` (`0.75rem`), `--neobar-side` (`1.5rem`), `--neobar-height` (`3.25rem`), `--neobar-space` (`4rem`)
 - **Measures:** `--measure-read` (`44rem` / `704px`), `--measure-plate` (`52rem` / `832px`), `--measure-index` (`60rem` / `960px`), `--measure-cover` (`76rem` / `1216px`)
 - **Spacing scale:** 8pt baseline grid
 - **CSS cascade:** `@theme` tokens, `@layer base` element defaults, and `@layer components` component classes so Tailwind utilities in `@layer utilities` always override component declarations without `!important`.
