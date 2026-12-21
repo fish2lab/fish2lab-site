@@ -6,9 +6,9 @@ import { Mdx } from "@/components/mdx";
 import { type MetaItem, MetaList } from "@/components/meta-list";
 import { ReadingRail } from "@/components/reading-rail";
 import { spaceCjk } from "@/lib/cjk-spacing";
-import { type Entry, formatDate } from "@/lib/content";
+import { type AdjacentEntry, type Entry, formatDate } from "@/lib/content";
 import { curlQuotes, readingMinutes, tableOfContents } from "@/lib/reading";
-import { canonicalUrl } from "@/lib/routes";
+import { COLLECTION_SITES, canonicalUrl } from "@/lib/routes";
 import { SITE_AUTHOR, SITE_URL } from "@/lib/site";
 import { tagHref } from "@/lib/tags";
 import { SERIES_FRAMES } from "@/lib/series-frames.generated";
@@ -17,9 +17,36 @@ import { SERIES_FRAMES } from "@/lib/series-frames.generated";
 const PREVIEW_MAX = 2560;
 
 const BACK = {
-  photography: { href: "/portfolio", label: "All series / 全部系列" },
-  research: { href: "/research", label: "All research / 全部研究" },
-  blog: { href: "/blog", label: "All blog posts / 全部文章" },
+  photography: {
+    href: "/portfolio",
+    label: "All series / 全部系列",
+    shortZh: "全部系列",
+  },
+  research: {
+    href: "/research",
+    label: "All research / 全部研究",
+    shortZh: "全部研究",
+  },
+  blog: {
+    href: "/blog",
+    label: "All blog posts / 全部文章",
+    shortZh: "全部文章",
+  },
+} as const;
+
+const PAGER_BOUNDARIES = {
+  photography: {
+    earliest: "Earliest series / 已是首篇",
+    latest: "Latest series / 已是最新",
+  },
+  research: {
+    earliest: "Earliest note / 已是首篇",
+    latest: "Latest note / 已是最新",
+  },
+  blog: {
+    earliest: "Earliest post / 已是首篇",
+    latest: "Latest post / 已是最新",
+  },
 } as const;
 
 /**
@@ -28,7 +55,15 @@ const BACK = {
  * (blog, research) adds a reading rail in the left margin from xl up — see
  * .article-grid in globals.css; photography keeps the bare column.
  */
-export function Article({ entry }: { entry: Entry }) {
+export function Article({
+  entry,
+  previous,
+  next,
+}: {
+  entry: Entry;
+  previous?: AdjacentEntry;
+  next?: AdjacentEntry;
+}) {
   const frames = SERIES_FRAMES[entry.slug] ?? [];
   const back = BACK[entry.collection];
   const canonical = canonicalUrl(entry.collection, entry.slug);
@@ -40,6 +75,7 @@ export function Article({ entry }: { entry: Entry }) {
     headline: entry.title,
     description: entry.summary,
     datePublished: entry.date,
+    dateModified: entry.updated,
     author: {
       "@type": "Person",
       name: SITE_AUTHOR.name,
@@ -52,20 +88,53 @@ export function Article({ entry }: { entry: Entry }) {
   const isWriting = entry.collection !== "photography";
   const toc = isWriting ? tableOfContents(entry.body) : [];
 
+  const status = entry.status?.trim() || undefined;
+  const rawVenue = entry.venue?.trim() || undefined;
+  const venue =
+    rawVenue && status && rawVenue.toLowerCase() === status.toLowerCase()
+      ? undefined
+      : rawVenue;
+  const showUpdated = Boolean(entry.updated && entry.updated !== entry.date);
+
   const meta: MetaItem[] = [
-    { term: "Published / 发布", desc: entry.year ?? formatDate(entry.date) },
     {
-      term: "Reading / 阅读",
-      desc: isWriting ? `${readingMinutes(entry.body)} 分钟` : undefined,
+      term: "Published / 发布",
+      desc: entry.year ? (
+        entry.year
+      ) : (
+        <time dateTime={entry.date}>{formatDate(entry.date)}</time>
+      ),
     },
-    { term: "Status / 状态", desc: entry.status },
-    { term: "Venue / 发表", desc: entry.venue },
-    { term: "Location / 地点", desc: entry.location },
-    {
-      term: "Works / 作品",
-      desc: frames.length ? `${frames.length} works` : undefined,
-    },
-  ].filter((item): item is { term: string; desc: string } => Boolean(item.desc));
+    ...(showUpdated && entry.updated
+      ? [
+          {
+            term: "Updated / 更新",
+            desc: (
+              <time dateTime={entry.updated}>{formatDate(entry.updated)}</time>
+            ),
+          },
+        ]
+      : []),
+    ...(isWriting
+      ? [
+          {
+            term: "Reading / 阅读",
+            desc: `${readingMinutes(entry.body)} 分钟`,
+          },
+        ]
+      : []),
+    ...(status ? [{ term: "Status / 状态", desc: status }] : []),
+    ...(venue ? [{ term: "Venue / 发表", desc: venue }] : []),
+    ...(entry.location
+      ? [{ term: "Location / 地点", desc: entry.location }]
+      : []),
+    ...(frames.length
+      ? [{ term: "Works / 作品", desc: `${frames.length} works` }]
+      : []),
+  ];
+
+  const hasPager = Boolean(previous || next);
+  const boundaries = PAGER_BOUNDARIES[entry.collection];
 
   return (
     <article className={isWriting ? "article-grid" : "flex flex-col"}>
@@ -106,6 +175,30 @@ export function Article({ entry }: { entry: Entry }) {
 
         {isWriting && entry.summary ? (
           <p className="standfirst">{curlQuotes(entry.summary)}</p>
+        ) : null}
+
+        {entry.legacy ? (
+          <div
+            role="note"
+            aria-label="Archived entry notice / 归档说明"
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border border-rule border-l-2 border-l-accent bg-surface/70 px-3.5 py-2.5 text-sm"
+          >
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-mono text-xs tracking-(--tracking-label-tight) text-accent uppercase">
+                朝花夕拾 · Legacy
+              </span>
+              <span className="text-ink-soft">此篇已归档，仅作记录参考</span>
+            </div>
+            <Link
+              href={back.href}
+              className="group inline-flex shrink-0 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent focus-visible:text-accent"
+            >
+              <span>{back.shortZh}</span>
+              <span aria-hidden="true" className="cta-arrow">
+                →
+              </span>
+            </Link>
+          </div>
         ) : null}
 
         <MetaList variant="grid" items={meta} />
@@ -175,6 +268,75 @@ export function Article({ entry }: { entry: Entry }) {
               </span>
             ))}
           </p>
+        ) : null}
+
+        {hasPager ? (
+          <nav
+            aria-label="Article navigation / 篇目导航"
+            className="border-t border-rule pt-6"
+          >
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="flex flex-col items-start gap-1.5 text-left">
+                <span className="label-caps">Previous / 上一篇</span>
+                {previous ? (
+                  <Link
+                    href={`${COLLECTION_SITES[previous.collection].basePath}/${previous.slug}`}
+                    className="group flex flex-col items-start gap-1 text-left"
+                  >
+                    <span className="inline-flex items-baseline gap-2 font-serif text-base text-ink transition-colors group-hover:text-accent group-focus-visible:text-accent">
+                      <span
+                        aria-hidden="true"
+                        className="inline-block text-muted transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-accent group-focus-visible:-translate-x-1 group-focus-visible:text-accent"
+                      >
+                        ←
+                      </span>
+                      <span>{previous.title}</span>
+                    </span>
+                    <time
+                      dateTime={previous.date}
+                      className="font-mono text-xs text-muted"
+                    >
+                      {formatDate(previous.date)}
+                    </time>
+                  </Link>
+                ) : (
+                  <span className="text-sm text-muted italic">
+                    {boundaries.earliest}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-col items-start gap-1.5 text-left sm:items-end sm:text-right">
+                <span className="label-caps">Next / 下一篇</span>
+                {next ? (
+                  <Link
+                    href={`${COLLECTION_SITES[next.collection].basePath}/${next.slug}`}
+                    className="group flex flex-col items-start gap-1 text-left sm:items-end sm:text-right"
+                  >
+                    <span className="inline-flex items-baseline gap-2 font-serif text-base text-ink transition-colors group-hover:text-accent group-focus-visible:text-accent">
+                      <span>{next.title}</span>
+                      <span
+                        aria-hidden="true"
+                        className="cta-arrow text-muted group-hover:text-accent group-focus-visible:text-accent"
+                      >
+                        →
+                      </span>
+                    </span>
+                    <time
+                      dateTime={next.date}
+                      className="font-mono text-xs text-muted"
+                    >
+                      {formatDate(next.date)}
+                    </time>
+                  </Link>
+                ) : (
+                  <span className="text-sm text-muted italic">
+                    {boundaries.latest}
+                  </span>
+                )}
+              </div>
+            </div>
+          </nav>
         ) : null}
 
         <Comments term={canonical} />
