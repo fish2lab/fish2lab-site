@@ -374,7 +374,7 @@ Infima 变量（`--ifm-*`）和旧页面用的 `--art-*` 已经接到这些变�
 
 ### 纸纹
 
-`assets/grain-paper.webp`（43KB）、`grain-wall.webp`（38KB）、`grain-ink.webp`（22KB）：1024px 的无缝平铺图，照片子 `tile('paper' | 'ink')` 逐笔复刻，CSS 按 512px 显示。明暗起伏：解码后的 CIE L* 最大偏差 ≤ 4.3（上限 5）。铺在 `<html>` 和 `[data-wc-tone]` 上；根元素背景随文档滚动，不用 `background-attachment: fixed`，滚动时不重绘。
+`assets/grain-paper.webp`（5.0 KB）、`grain-wall.webp`（1.8 KB）、`grain-ink.webp`（1.2 KB）：512px 的无缝平铺图（`scripts/sukima/make-paper.mjs` 生成，WebP quality 65 / effort 6），CSS 按 256px 显示（视网膜屏一比一）。明暗起伏：解码后的 CIE L* 均值偏差 ≤ 2.1、p99.9 偏差 ≤ 5.0（上限 5）。铺在 `<html>` 和 `[data-wc-tone]` 上；根元素背景随文档滚动，不用 `background-attachment: fixed`，滚动时不重绘。
 
 ### 导航栏、手机菜单、页脚
 
@@ -410,7 +410,7 @@ Infima 变量（`--ifm-*`）和旧页面用的 `--art-*` 已经接到这些变�
 
 | 文件 | 生成命令 | 说明 |
 |---|---|---|
-| `assets/grain-*.webp` | `node scripts/woodcut/make-grain.mjs` | 需要 cwebp / dwebp（`brew install webp`）；会打印大小和 L* 偏差 |
+| `assets/grain-*.webp` | `node scripts/sukima/make-paper.mjs` | 使用 sharp 生成三张 512px 无缝 WebP，并校验尺寸、体积预算和 CIE L* 偏差 |
 | `assets/mask-*.svg` | `node scripts/woodcut/make-masks.mjs` | |
 
 两个脚本直接 import `draw.ts`（Node ≥ 22.18 的类型擦除），所以 `draw.ts` 不能 import 别的文件，也只能写可擦除的 TS（不用 enum、namespace）。
