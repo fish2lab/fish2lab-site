@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Mono, Inter } from "next/font/google";
+import { DM_Mono, Gelasio, Inter, Ubuntu_Mono } from "next/font/google";
 import { ViewTransition } from "react";
 
 import { Footer } from "@/components/footer";
@@ -33,7 +33,20 @@ export const metadata: Metadata = {
 /** 制品区的无衬线和等宽（拉丁字母；中文走系统黑体，见 woodcut.css 的 --wc-font-sans） */
 const sans = Inter({ subsets: ["latin"], display: "swap" });
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
-const FONT_VARS = `html[data-sukima]{--font-sukima-sans:${sans.style.fontFamily};--font-sukima-mono:${mono.style.fontFamily}}`;
+/** 页脚（wc-keep-font）沿用主站字族，位于首屏之外，按需加载不抢占主图带宽 */
+const footerSerif = Gelasio({
+  subsets: ["latin"],
+  style: "normal",
+  display: "swap",
+  preload: false,
+});
+const footerMono = Ubuntu_Mono({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  preload: false,
+});
+const FONT_VARS = `html[data-sukima]{--font-sukima-sans:${sans.style.fontFamily};--font-sukima-mono:${mono.style.fontFamily};--font-gelasio:${footerSerif.style.fontFamily};--font-ubuntu-mono:${footerMono.style.fontFamily}}`;
 
 /** 首帧就得有 data-sukima，等到 effect 里再挂会闪一下主站的底色。 */
 const SCOPE_FLAG =

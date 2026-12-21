@@ -35,10 +35,10 @@
      sit higher than its neighbours. */
   --font-zh: "Songti SC", "STSong", var(--font-noto-serif-sc), serif;
   --font-serif:
-    var(--font-gelasio), Gelasio, Georgia, "Times New Roman", "Songti SC",
+    var(--font-gelasio, Gelasio), Georgia, "Times New Roman", "Songti SC",
     "STSong", var(--font-noto-serif-sc), serif;
   --font-mono:
-    var(--font-ubuntu-mono), "Ubuntu Mono", "SFMono-Regular", Consolas,
+    var(--font-ubuntu-mono, "Ubuntu Mono"), "SFMono-Regular", Consolas,
     "Songti SC", "STSong", var(--font-noto-serif-sc), monospace;
 
   /* Type scale — editorial 14/16/18/24/32/40, then display sizes above it.
@@ -118,6 +118,11 @@
        answer is to shear the roman — a rendering fault, not a style. Latin
        italic is real (Gelasio's italic is loaded); Chinese stays upright. */
     font-synthesis-style: none;
+  }
+
+  em,
+  i {
+    font-family: var(--font-gelasio-italic, var(--font-serif)), var(--font-zh);
   }
 
   /* Editorial headings: light weight, generous tracking, serif throughout */
