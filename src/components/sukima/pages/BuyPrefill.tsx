@@ -5,11 +5,11 @@ import { useSearchParams } from 'next/navigation';
 import Ticket from '../artwork/Ticket';
 import styles from './buy.module.css';
 
-import { resolveBuyPrefill } from '@/lib/sukima/offers';
+import { resolveBuyPrefillFromEntries, type BuyPrefillEntry } from '@/lib/sukima/offerView';
 
-function usePrefillOrder() {
+function usePrefillOrder(entries: readonly BuyPrefillEntry[]) {
   const params = useSearchParams();
-  return resolveBuyPrefill({
+  return resolveBuyPrefillFromEntries(entries, {
     product: params.get('product'),
     variant: params.get('variant'),
     spec: params.get('spec'),
@@ -17,8 +17,8 @@ function usePrefillOrder() {
 }
 
 /** 订单票据：仅当查询串包含 product/variant/spec 时在水合后补上。 */
-export function BuyOrderSlip(): ReactNode {
-  const prefill = usePrefillOrder();
+export function BuyOrderSlip({ entries }: { entries: readonly BuyPrefillEntry[] }): ReactNode {
+  const prefill = usePrefillOrder(entries);
   if (!prefill) return null;
   return (
     <Ticket className={styles.slip} head={<p className={styles.slipHead}>{'订单'}</p>}>
@@ -35,8 +35,14 @@ export function BuyOrderSlip(): ReactNode {
 }
 
 /** 邮件模板正文：无查询串时直接展示服务端渲染的默认模板（children）。 */
-export function BuyEmailTemplate({ children }: { children: ReactNode }): ReactNode {
-  const prefill = usePrefillOrder();
+export function BuyEmailTemplate({
+  entries,
+  children,
+}: {
+  entries: readonly BuyPrefillEntry[];
+  children: ReactNode;
+}): ReactNode {
+  const prefill = usePrefillOrder(entries);
   if (!prefill) return children;
   return (
     <>

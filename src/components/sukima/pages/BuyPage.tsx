@@ -1,8 +1,11 @@
 import React, { Suspense, type ReactNode } from 'react';
 import { HandTitle, InkFrame, InkRule, PaperSection, RoughBorder } from '../woodcut';
 import { StepTitle } from '../artwork/HandMarks';
+import { artworkOffers, buildBuyPrefillEntries } from '@/lib/sukima/offers';
 import { BuyEmailTemplate, BuyOrderSlip } from './BuyPrefill';
 import styles from './buy.module.css';
+
+const buyPrefillEntries = buildBuyPrefillEntries(artworkOffers);
 
 const defaultEmailTemplate = (
     <>
@@ -26,7 +29,7 @@ export default function BuyPage(): ReactNode {
                 </HandTitle>
 
                 <Suspense fallback={null}>
-                    <BuyOrderSlip />
+                    <BuyOrderSlip entries={buyPrefillEntries} />
                 </Suspense>
 
                 <section className={styles.step}>
@@ -79,7 +82,7 @@ export default function BuyPage(): ReactNode {
                         <span className={styles.copyHint}>请复制下方内容 / <span lang="en">Copy below</span></span>
 
                         <Suspense fallback={defaultEmailTemplate}>
-                            <BuyEmailTemplate>{defaultEmailTemplate}</BuyEmailTemplate>
+                            <BuyEmailTemplate entries={buyPrefillEntries}>{defaultEmailTemplate}</BuyEmailTemplate>
                         </Suspense>
 
                         <div className={styles.importantNote}>
