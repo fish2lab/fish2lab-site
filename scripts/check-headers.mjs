@@ -1,7 +1,8 @@
 /**
- * Verifies that public/_headers defines Cache-Control rules for both
- * /_next/static/* and /images/* so Cloudflare Workers Static Assets
- * serves static assets with explicit browser caching headers.
+ * Verifies that public/_headers defines:
+ * - Strict-Transport-Security with a positive max-age on the global /* rule
+ * - Cache-Control rules for both /_next/static/* and /images/* so Cloudflare
+ *   Workers Static Assets serves static assets with explicit browser caching headers.
  *
  * Usage: node scripts/check-headers.mjs [path-to-_headers]
  */
@@ -9,7 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DEFAULT_HEADERS_PATH = "public/_headers";
-const REQUIRED_PATHS = ["/_next/static/*", "/images/*"];
+const GLOBAL_PATH = "/*";
+const REQUIRED_CACHE_PATHS = ["/_next/static/*", "/images/*"];
+const POSITIVE_MAX_AGE_RE = /(?:^|;)\s*max-age=[1-9]\d*(?:\s*;|\s*$)/i;
 
 /**
  * Parses a Cloudflare _headers file into a Map<routePath, Map<lowerHeaderName, value>>.
@@ -53,7 +56,23 @@ const content = fs.readFileSync(resolvedPath, "utf8");
 const rules = parseHeadersFile(content);
 const failures = [];
 
-for (const routePath of REQUIRED_PATHS) {
+const globalHeaders = rules.get(GLOBAL_PATH);
+if (!globalHeaders) {
+  failures.push(`Missing route rule "${GLOBAL_PATH}" in ${targetPath}`);
+} else {
+  const hsts = globalHeaders.get("strict-transport-security");
+  if (!hsts) {
+    failures.push(
+      `Route rule "${GLOBAL_PATH}" in ${targetPath} is missing a Strict-Transport-Security header`,
+    );
+  } else if (!POSITIVE_MAX_AGE_RE.test(hsts)) {
+    failures.push(
+      `Route rule "${GLOBAL_PATH}" in ${targetPath} has invalid Strict-Transport-Security (expected positive max-age): "${hsts}"`,
+    );
+  }
+}
+
+for (const routePath of REQUIRED_CACHE_PATHS) {
   const headers = rules.get(routePath);
   if (!headers) {
     failures.push(`Missing route rule "${routePath}" in ${targetPath}`);
@@ -76,5 +95,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `OK: ${targetPath} defines Cache-Control for ${REQUIRED_PATHS.join(", ")}`,
+  `OK: ${targetPath} defines Strict-Transport-Security for ${GLOBAL_PATH} and Cache-Control for ${REQUIRED_CACHE_PATHS.join(", ")}`,
 );
