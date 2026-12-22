@@ -210,14 +210,14 @@ html[data-sukima] [data-wc-tone] {
 }
 
 /* ===================== 3. 底色与纸纹 ===================== */
-/* 纸纹是 512px 见方的无缝 WebP（scripts/woodcut/make-grain.mjs 照片子 tile() 生成，明暗起伏 ΔL* ≤ 5）。
+/* 纸纹是 512px 见方的无缝 WebP（scripts/sukima/make-paper.mjs 生成，CSS 按 256px 铺，视网膜屏一比一，明暗起伏 ΔL* ≤ 5）。
    铺在 <html> 上：根元素的背景随文档一起滚动，不重绘；不用 background-attachment: fixed。 */
 
 html[data-sukima] {
   background-color: var(--wc-bg);
   background-image: url('../../../components/sukima/woodcut/assets/grain-paper.webp');
   background-repeat: repeat;
-  background-size: 512px 512px;
+  background-size: 256px 256px;
   color: var(--wc-fg);
   color-scheme: light;
   font-family: var(--wc-font-hand);
@@ -233,7 +233,7 @@ html[data-sukima][data-theme='dark'] {
 html[data-sukima] [data-wc-tone] {
   background-color: var(--wc-bg);
   background-repeat: repeat;
-  background-size: 512px 512px;
+  background-size: 256px 256px;
   color: var(--wc-fg);
 }
 
@@ -312,7 +312,7 @@ html[data-sukima] :where(:focus-visible) {
 html[data-sukima] .navbar {
   background-color: var(--wc-bg);
   background-image: url('../../../components/sukima/woodcut/assets/grain-paper.webp');
-  background-size: 512px 512px;
+  background-size: 256px 256px;
   border-bottom: 0;
   box-shadow: none;
   -webkit-backdrop-filter: none;
@@ -392,7 +392,7 @@ html[data-sukima] .dropdown__link {
 html[data-sukima] .navbar-sidebar {
   background-color: var(--wc-bg);
   background-image: url('../../../components/sukima/woodcut/assets/grain-paper.webp');
-  background-size: 512px 512px;
+  background-size: 256px 256px;
 }
 
 html[data-sukima][data-theme='dark'] .navbar-sidebar {
@@ -444,7 +444,7 @@ html[data-sukima] .footer {
   margin-top: 12px;
   background-color: var(--ifm-footer-background-color);
   background-image: url('../../../components/sukima/woodcut/assets/grain-ink.webp');
-  background-size: 512px 512px;
+  background-size: 256px 256px;
   color: var(--ifm-footer-color);
 }
 

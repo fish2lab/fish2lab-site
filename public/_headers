@@ -1,4 +1,5 @@
 /*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
@@ -8,3 +9,7 @@
 
 /images/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/giscus-editorial.css
+  Access-Control-Allow-Origin: https://giscus.app
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

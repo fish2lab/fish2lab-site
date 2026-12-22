@@ -34,6 +34,7 @@ export function metadataFor(
       title: entry.title,
       description: entry.summary,
       publishedTime: entry.date,
+      modifiedTime: entry.updated,
       images: entry.cover ? [entry.cover] : undefined,
     },
   };
