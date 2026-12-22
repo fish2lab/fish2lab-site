@@ -21,6 +21,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const drawerShellRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const tocHeadingId = useId();
   const copyTimerRef = useRef<number | null>(null);
@@ -84,15 +85,59 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
   useEffect(() => {
     if (!drawerOpen) return;
 
+    const shell = drawerShellRef.current;
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         setDrawerOpen(false);
         toggleRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const toggle = toggleRef.current;
+        const items = Array.from(
+          drawerRef.current?.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ) ?? [],
+        );
+        const focusables = toggle ? [toggle, ...items] : items;
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const activeElement = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (
+            !activeElement ||
+            activeElement === first ||
+            !focusables.includes(activeElement)
+          ) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (
+          !activeElement ||
+          activeElement === last ||
+          !focusables.includes(activeElement)
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
     const onPointerDown = (event: PointerEvent) => {
       if (!drawerShellRef.current?.contains(event.target as Node)) {
+        setDrawerOpen(false);
+      }
+    };
+
+    const onFocusOut = (event: FocusEvent) => {
+      const nextFocus = event.relatedTarget as Node | null;
+      if (nextFocus && !drawerShellRef.current?.contains(nextFocus)) {
         setDrawerOpen(false);
       }
     };
@@ -104,11 +149,13 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
 
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+    shell?.addEventListener("focusout", onFocusOut);
     desktop.addEventListener("change", onBreakpoint);
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
+      shell?.removeEventListener("focusout", onFocusOut);
       desktop.removeEventListener("change", onBreakpoint);
     };
   }, [drawerOpen]);
@@ -169,9 +216,16 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
           onClick={() => setDrawerOpen((value) => !value)}
           className="reading-bar"
         >
+          <span className="sr-only">
+            {toc.length > 0 ? "文章目录：" : "文章导航："}
+          </span>
           <span className="reading-bar-text">{activeText}</span>
           <span className="reading-bar-meta">
-            <span ref={barPercentRef} className="label-caps tabular-nums">
+            <span
+              ref={barPercentRef}
+              aria-hidden="true"
+              className="label-caps tabular-nums"
+            >
               00%
             </span>
             <svg
@@ -197,6 +251,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
         </button>
 
         <div
+          ref={drawerRef}
           id="reading-drawer"
           hidden={!drawerOpen}
           className="reading-drawer neobar neobar-solid"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
@@ -75,8 +76,22 @@ export default async function TagPage({
       title={info.label}
       titleZh={`${info.entries.length} 篇相关内容`}
       measure="index"
+      bodyClassName="reveal reveal-1 pb-14 lg:pb-20"
     >
-      <div className="flex flex-col gap-14">
+      <nav
+        aria-label="Tag navigation"
+        className="flex items-center justify-between border-b border-rule py-3.5"
+      >
+        <Link
+          href="/tags"
+          className="group inline-flex min-h-6 items-center gap-1.5 pb-0.5 font-mono text-xs tracking-label-tight uppercase text-muted transition-colors duration-200 hover:text-ink"
+        >
+          <span aria-hidden="true">←</span>
+          <span>All tags</span>
+        </Link>
+      </nav>
+
+      <div className="flex flex-col gap-14 pt-10 lg:pt-12">
         {groups.map(({ collection, entries }) => (
           <section key={collection}>
             <h2 className="label-caps mb-5 leading-[1.7]">{COLLECTION_LABEL[collection]}</h2>

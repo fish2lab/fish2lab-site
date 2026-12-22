@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Gelasio, Noto_Serif_SC, Ubuntu_Mono } from "next/font/google";
+import { Noto_Serif_SC } from "next/font/google";
 
 import {
   HTML_LANG,
@@ -13,16 +13,6 @@ import {
 
 import "./globals.css";
 
-// The italic is loaded on purpose: without it every <em> is a slanted copy
-// of the roman that the browser fakes. Chinese is kept upright separately,
-// by `font-synthesis-style: none` in globals.css.
-const gelasio = Gelasio({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  display: "swap",
-  variable: "--font-gelasio",
-});
-
 // The Chinese fallback for readers without Songti SC (Windows, Android,
 // Linux). Self-hosted by next/font from our own origin — no request reaches
 // Google at runtime, which is what a reader in China needs — and served as
@@ -35,13 +25,6 @@ const notoSerifSC = Noto_Serif_SC({
   preload: false,
   adjustFontFallback: false,
   variable: "--font-noto-serif-sc",
-});
-
-const ubuntuMono = Ubuntu_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-  variable: "--font-ubuntu-mono",
 });
 
 export const metadata: Metadata = {
@@ -90,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang={HTML_LANG}
-      className={`${gelasio.variable} ${notoSerifSC.variable} ${ubuntuMono.variable} h-full`}
+      className={`${notoSerifSC.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         <a href="#main-content" className="skip-link">

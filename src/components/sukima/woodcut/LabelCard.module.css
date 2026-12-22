@@ -8,7 +8,7 @@
   padding: clamp(22px, 2.6vw, 40px) clamp(22px, 2.8vw, 44px) clamp(20px, 2.4vw, 36px);
   background-color: #f6f2e9;
   background-image: url('./assets/grain-paper.webp');
-  background-size: 360px 360px;
+  background-size: 180px 180px;
   color: #23211e;
   box-shadow:
     0 0 0 0.5px rgba(40, 32, 22, 0.14),

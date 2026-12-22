@@ -135,3 +135,55 @@ test("SweepReveal defers secondary image and assigns eager/high priority to only
   assert.ok(src.includes("toLoading"), "SweepReveal should compute toLoading separately");
   assert.ok(src.includes("loadTo"), "SweepReveal should defer loading the secondary `to` image");
 });
+
+function readWebpDimensions(buf) {
+  assert.equal(buf.toString("ascii", 0, 4), "RIFF", "Not a RIFF container");
+  assert.equal(buf.toString("ascii", 8, 12), "WEBP", "Not a WebP file");
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8 ") {
+    return {
+      width: buf.readUInt16LE(26) & 0x3fff,
+      height: buf.readUInt16LE(28) & 0x3fff,
+    };
+  }
+  if (chunk === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    return {
+      width: (bits & 0x3fff) + 1,
+      height: ((bits >> 14) & 0x3fff) + 1,
+    };
+  }
+  if (chunk === "VP8X") {
+    return {
+      width: 1 + buf.readUIntLE(24, 3),
+      height: 1 + buf.readUIntLE(27, 3),
+    };
+  }
+  throw new Error(`Unsupported WebP chunk: ${chunk}`);
+}
+
+test("Sukima woodcut grain tiles are 512x512 WebP and stay within byte budgets", () => {
+  const assetsDir = path.join(ROOT, "src/components/sukima/woodcut/assets");
+  const budgets = [
+    { name: "grain-paper.webp", maxBytes: 12 * 1024 },
+    { name: "grain-wall.webp", maxBytes: 8 * 1024 },
+    { name: "grain-ink.webp", maxBytes: 6 * 1024 },
+  ];
+
+  let lightModeBytes = 0;
+  for (const { name, maxBytes } of budgets) {
+    const fp = path.join(assetsDir, name);
+    assert.ok(fs.existsSync(fp), `Missing grain tile: ${name}`);
+    const buf = fs.readFileSync(fp);
+    const { width, height } = readWebpDimensions(buf);
+    assert.equal(width, 512, `${name} width must be 512px, got ${width}px`);
+    assert.equal(height, 512, `${name} height must be 512px, got ${height}px`);
+    assert.ok(buf.length <= maxBytes, `${name} size ${buf.length} B exceeds budget ${maxBytes} B`);
+    if (name !== "grain-ink.webp") lightModeBytes += buf.length;
+  }
+
+  assert.ok(
+    lightModeBytes <= 20 * 1024,
+    `Combined light-mode grain size ${lightModeBytes} B exceeds 20 KiB budget`,
+  );
+});
