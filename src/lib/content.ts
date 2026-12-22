@@ -42,6 +42,8 @@ export type Entry = {
   subtitle?: string;
   /** ISO `YYYY-MM-DD`, used for sorting. */
   date: string;
+  /** Optional ISO `YYYY-MM-DD` when the entry was meaningfully revised. */
+  updated?: string;
   /** Display year — may be a range like `2025–` for ongoing work. */
   year?: string;
   summary: string;
@@ -65,12 +67,28 @@ export type Entry = {
   tags: string[];
 };
 
+export type AdjacentEntry = {
+  collection: Collection;
+  slug: string;
+  title: string;
+  date: string;
+};
+
+export type AdjacentEntries = {
+  previous?: AdjacentEntry;
+  next?: AdjacentEntry;
+};
+
 /**
  * YAML parses an unquoted `2026-04-09` into a `Date`, so frontmatter dates
  * arrive as either a string or a Date depending on whether the author quoted
  * them. Both are normalised to a plain `YYYY-MM-DD` string.
  */
-function normaliseDate(value: unknown, source: string): string {
+function normaliseDate(
+  value: unknown,
+  source: string,
+  field = "date",
+): string {
   const iso =
     value instanceof Date
       ? value.toISOString().slice(0, 10)
@@ -78,7 +96,7 @@ function normaliseDate(value: unknown, source: string): string {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
     throw new Error(
-      `${source} has an unparseable "date" (${String(value)}); expected YYYY-MM-DD`,
+      `${source} has an unparseable "${field}" (${String(value)}); expected YYYY-MM-DD`,
     );
   }
 
@@ -127,6 +145,9 @@ function readCollection(collection: Collection): Entry[] {
         titleZh: data.titleZh ? spaceCjk(String(data.titleZh)) : undefined,
         subtitle: data.subtitle ? spaceCjk(String(data.subtitle)) : undefined,
         date: normaliseDate(data.date, `content/${collection}/${file}`),
+        updated: data.updated
+          ? normaliseDate(data.updated, `content/${collection}/${file}`, "updated")
+          : undefined,
         year: data.year ? String(data.year) : undefined,
         summary: spaceCjk(String(data.summary ?? "")),
         body: content,
@@ -154,7 +175,7 @@ function loadCollection(collection: Collection): readonly Entry[] {
 
   const entries = readCollection(collection)
     .filter((entry) => isDev || !entry.draft)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
   if (!isDev) {
     entriesCache.set(collection, entries);
@@ -192,6 +213,34 @@ export function getEntry(
 /** The single most recent entry, for the home page cards. */
 export function getLatestEntry(collection: Collection): Entry | undefined {
   return loadCollection(collection)[0];
+}
+
+function toAdjacentEntry(entry: Entry | undefined): AdjacentEntry | undefined {
+  if (!entry) return undefined;
+  return {
+    collection: entry.collection,
+    slug: entry.slug,
+    title: entry.title,
+    date: entry.date,
+  };
+}
+
+/**
+ * Returns the chronological previous (older) and next (newer) non-draft
+ * entries within the same collection for a given slug.
+ */
+export function getAdjacentEntries(
+  collection: Collection,
+  slug: string,
+): AdjacentEntries {
+  const entries = loadCollection(collection).filter((entry) => !entry.draft);
+  const index = entries.findIndex((entry) => entry.slug === slug);
+  if (index === -1) return {};
+
+  return {
+    previous: toAdjacentEntry(entries[index + 1]),
+    next: toAdjacentEntry(entries[index - 1]),
+  };
 }
 
 /** Groups entries by year for the timeline index pages. */
