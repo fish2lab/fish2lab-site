@@ -12,12 +12,20 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-button.root {
+.toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   appearance: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-button.root:focus-visible {
+.toggle:focus-visible {
   outline: 2px solid var(--wc-accent);
   outline-offset: 8px;
 }
