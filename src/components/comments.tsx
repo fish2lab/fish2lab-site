@@ -1,10 +1,24 @@
 "use client";
 
-import Giscus from "@giscus/react";
+import Giscus, { type Theme } from "@giscus/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { GISCUS } from "@/lib/site";
+
+const GISCUS_THEME_PATH = "/giscus-editorial.css";
+
+/**
+ * Custom Giscus stylesheets must be served over HTTPS with CORS headers
+ * allowing `https://giscus.app`. On non-HTTPS local development origins
+ * (such as `http://localhost`), fall back to Giscus's built-in `"light"` theme.
+ */
+function resolveGiscusTheme(): Theme {
+  if (typeof window !== "undefined" && window.location.protocol === "https:") {
+    return `${window.location.origin}${GISCUS_THEME_PATH}`;
+  }
+  return "light";
+}
 
 /**
  * Official `@giscus/react` mounts a `<giscus-widget>` web component in place.
@@ -62,7 +76,7 @@ export function Comments({ term }: { term: string }) {
             reactionsEnabled="1"
             emitMetadata="0"
             inputPosition="top"
-            theme="light"
+            theme={resolveGiscusTheme()}
             lang="zh-CN"
             loading="eager"
           />

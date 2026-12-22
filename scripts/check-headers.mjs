@@ -1,7 +1,8 @@
 /**
- * Verifies that public/_headers defines Cache-Control rules for both
- * /_next/static/* and /images/* so Cloudflare Workers Static Assets
- * serves static assets with explicit browser caching headers.
+ * Verifies that public/_headers defines Cache-Control rules for static assets
+ * (/_next/static/*, /images/*, /giscus-editorial.css) and allows Giscus CORS
+ * for /giscus-editorial.css so Cloudflare Workers Static Assets serves them
+ * cleanly on apex and subdomain hosts.
  *
  * Usage: node scripts/check-headers.mjs [path-to-_headers]
  */
@@ -9,7 +10,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DEFAULT_HEADERS_PATH = "public/_headers";
-const REQUIRED_PATHS = ["/_next/static/*", "/images/*"];
+const REQUIRED_CACHE_PATHS = [
+  "/_next/static/*",
+  "/images/*",
+  "/giscus-editorial.css",
+];
+const GISCUS_CSS_PATH = "/giscus-editorial.css";
+const EXPECTED_GISCUS_ORIGIN = "https://giscus.app";
 
 /**
  * Parses a Cloudflare _headers file into a Map<routePath, Map<lowerHeaderName, value>>.
@@ -53,7 +60,7 @@ const content = fs.readFileSync(resolvedPath, "utf8");
 const rules = parseHeadersFile(content);
 const failures = [];
 
-for (const routePath of REQUIRED_PATHS) {
+for (const routePath of REQUIRED_CACHE_PATHS) {
   const headers = rules.get(routePath);
   if (!headers) {
     failures.push(`Missing route rule "${routePath}" in ${targetPath}`);
@@ -68,6 +75,16 @@ for (const routePath of REQUIRED_PATHS) {
   }
 }
 
+const giscusHeaders = rules.get(GISCUS_CSS_PATH);
+if (giscusHeaders) {
+  const allowOrigin = giscusHeaders.get("access-control-allow-origin");
+  if (allowOrigin !== EXPECTED_GISCUS_ORIGIN) {
+    failures.push(
+      `Route rule "${GISCUS_CSS_PATH}" in ${targetPath} must set Access-Control-Allow-Origin: ${EXPECTED_GISCUS_ORIGIN} (found: ${allowOrigin ?? "<missing>"})`,
+    );
+  }
+}
+
 if (failures.length > 0) {
   for (const failure of failures) {
     console.error(`ERROR: ${failure}`);
@@ -76,5 +93,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `OK: ${targetPath} defines Cache-Control for ${REQUIRED_PATHS.join(", ")}`,
+  `OK: ${targetPath} defines Cache-Control for ${REQUIRED_CACHE_PATHS.join(", ")} and Access-Control-Allow-Origin: ${EXPECTED_GISCUS_ORIGIN} for ${GISCUS_CSS_PATH}`,
 );
