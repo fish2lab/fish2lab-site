@@ -84,7 +84,9 @@ function TopicIndexInteractive({
   const rawTag = searchParams.get("tag");
 
   const handleSelectTag = (nextSlug: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const currentQuery = searchParams.toString();
+    const currentUrl = currentQuery ? `${pathname}?${currentQuery}` : pathname;
+    const params = new URLSearchParams(currentQuery);
     if (nextSlug) {
       params.set("tag", nextSlug);
     } else {
@@ -92,6 +94,7 @@ function TopicIndexInteractive({
     }
     const query = params.toString();
     const nextUrl = query ? `${pathname}?${query}` : pathname;
+    if (nextUrl === currentUrl) return;
     window.history.pushState(null, "", nextUrl);
   };
 
@@ -135,6 +138,29 @@ function TopicIndexView({
     return entries.filter((entry) => entry.tagSlugs.includes(activeSlug));
   }, [activeSlug, entries]);
 
+  const [prevActiveSlug, setPrevActiveSlug] = useState(activeSlug);
+  const [hasFiltered, setHasFiltered] = useState(false);
+
+  if (activeSlug !== prevActiveSlug) {
+    setPrevActiveSlug(activeSlug);
+    setHasFiltered(true);
+  }
+
+  const statusMessage = useMemo(() => {
+    if (!hasFiltered) return "";
+    const count = filteredEntries.length;
+    const entryNoun = count === 1 ? "entry" : "entries";
+    if (activeSlug && count === 0) {
+      const displayTag = rawTag?.trim() || activeSlug;
+      return `No entries tagged “${displayTag}”.`;
+    }
+    if (activeSlug) {
+      const label = activeTag?.label ?? rawTag?.trim() ?? activeSlug;
+      return `Showing ${count} ${entryNoun} tagged “${label}”.`;
+    }
+    return `Showing all ${count} ${entryNoun}.`;
+  }, [activeSlug, activeTag, filteredEntries.length, hasFiltered, rawTag]);
+
   const hasMore = tags.length > INITIAL_VISIBLE_TAGS;
   const visibleLimit = expanded ? MAX_EXPANDED_TAGS : INITIAL_VISIBLE_TAGS;
   const visibleTags = useMemo(() => {
@@ -151,11 +177,6 @@ function TopicIndexView({
   );
   const activeLabel = activeTag?.label ?? rawTag?.trim() ?? activeSlug;
   const entryWord = (count: number) => (count === 1 ? "entry" : "entries");
-  const statusMessage = activeSlug
-    ? filteredEntries.length > 0
-      ? `Showing ${filteredEntries.length} ${entryWord(filteredEntries.length)} for ${activeLabel}.`
-      : `No entries tagged “${activeLabel}”.`
-    : `Showing all ${entries.length} ${entryWord(entries.length)}.`;
 
   return (
     <div>
