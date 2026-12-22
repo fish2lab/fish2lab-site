@@ -16,6 +16,7 @@
     "sukima:manifest": "node scripts/build-sukima-manifest.mjs",
     "sukima:verify": "node --test scripts/verify-sukima-images.test.mjs",
     "check:headers": "node scripts/check-headers.mjs",
+    "check:fonts": "node scripts/check-font-preloads.mjs",
     "series:verify": "node scripts/verify-series-manifest.mjs"
   },
   "dependencies": {
