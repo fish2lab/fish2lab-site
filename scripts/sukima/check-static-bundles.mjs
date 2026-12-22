@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Regression check: ensures SukimaNav, the shared woodcut barrel, and the static
- * Sukima routes (/sukima/about, /sukima/buy, /sukima/giclee, /sukima/digital/[id])
- * never pull `framer-motion` into their module graph or production client chunks.
+ * Regression check: ensures SukimaNav, the woodcut barrels, and all Sukima routes
+ * (/sukima, /sukima/artwork/[id], /sukima/about, /sukima/buy, /sukima/giclee,
+ * /sukima/digital/[id]) never pull `framer-motion` into their module graph or
+ * production client chunks.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +15,10 @@ const SRC = path.join(ROOT, "src");
 const MODULE_ENTRYPOINTS = [
   "src/components/sukima-nav.tsx",
   "src/app/(sukima)/sukima/layout.tsx",
+  "src/app/(sukima)/sukima/page.tsx",
+  "src/app/(sukima)/sukima/artwork/[id]/page.tsx",
   "src/components/sukima/woodcut/index.ts",
+  "src/components/sukima/woodcut/motion.ts",
   "src/app/(sukima)/sukima/about/page.tsx",
   "src/app/(sukima)/sukima/buy/page.tsx",
   "src/app/(sukima)/sukima/giclee/page.tsx",
@@ -116,10 +120,26 @@ function checkBuildChunks() {
   }
 
   const routes = [
+    { name: "/sukima", html: path.join(nextDir, "server/app/sukima.html") },
     { name: "/sukima/about", html: path.join(appDir, "about.html") },
     { name: "/sukima/buy", html: path.join(appDir, "buy.html") },
     { name: "/sukima/giclee", html: path.join(appDir, "giclee.html") },
   ];
+
+  const artworkDir = path.join(appDir, "artwork");
+  if (fs.existsSync(artworkDir)) {
+    for (const file of fs.readdirSync(artworkDir).sort()) {
+      if (file.endsWith(".html")) {
+        const id = file.replace(/\.html$/, "");
+        routes.push({
+          name: `/sukima/artwork/${id}`,
+          html: path.join(artworkDir, file),
+        });
+      }
+    }
+  } else {
+    routes.push({ name: "/sukima/artwork/*", html: path.join(artworkDir, "001.html") });
+  }
 
   const digitalDir = path.join(appDir, "digital");
   if (fs.existsSync(digitalDir)) {
@@ -192,7 +212,7 @@ if (graphFailures.length > 0 || chunkFailures.length > 0) {
   process.exit(1);
 }
 
-console.log("Sukima static route check PASSED (0 framer-motion imports in module graph).");
+console.log("Sukima route check PASSED (0 framer-motion imports in module graph).");
 if (stats) {
   console.log("Production client JS bundles (0 framer-motion chunks):");
   for (const [route, info] of Object.entries(stats)) {

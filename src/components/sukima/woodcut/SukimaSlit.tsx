@@ -2,14 +2,14 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { isMotionValue, useInView, type MotionValue } from 'framer-motion';
 import { K, clamp, drawSlit, tick, type SlitColors } from './draw';
-import { useMotionAllowed } from './hooks';
+import { useInView, useMotionAllowed } from './hooks';
+import { isSubscribableValue, type SubscribableValue } from './tween';
 import styles from './SukimaSlit.module.css';
 
 export interface SukimaSlitProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** 张开程度 0..1：0–.3 先划出一道线、两端系上蝴蝶结，.3–1 张开。可以传 MotionValue（滚动驱动时不触发 React 重渲染）。默认 1 */
-  open?: number | MotionValue<number>;
+  /** 张开程度 0..1：0–.3 先划出一道线、两端系上蝴蝶结，.3–1 张开。可以传 SubscribableValue（动画驱动时不触发 React 重渲染）。默认 1 */
+  open?: number | SubscribableValue<number>;
   /** 宽，数字是像素，也可以是 CSS 长度；默认 100% */
   width?: number | string;
   /** 高；不给时按 aspect 算 */
@@ -68,7 +68,7 @@ export default function SukimaSlit({
 }: SukimaSlitProps): ReactNode {
   const rootRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const openRef = useRef(isMotionValue(open) ? open.get() : open);
+  const openRef = useRef(isSubscribableValue(open) ? open.get() : open);
   const sizeRef = useRef({ w: 0, h: 0 });
   const t0Ref = useRef(0);
   const frameRef = useRef(0);
@@ -155,12 +155,12 @@ export default function SukimaSlit({
     };
   }, [draw]);
 
-  // 张开程度：数字或 MotionValue
+  // 张开程度：数字或 SubscribableValue
   useEffect(() => {
-    if (isMotionValue(open)) {
+    if (isSubscribableValue(open)) {
       openRef.current = open.get();
       schedule();
-      return open.on('change', (v) => {
+      return open.subscribe((v) => {
         openRef.current = v;
         schedule();
       });

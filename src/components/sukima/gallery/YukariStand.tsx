@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useEffect, useRef, type CSSProperties, type MouseEventHandler, type ReactNode, type Ref } from 'react';
+import React, { useEffect, useRef, useState, type CSSProperties, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import clsx from 'clsx';
-import { animate, useMotionValue } from 'framer-motion';
 import { useReveal } from '../woodcut';
 import { SukimaSlit } from '../woodcut/motion';
 import { easeIn, easeOut } from '../woodcut/draw';
+import { createValue, tweenValue } from '../woodcut/tween';
 import { YUKARI_BOX, YUKARI_IMAGE } from './yukari';
 import styles from './YukariStand.module.css';
 
@@ -48,11 +48,11 @@ const IMAGE_BOX: CSSProperties = {
 export default function YukariStand({ src, alt, label, expanded, controls, imageRef, buttonRef, onClick, className, slitClassName }: YukariStandProps): ReactNode {
   const boxRef = useRef<HTMLDivElement>(null);
   const state = useReveal(boxRef, RISE.total, { amount: 0.1 });
-  const open = useMotionValue(0);
+  const [open] = useState(() => createValue(0));
 
   useEffect(() => {
     if (state !== 'play') return undefined;
-    const controlsAnim = animate(open, [0, 1, 1, 0], {
+    const controlsAnim = tweenValue(open, [0, 1, 1, 0], {
       duration: RISE.total,
       times: [0, RISE.open / RISE.total, RISE.close / RISE.total, 1],
       ease: [easeOut, 'linear', easeIn],

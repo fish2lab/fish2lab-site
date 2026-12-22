@@ -7,6 +7,25 @@
   cursor: auto;
 }
 
+@keyframes bubblePop {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.pop {
+  animation: bubblePop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}
+
 .bubble:focus:not(:focus-visible) {
   outline: none;
 }

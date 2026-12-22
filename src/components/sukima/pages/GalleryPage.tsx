@@ -1,8 +1,7 @@
 'use client';
 
-import React, { memo, useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import React, { memo, useCallback, useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import clsx from 'clsx';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -36,6 +35,12 @@ const MOVE_S = 0.7;
 const MOVE_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 /** 手机左右滑的阈值 */
 const SWIPE_PX = 60;
+/** 手机横向拖动阻尼 */
+const SWIPE_ELASTIC = 0.18;
+/** 横向拖动锁定阈值（像素） */
+const SWIPE_LOCK_PX = 8;
+/** 展签收起时长（毫秒） */
+const LABEL_EXIT_MS = 180;
 
 /**
  * pos：镜头停在墙上第几个开间（可以一直加减，第 pos 个开间挂 artworks[wrap(pos)]）；
@@ -100,6 +105,7 @@ const Bay = memo(function Bay({ artwork, slot, settled, swingKey, priority, src,
 
 export default function MagicGallery(): ReactNode {
   const [view, setView] = useState<View>({ pos: 0, from: null });
+  const [exitingPos, setExitingPos] = useState<number | null>(null);
   const [arrivals, setArrivals] = useState(0);
   const [showInfo, setShowInfo] = useState(false);
   const [bubbleAnchor, setBubbleAnchor] = useState<YukariAnchor | null>(null);
@@ -112,13 +118,27 @@ export default function MagicGallery(): ReactNode {
   const bubbleId = useId();
 
   const stageRef = useRef<HTMLElement>(null);
+  const dragRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const yukariButtonRef = useRef<HTMLButtonElement>(null);
   const hitMapRef = useRef<YukariHitMap | null>(null);
+  const posRef = useRef(0);
   const movingRef = useRef(false);
   const moveTimerRef = useRef(0);
+  const exitTimerRef = useRef(0);
   const dragEndAtRef = useRef(-Infinity);
+  const swipeRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    dx: number;
+    locked: 'x' | 'y' | null;
+  } | null>(null);
   const prefetchedRef = useRef(new Set<string>());
+
+  useEffect(() => {
+    posRef.current = view.pos;
+  }, [view.pos]);
 
   const index = wrap(view.pos);
   const centerItem = artworks[index];
@@ -141,21 +161,45 @@ export default function MagicGallery(): ReactNode {
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => () => window.clearTimeout(moveTimerRef.current), []);
+  useEffect(() => {
+    if (!narrow) {
+      swipeRef.current = null;
+      if (dragRef.current) {
+        dragRef.current.style.transition = '';
+        dragRef.current.style.transform = '';
+      }
+    }
+  }, [narrow]);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(moveTimerRef.current);
+      window.clearTimeout(exitTimerRef.current);
+    },
+    [],
+  );
 
   // 换幅：镜头沿墙横移 .7 秒，下一幅在右边（或左边）一个开间，移过来后晃一下；减少动态时直接切换
   const go = useCallback((dir: 1 | -1) => {
     if (movingRef.current) return;
     setShowInfo(false);
     if (!motionAllowedNow()) {
+      window.clearTimeout(exitTimerRef.current);
+      setExitingPos(null);
       setView((v) => ({ pos: v.pos + dir, from: null }));
       setArrivals((a) => a + 1);
       return;
     }
     movingRef.current = true;
+    window.clearTimeout(exitTimerRef.current);
+    setExitingPos(posRef.current);
+    exitTimerRef.current = window.setTimeout(() => {
+      setExitingPos(null);
+    }, LABEL_EXIT_MS + 40);
     setView((v) => ({ pos: v.pos + dir, from: v.pos }));
     moveTimerRef.current = window.setTimeout(() => {
       movingRef.current = false;
+      setExitingPos(null);
       setView((v) => ({ pos: v.pos, from: null }));
       setArrivals((a) => a + 1);
     }, MOVE_S * 1000 + 30);
@@ -163,7 +207,9 @@ export default function MagicGallery(): ReactNode {
 
   const jumpTo = useCallback((target: number) => {
     window.clearTimeout(moveTimerRef.current);
+    window.clearTimeout(exitTimerRef.current);
     movingRef.current = false;
+    setExitingPos(null);
     setShowInfo(false);
     setView({ pos: target, from: null });
     setArrivals((a) => a + 1);
@@ -346,15 +392,85 @@ export default function MagicGallery(): ReactNode {
     if (returnFocus) yukariButtonRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const onDragEnd = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const onSwipePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!narrow) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    prefetch();
+    if (dragRef.current) {
+      dragRef.current.style.transition = 'none';
+      dragRef.current.style.transform = '';
+    }
+    swipeRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      dx: 0,
+      locked: null,
+    };
+  };
+
+  const onSwipePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== e.pointerId) return;
+    const dx = e.clientX - swipe.startX;
+    const dy = e.clientY - swipe.startY;
+    if (swipe.locked === null) {
+      if (Math.abs(dx) < SWIPE_LOCK_PX && Math.abs(dy) < SWIPE_LOCK_PX) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        swipe.locked = 'y';
+        return;
+      }
+      swipe.locked = 'x';
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Synthetic pointer events in tests may not support capture.
+      }
+    }
+    if (swipe.locked !== 'x') return;
+    swipe.dx = dx;
+    if (motionOK && dragRef.current) {
+      dragRef.current.style.transition = 'none';
+      dragRef.current.style.transform = `translate3d(${(dx * SWIPE_ELASTIC).toFixed(2)}px, 0, 0)`;
+    }
+  };
+
+  const finishSwipe = (e: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== e.pointerId) return;
+    swipeRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore synthetic pointer event cleanup errors.
+    }
+    if (swipe.locked !== 'x') return;
     dragEndAtRef.current = performance.now();
-    if (info.offset.x <= -SWIPE_PX) go(1);
-    else if (info.offset.x >= SWIPE_PX) go(-1);
+    if (dragRef.current) {
+      if (motionOK) {
+        dragRef.current.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+        dragRef.current.style.transform = 'translate3d(0, 0, 0)';
+      } else {
+        dragRef.current.style.transition = 'none';
+        dragRef.current.style.transform = '';
+      }
+    }
+    if (!cancelled) {
+      if (swipe.dx <= -SWIPE_PX) go(1);
+      else if (swipe.dx >= SWIPE_PX) go(-1);
+    }
   };
 
   const slots = view.from !== null ? [view.from, view.pos] : [view.pos];
   const viewDetails = '查看详情';
   const title = getArtworkTitle(centerItem);
+  const labelPos = !moving ? view.pos : exitingPos;
+  const labelExiting = moving && exitingPos !== null;
+  const labelIndex = labelPos !== null ? wrap(labelPos) : null;
+  const labelItem = labelIndex !== null ? artworks[labelIndex] : null;
+  const labelTitle = labelItem ? getArtworkTitle(labelItem) : '';
 
   return (
     <>
@@ -369,15 +485,13 @@ export default function MagicGallery(): ReactNode {
         {/* --- 展厅：一面画廊墙，镜头沿墙移动 --- */}
         <section ref={stageRef} className={styles.stage} aria-label={'作品展厅'}>
           <div className={styles.wall}>
-            <motion.div
+            <div
+              ref={dragRef}
               className={styles.drag}
-              drag={narrow ? 'x' : false}
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={motionOK ? 0.18 : 0}
-              dragMomentum={false}
-              dragSnapToOrigin
-              onDragEnd={onDragEnd}
-              onPointerDown={narrow ? prefetch : undefined}
+              onPointerDown={onSwipePointerDown}
+              onPointerMove={onSwipePointerMove}
+              onPointerUp={(e) => finishSwipe(e, false)}
+              onPointerCancel={(e) => finishSwipe(e, true)}
               onClickCapture={(e) => {
                 // 刚滑完的那一下不算点画
                 if (performance.now() - dragEndAtRef.current < 300) {
@@ -405,7 +519,7 @@ export default function MagicGallery(): ReactNode {
                   />
                 ))}
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* 挂画轨和踢脚线是连续的横线，镜头横移时看起来不动，画在墙外面一层 */}
@@ -482,33 +596,36 @@ export default function MagicGallery(): ReactNode {
         {/* 展签：桌面在画的右下，手机在画的下方；换幅时旧的收起，到位后新的翻出 */}
         {/* 气泡打开时展签退到很淡：桌面上气泡就摆在展签前面，两层字叠在一起读不清 */}
         <div className={styles.labelSlot} data-dim={showInfo ? '' : undefined} style={{ '--ar': (centerItem.imageWidth / centerItem.imageHeight).toFixed(4) } as CSSProperties}>
-          <AnimatePresence initial={false} mode="wait">
-            {!moving ? (
-              <motion.div
-                key={`${centerItem.id}-${view.pos}`}
-                className={styles.labelWrap}
-                style={{ originX: 0 }}
-                exit={motionOK ? { scaleX: 0, transition: { duration: 0.18, ease: [0.55, 0, 1, 0.45] } } : { opacity: 0, transition: { duration: 0 } }}>
-                <LabelCard
-                  title={title.replace('：', '：\n')}
-                  titleAs="h2"
-                  seed={31 + index * 7}
-                  nominal={[340, 420]}
-                  lines={[
-                    getArtworkSubtitle(centerItem),
-                    `原作：${getOriginalPaintingTitle(centerItem)}`,
-                    `角色：${centerItem.touhouCharacter}`,
-                    `画师：${centerItem.artist}`,
-                  ]}>
-                  <div className={styles.labelAction}>
-                    <InkButton to={centerItem.link} size="sm">
-                      {'看这幅'}
-                    </InkButton>
-                  </div>
-                </LabelCard>
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
+          {labelPos !== null && labelIndex !== null && labelItem ? (
+            <div
+              key={`${labelItem.id}-${labelPos}`}
+              className={clsx(styles.labelWrap, labelExiting && styles.labelExiting)}
+              onAnimationEnd={
+                labelExiting
+                  ? (e) => {
+                      if (e.target === e.currentTarget) setExitingPos(null);
+                    }
+                  : undefined
+              }>
+              <LabelCard
+                title={labelTitle.replace('：', '：\n')}
+                titleAs="h2"
+                seed={31 + labelIndex * 7}
+                nominal={[340, 420]}
+                lines={[
+                  getArtworkSubtitle(labelItem),
+                  `原作：${getOriginalPaintingTitle(labelItem)}`,
+                  `角色：${labelItem.touhouCharacter}`,
+                  `画师：${labelItem.artist}`,
+                ]}>
+                <div className={styles.labelAction}>
+                  <InkButton to={labelItem.link} size="sm">
+                    {'看这幅'}
+                  </InkButton>
+                </div>
+              </LabelCard>
+            </div>
+          ) : null}
         </div>
       </div>
 
