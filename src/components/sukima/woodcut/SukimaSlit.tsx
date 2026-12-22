@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { K, clamp, drawSlit, tick, type SlitColors } from './draw';
+import { clamp } from './draw';
 import { useInView, useMotionAllowed } from './hooks';
+import { SlitController } from './slitController';
 import { isSubscribableValue, type SubscribableValue } from './tween';
 import styles from './SukimaSlit.module.css';
 
@@ -25,24 +26,6 @@ export interface SukimaSlitProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
   glance?: number;
   /** 给读屏的说明；不给时是纯装饰（aria-hidden） */
   label?: string;
-}
-
-const FPS = 8;
-const DPR_MAX = 2;
-const VARS = ['--wc-slit', '--wc-slit-line', '--wc-slit-iris', '--wc-slit-bow', '--wc-slit-bow-line', '--wc-slit-rim'] as const;
-
-function readColors(el: Element): SlitColors {
-  const cs = getComputedStyle(el);
-  const v = (name: (typeof VARS)[number], fallback: string) => cs.getPropertyValue(name).trim() || fallback;
-  const rim = v('--wc-slit-rim', 'none');
-  return {
-    slit: v('--wc-slit', K.ink),
-    line: v('--wc-slit-line', K.paper),
-    iris: v('--wc-slit-iris', K.plum),
-    bow: v('--wc-slit-bow', K.ink),
-    bowLine: v('--wc-slit-bow-line', K.paper),
-    rim: rim === 'none' || rim === 'transparent' ? null : rim,
-  };
 }
 
 const cssLen = (v: number | string | undefined) => (typeof v === 'number' ? `${v}px` : v);
@@ -68,127 +51,80 @@ export default function SukimaSlit({
 }: SukimaSlitProps): ReactNode {
   const rootRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const openRef = useRef(isSubscribableValue(open) ? open.get() : open);
-  const sizeRef = useRef({ w: 0, h: 0 });
-  const t0Ref = useRef(0);
-  const frameRef = useRef(0);
-  /** 画布现在是空的（缝合着时不必每拍都清一次） */
-  const blankRef = useRef(true);
+  const controllerRef = useRef<SlitController | null>(null);
   const visible = useInView(rootRef, { amount: 0 });
   const allowed = useMotionAllowed();
   const moving = alive && allowed;
-  const movingRef = useRef(moving);
-  const params = useRef({ seed, eyes, glance });
-  // 画法读 ref（interval 和 MotionValue 回调里拿到的总是最新参数）；layout effect 先于下面的 effect 执行
+  const clampedEyes = clamp(Math.round(eyes), 0, 7);
+  const initRef = useRef({
+    open: isSubscribableValue(open) ? open.get() : open,
+    visible,
+    moving,
+    params: { seed, eyes: clampedEyes, glance },
+  });
+  const didMountStyleRef = useRef(false);
+
   useLayoutEffect(() => {
-    movingRef.current = moving;
-    params.current = { seed, eyes: clamp(Math.round(eyes), 0, 7), glance };
+    initRef.current = {
+      open: isSubscribableValue(open) ? open.get() : open,
+      visible,
+      moving,
+      params: { seed, eyes: clampedEyes, glance },
+    };
   });
 
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    const root = rootRef.current;
-    if (!canvas || !root) return;
-    const { w, h } = sizeRef.current;
-    if (w < 2 || h < 2) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
-    const pw = Math.round(w * dpr);
-    const ph = Math.round(h * dpr);
-    const o = clamp(openRef.current, 0, 1);
-    if (canvas.width !== pw || canvas.height !== ph) {
-      canvas.width = pw; // 改尺寸会清空画布
-      canvas.height = ph;
-      blankRef.current = true;
-    }
-    if (o <= 0.001 && blankRef.current) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, pw, ph);
-    blankRef.current = o <= 0.001;
-    if (blankRef.current) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const t = movingRef.current ? (performance.now() - t0Ref.current) / 1000 : 0;
-    const { seed: sd, eyes: n, glance: gl } = params.current;
-    // 蝴蝶结在两端占的地方：结的大小 = 22 × (缝半宽 / 110)，往外伸约 1.3 倍
-    const HW = h * 0.43;
-    const bow = 22 * (HW / 110);
-    drawSlit(ctx, {
-      cx: w / 2,
-      cy: h / 2,
-      halfLen: Math.max(4, w / 2 - bow * 1.35 - 3),
-      halfWidth: HW,
-      open: o,
-      t,
-      jitter: movingRef.current ? tick(t, FPS) : 0,
-      seed: sd,
-      eyes: n,
-      glance: gl,
-      alive: movingRef.current,
-      colors: readColors(root),
-    });
-  }, []);
-
-  const schedule = useCallback(() => {
-    if (frameRef.current) return;
-    frameRef.current = requestAnimationFrame(() => {
-      frameRef.current = 0;
-      draw();
-    });
-  }, [draw]);
-
-  // 尺寸
+  // 控制器生命周期：ResizeObserver、主题监听、visibilitychange 与 8 Hz 定时
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return undefined;
-    t0Ref.current = performance.now();
-    const ro = new ResizeObserver(([entry]) => {
-      const box = entry.contentBoxSize?.[0];
-      sizeRef.current = box ? { w: box.inlineSize, h: box.blockSize } : { w: entry.contentRect.width, h: entry.contentRect.height };
-      draw();
-    });
-    ro.observe(root);
+    const canvas = canvasRef.current;
+    if (!root || !canvas) return undefined;
+    const controller = new SlitController(root, canvas, initRef.current);
+    controllerRef.current = controller;
     return () => {
-      ro.disconnect();
-      if (frameRef.current) cancelAnimationFrame(frameRef.current);
-      frameRef.current = 0;
+      controller.destroy();
+      controllerRef.current = null;
     };
-  }, [draw]);
+  }, []);
 
   // 张开程度：数字或 SubscribableValue
   useEffect(() => {
+    const controller = controllerRef.current;
+    if (!controller) return undefined;
     if (isSubscribableValue(open)) {
-      openRef.current = open.get();
-      schedule();
+      controller.setOpen(open.get());
       return open.subscribe((v) => {
-        openRef.current = v;
-        schedule();
+        controller.setOpen(v);
       });
     }
-    openRef.current = open;
-    schedule();
+    if (typeof open === 'number') {
+      controller.setOpen(open);
+    }
     return undefined;
-  }, [open, schedule]);
+  }, [open]);
 
-  // 参数、能不能动变了就重画
+  // 视口可见性
   useEffect(() => {
-    schedule();
-  }, [seed, eyes, glance, moving, schedule]);
+    controllerRef.current?.setVisible(visible);
+  }, [visible]);
 
-  // 抖：可见、能动时每秒 8 次
+  // 能不能动（alive && reduced-motion）
   useEffect(() => {
-    if (!visible || !moving) return undefined;
-    draw();
-    const id = window.setInterval(draw, 1000 / FPS);
-    return () => window.clearInterval(id);
-  }, [visible, moving, draw]);
+    controllerRef.current?.setMoving(moving);
+  }, [moving]);
 
-  // 深浅色切换时颜色变了
+  // 参数变了就重画
   useEffect(() => {
-    const mo = new MutationObserver(schedule);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => mo.disconnect();
-  }, [schedule]);
+    controllerRef.current?.setParams({ seed, eyes: clampedEyes, glance });
+  }, [seed, clampedEyes, glance]);
+
+  // className 或 style 变化可能覆盖局部 --wc-slit* 变量，清掉颜色缓存
+  useEffect(() => {
+    if (!didMountStyleRef.current) {
+      didMountStyleRef.current = true;
+      return;
+    }
+    controllerRef.current?.invalidateColors();
+  }, [className, style]);
 
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };
   const box: CSSProperties = {

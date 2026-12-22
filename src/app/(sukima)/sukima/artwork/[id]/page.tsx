@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import ArtworkDetail from "@/components/sukima/artwork/ArtworkDetail";
+import { artworks } from "@/lib/sukima/gallery";
+import { getOriginalPaintingTitle } from "@/lib/sukima/galleryTranslations";
 import { artworkOffers, type ArtworkOffer } from "@/lib/sukima/offers";
 
 export const dynamicParams = false;
@@ -44,5 +46,20 @@ export default async function Page({
   const offer = await offerFor(id);
   if (!offer) notFound();
 
-  return <ArtworkDetail offer={offer} />;
+  const art = artworks.find((a) => a.id === offer.id);
+  const artworkMeta = art
+    ? {
+        original: getOriginalPaintingTitle(art),
+        touhouCharacter: art.touhouCharacter,
+        artist: art.artist,
+        originalImage: {
+          src: art.originalImagePath,
+          srcSet: art.originalImageSrcSet,
+          width: art.originalImageWidth,
+          height: art.originalImageHeight,
+        },
+      }
+    : undefined;
+
+  return <ArtworkDetail offer={offer} artworkMeta={artworkMeta} />;
 }

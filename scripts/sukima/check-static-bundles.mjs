@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /**
- * Regression check: ensures SukimaNav, the woodcut barrels, and all Sukima routes
- * (/sukima, /sukima/artwork/[id], /sukima/about, /sukima/buy, /sukima/giclee,
- * /sukima/digital/[id]) never pull `framer-motion` into their module graph or
- * production client chunks.
+ * Regression check:
+ * 1. Ensures SukimaNav, the woodcut barrels, and all Sukima routes
+ *    (/sukima, /sukima/artwork/[id], /sukima/about, /sukima/buy, /sukima/giclee,
+ *    /sukima/digital/[id]) never pull `framer-motion` into their module graph or
+ *    production client chunks.
+ * 2. Ensures client components BuyPrefill.tsx and ArtworkDetail.tsx never import
+ *    offers.ts, gallery.ts, or galleryTranslations.ts at runtime, and that
+ *    /sukima/buy and /sukima/artwork/[id] client chunks never contain artworkOffers
+ *    or gallery.ts catalog prose markers.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -64,6 +69,17 @@ function extractRuntimeSpecs(code) {
   return specs;
 }
 
+const CATALOG_ISOLATED_CLIENTS = [
+  "src/components/sukima/pages/BuyPrefill.tsx",
+  "src/components/sukima/artwork/ArtworkDetail.tsx",
+];
+
+const FORBIDDEN_CATALOG_MODULES = new Set([
+  path.join(ROOT, "src/lib/sukima/offers.ts"),
+  path.join(ROOT, "src/lib/sukima/gallery.ts"),
+  path.join(ROOT, "src/lib/sukima/galleryTranslations.ts"),
+]);
+
 function checkModuleGraph() {
   const failures = [];
 
@@ -94,6 +110,36 @@ function checkModuleGraph() {
     }
   }
 
+  for (const relEntry of CATALOG_ISOLATED_CLIENTS) {
+    const absEntry = path.join(ROOT, relEntry);
+    const visited = new Set();
+    const queue = [{ file: absEntry, trail: [relEntry] }];
+
+    while (queue.length > 0) {
+      const { file, trail } = queue.shift();
+      if (visited.has(file)) continue;
+      visited.add(file);
+
+      const code = fs.readFileSync(file, "utf8");
+      for (const spec of extractRuntimeSpecs(code)) {
+        const resolved = resolveImport(file, spec);
+        if (!resolved) continue;
+        if (FORBIDDEN_CATALOG_MODULES.has(resolved)) {
+          failures.push(
+            `Client catalog isolation violation: ${trail.join(" -> ")} -> ${path.relative(ROOT, resolved)}`,
+          );
+          continue;
+        }
+        if (!visited.has(resolved)) {
+          queue.push({
+            file: resolved,
+            trail: [...trail, path.relative(ROOT, resolved)],
+          });
+        }
+      }
+    }
+  }
+
   return failures;
 }
 
@@ -104,6 +150,20 @@ const FRAMER_MARKERS = [
   "MotionConfig",
   "whileHover",
   "data-framer-",
+];
+
+const CATALOG_PROSE_MARKERS = [
+  // artworkOffers prose markers (src/lib/sukima/offers.ts)
+  "为了重返幻想乡，夺回属于我的一切",
+  "戴珍珠耳环的八云紫",
+  "灰与绿的和谐：帕秋莉·诺蕾姬肖像",
+  "Portrait of the Gap Sage",
+  // gallery.ts / galleryTranslations.ts prose markers
+  "惠斯勒（James McNeill Whistler）",
+  "卡尔·斯皮茨韦格（Carl Spitzweg）",
+  "弗拉戈纳尔（Jean-Honoré Fragonard）",
+  "维米尔（Johannes Vermeer）",
+  "委拉斯开兹（Velázquez）",
 ];
 
 function checkBuildChunks() {
@@ -120,10 +180,10 @@ function checkBuildChunks() {
   }
 
   const routes = [
-    { name: "/sukima", html: path.join(nextDir, "server/app/sukima.html") },
-    { name: "/sukima/about", html: path.join(appDir, "about.html") },
-    { name: "/sukima/buy", html: path.join(appDir, "buy.html") },
-    { name: "/sukima/giclee", html: path.join(appDir, "giclee.html") },
+    { name: "/sukima", html: path.join(nextDir, "server/app/sukima.html"), checkFramer: true, checkCatalog: false },
+    { name: "/sukima/about", html: path.join(appDir, "about.html"), checkFramer: true, checkCatalog: false },
+    { name: "/sukima/buy", html: path.join(appDir, "buy.html"), checkFramer: true, checkCatalog: true },
+    { name: "/sukima/giclee", html: path.join(appDir, "giclee.html"), checkFramer: true, checkCatalog: false },
   ];
 
   const artworkDir = path.join(appDir, "artwork");
@@ -134,11 +194,18 @@ function checkBuildChunks() {
         routes.push({
           name: `/sukima/artwork/${id}`,
           html: path.join(artworkDir, file),
+          checkFramer: true,
+          checkCatalog: true,
         });
       }
     }
   } else {
-    routes.push({ name: "/sukima/artwork/*", html: path.join(artworkDir, "001.html") });
+    routes.push({
+      name: "/sukima/artwork/*",
+      html: path.join(artworkDir, "001.html"),
+      checkFramer: true,
+      checkCatalog: true,
+    });
   }
 
   const digitalDir = path.join(appDir, "digital");
@@ -149,6 +216,8 @@ function checkBuildChunks() {
         routes.push({
           name: `/sukima/digital/${id}`,
           html: path.join(digitalDir, file),
+          checkFramer: true,
+          checkCatalog: false,
         });
       }
     }
@@ -181,11 +250,21 @@ function checkBuildChunks() {
       totalRaw += buf.length;
       totalGz += zlib.gzipSync(buf).length;
       const str = buf.toString("utf8");
-      const hit = FRAMER_MARKERS.find((marker) => str.includes(marker));
-      if (hit) {
-        failures.push(
-          `Route ${route.name} loads chunk ${chunk} containing "${hit}"`,
-        );
+      if (route.checkFramer) {
+        const hit = FRAMER_MARKERS.find((marker) => str.includes(marker));
+        if (hit) {
+          failures.push(
+            `Route ${route.name} loads chunk ${chunk} containing "${hit}"`,
+          );
+        }
+      }
+      if (route.checkCatalog) {
+        const hit = CATALOG_PROSE_MARKERS.find((marker) => str.includes(marker));
+        if (hit) {
+          failures.push(
+            `Route ${route.name} loads chunk ${chunk} containing catalog prose marker "${hit}"`,
+          );
+        }
       }
     }
 
@@ -212,9 +291,11 @@ if (graphFailures.length > 0 || chunkFailures.length > 0) {
   process.exit(1);
 }
 
-console.log("Sukima route check PASSED (0 framer-motion imports in module graph).");
+console.log(
+  "Sukima bundle check PASSED (0 framer-motion leaks across all Sukima routes; 0 catalog leaks in client modules).",
+);
 if (stats) {
-  console.log("Production client JS bundles (0 framer-motion chunks):");
+  console.log("Production client JS bundles:");
   for (const [route, info] of Object.entries(stats)) {
     console.log(
       `  ${route.padEnd(22)} ${String(info.chunks).padStart(2)} chunks | ${(info.totalRaw / 1024).toFixed(1)} KB raw | ${(info.totalGz / 1024).toFixed(1)} KB gzip`,

@@ -26,7 +26,7 @@
   padding: 4px 12px 12px;
   background-color: var(--wc-k-paper);
   background-image: url('../woodcut/assets/grain-paper.webp');
-  background-size: 512px 512px;
+  background-size: 256px 256px;
   cursor: default;
   outline: none;
 }

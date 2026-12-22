@@ -3,10 +3,8 @@
 import React, { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import { HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection, Seal } from '../woodcut';
 import { SweepReveal } from '../woodcut/motion';
-import { artworks } from '@/lib/sukima/gallery';
 import { getSukimaSrcSet } from '@/lib/sukima/images.generated';
-import { getOriginalPaintingTitle } from '@/lib/sukima/galleryTranslations';
-import { initialSelection, viewOffer, type ArtworkOffer, type DigitalOffer, type Selection, type TextSection } from '@/lib/sukima/offers';
+import { initialSelection, viewOffer, type ArtworkOffer, type DigitalOffer, type Selection, type TextSection } from '@/lib/sukima/offerView';
 import DigitalDetail from './DigitalDetail';
 import PriceList from './PriceList';
 import RichText from './RichText';
@@ -15,18 +13,31 @@ import TicketDialog from './TicketDialog';
 import VariantPicker from './VariantPicker';
 import styles from './ArtworkDetail.module.css';
 
+export interface ArtworkMeta {
+  original: string;
+  touhouCharacter: string;
+  artist: string;
+  originalImage: {
+    src: string;
+    srcSet?: string;
+    width: number;
+    height: number;
+  };
+}
+
 export interface ArtworkDetailProps {
-  /** src/data/artworkOffers.ts 里的一项：实体作品（artworkOffers）或数字作品（digitalOffers） */
+  /** src/lib/sukima/offers.ts 里的一项：实体作品（artworkOffers）或数字作品（digitalOffers） */
   offer: ArtworkOffer | DigitalOffer;
+  artworkMeta?: ArtworkMeta;
 }
 
 /**
- * 作品详情页模板（负责卖）。页面只写：<ArtworkDetail offer={artworkOffers['001']} />。
+ * 作品详情页模板（负责卖）。页面只写：<ArtworkDetail offer={artworkOffers['001']} artworkMeta={...} />。
  * 实体作品：上半是墙，左边挂着实物比例的画框，隙间把原作扫成东方版；右边一张压印的展签，角上盖社团的印。
  * 下半左边价目表 + 购买按钮（确认票据弹窗），右边是当前规格的尺寸图和分解图，再往下材质说明。数字作品见 DigitalDetail。
  */
-export default function ArtworkDetail({ offer }: ArtworkDetailProps): ReactNode {
-  return offer.kind === 'digital' ? <DigitalDetail offer={offer} /> : <PrintDetail offer={offer} />;
+export default function ArtworkDetail({ offer, artworkMeta }: ArtworkDetailProps): ReactNode {
+  return offer.kind === 'digital' ? <DigitalDetail offer={offer} /> : <PrintDetail offer={offer} artworkMeta={artworkMeta} />;
 }
 
 function sectionHeading(s: TextSection): string | undefined {
@@ -38,19 +49,17 @@ function sectionHeading(s: TextSection): string | undefined {
 
 const HERO_SIZES = '(max-width: 500px) 92vw, (max-width: 996px) 460px, 600px';
 
-function PrintDetail({ offer }: { offer: ArtworkOffer }): ReactNode {
-  const art = artworks.find((a) => a.id === offer.id);
+function PrintDetail({ offer, artworkMeta }: { offer: ArtworkOffer; artworkMeta?: ArtworkMeta }): ReactNode {
   const [sel, setSel] = useState<Selection>(() => initialSelection(offer));
   const [open, setOpen] = useState(false);
   const buyRef = useRef<HTMLSpanElement>(null);
   const view = useMemo(() => viewOffer(offer, sel), [offer, sel]);
 
-  const original = art ? getOriginalPaintingTitle(art) : '';
-  const facts: [string, string][] = art
+  const facts: [string, string][] = artworkMeta
     ? [
-        ['原作', original],
-        ['角色', art.touhouCharacter],
-        ['画师', art.artist],
+        ['原作', artworkMeta.original],
+        ['角色', artworkMeta.touhouCharacter],
+        ['画师', artworkMeta.artist],
       ]
     : [];
 
@@ -59,16 +68,16 @@ function PrintDetail({ offer }: { offer: ArtworkOffer }): ReactNode {
 <PaperSection tone="wall" width="wide" space="md" innerClassName={styles.heroGrid}>
         <figure className={styles.visual}>
           <div className={styles.frameBox}>
-            {art ? (
+            {artworkMeta ? (
               <SweepReveal
                 key={view.image.src}
                 from={{
-                  src: art.originalImagePath,
-                  srcSet: art.originalImageSrcSet,
+                  src: artworkMeta.originalImage.src,
+                  srcSet: artworkMeta.originalImage.srcSet,
                   sizes: HERO_SIZES,
-                  alt: `原作：${original}`,
-                  width: art.originalImageWidth,
-                  height: art.originalImageHeight,
+                  alt: `原作：${artworkMeta.original}`,
+                  width: artworkMeta.originalImage.width,
+                  height: artworkMeta.originalImage.height,
                 }}
                 to={{
                   ...view.image,

@@ -43,7 +43,7 @@ function SeriesRow({
   const href = `${COLLECTION_SITES[entry.collection].basePath}/${entry.slug}`;
 
   return (
-    <article className="group relative grid items-center gap-8 transition-shadow has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-accent has-[:focus-visible]:ring-offset-8 has-[:focus-visible]:ring-offset-paper lg:grid-cols-2 lg:gap-16">
+    <article className="group relative grid items-center gap-8 transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent has-[:focus-visible]:ring-offset-8 has-[:focus-visible]:ring-offset-paper forced-colors:has-[:focus-visible]:outline-2 forced-colors:has-[:focus-visible]:outline-offset-8 lg:grid-cols-2 lg:gap-16">
       {frame ? (
         <div
           className={`${flipped ? "lg:order-2" : "lg:order-1"}`}
@@ -80,7 +80,7 @@ function SeriesRow({
           <h2 className="font-serif text-series leading-tight md:text-2xl">
             <Link
               href={href}
-              className="transition-colors duration-300 after:absolute after:inset-0 after:z-[1] group-hover:text-accent focus-visible:text-accent"
+              className="transition-colors duration-300 after:absolute after:inset-0 after:z-[1] group-hover:text-accent focus-visible:text-accent focus-visible:outline-none"
             >
               {entry.title}
             </Link>

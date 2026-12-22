@@ -97,7 +97,7 @@ export default function SweepReveal({
   style,
   id,
 }: SweepRevealProps): ReactNode {
-  const rootRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const toImgRef = useRef<HTMLImageElement>(null);
   const trackRef = useRef<HTMLSpanElement>(null);
   const controlled = progress !== undefined;
@@ -106,6 +106,7 @@ export default function SweepReveal({
   const p = isSubscribableValue(progress) ? progress : internal;
   const open = useMemo(() => deriveValue(p, (v) => openAt(v * TOTAL)), [p]);
   const [showing, setShowing] = useState<'from' | 'to'>('from');
+  const [motionToActive, setMotionToActive] = useState(() => (isSubscribableValue(progress) ? progress.get() >= 0.5 : false));
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [loadTo, setLoadTo] = useState(controlled);
@@ -172,6 +173,12 @@ export default function SweepReveal({
   }, [progress, internal]);
 
   useEffect(() => {
+    if (!isSubscribableValue(progress)) return undefined;
+    setMotionToActive(progress.get() >= 0.5);
+    return progress.subscribe((v) => setMotionToActive(v >= 0.5));
+  }, [progress]);
+
+  useEffect(() => {
     if (!loadTo || toLoaded) return;
     if (toImgRef.current?.complete && toImgRef.current.naturalWidth > 0) {
       setToLoaded(true);
@@ -209,6 +216,11 @@ export default function SweepReveal({
   }, [run]);
 
   const ratio = aspectRatio ?? to.width / to.height;
+  const isToActive = controlled
+    ? typeof progress === 'number'
+      ? progress >= 0.5
+      : motionToActive
+    : showing === 'to';
   const showToInitially = !controlled && autoPlay && reducedMotion;
   const fromLoading = priority && !showToInitially ? 'eager' : 'lazy';
   const fromFetchPriority = priority && !showToInitially ? 'high' : undefined;
@@ -222,7 +234,8 @@ export default function SweepReveal({
           src={from.src}
           srcSet={from.srcSet}
           sizes={from.sizes}
-          alt={from.alt}
+          alt={isToActive ? '' : from.alt}
+          aria-hidden={isToActive || undefined}
           width={from.width}
           height={from.height}
           loading={fromLoading}
@@ -238,7 +251,8 @@ export default function SweepReveal({
             src={to.src}
             srcSet={to.srcSet}
             sizes={to.sizes}
-            alt={to.alt}
+            alt={isToActive ? to.alt : ''}
+            aria-hidden={!isToActive || undefined}
             width={to.width}
             height={to.height}
             loading={toLoading}
@@ -273,30 +287,26 @@ export default function SweepReveal({
     'data-autoplay': !controlled && autoPlay ? '' : undefined,
     'data-ready': ready ? '' : undefined,
   };
-  if (canToggle) {
-    return (
-      <button
-        {...common}
-        ref={rootRef as React.RefObject<HTMLButtonElement>}
-        type="button"
-        aria-pressed={showing === 'to'}
-        aria-label={toggleLabel ?? '显示东方版'}
-        onClick={() => {
-          touched.current = true;
-          if (showing === 'to') {
-            pendingReveal.current = null;
-            run(0);
-          } else {
-            revealToWhenReady();
-          }
-        }}>
-        {body}
-      </button>
-    );
-  }
   return (
-    <div {...common} ref={rootRef as React.RefObject<HTMLDivElement>}>
+    <div {...common} ref={rootRef}>
       {body}
+      {canToggle ? (
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-pressed={showing === 'to'}
+          aria-label={toggleLabel ?? '显示东方版'}
+          onClick={() => {
+            touched.current = true;
+            if (showing === 'to') {
+              pendingReveal.current = null;
+              run(0);
+            } else {
+              revealToWhenReady();
+            }
+          }}
+        />
+      ) : null}
     </div>
   );
 }
