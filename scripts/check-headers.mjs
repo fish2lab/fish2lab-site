@@ -1,9 +1,9 @@
 /**
  * Verifies that public/_headers defines:
- * - Strict-Transport-Security with a positive max-age on the global /* rule
+ * - Strict-Transport-Security (positive max-age) and the baseline security
+ *   headers on the global /* rule
  * - Cache-Control rules for static assets (/_next/static/*, /images/*,
- *   /giscus-editorial.css) so Cloudflare Workers Static Assets serves them
- *   cleanly on apex and subdomain hosts
+ *   /giscus-editorial.css)
  * - Access-Control-Allow-Origin for Giscus on /giscus-editorial.css
  *
  * Usage: node scripts/check-headers.mjs [path-to-_headers]
@@ -13,6 +13,13 @@ import path from "node:path";
 
 const DEFAULT_HEADERS_PATH = "public/_headers";
 const GLOBAL_PATH = "/*";
+const REQUIRED_SECURITY_HEADERS = [
+  "x-content-type-options",
+  "referrer-policy",
+  "x-frame-options",
+  "permissions-policy",
+  "content-security-policy",
+];
 const REQUIRED_CACHE_PATHS = [
   "/_next/static/*",
   "/images/*",
@@ -78,6 +85,13 @@ if (!globalHeaders) {
       `Route rule "${GLOBAL_PATH}" in ${targetPath} has invalid Strict-Transport-Security (expected positive max-age): "${hsts}"`,
     );
   }
+  for (const headerName of REQUIRED_SECURITY_HEADERS) {
+    if (!globalHeaders.get(headerName)) {
+      failures.push(
+        `Route rule "${GLOBAL_PATH}" in ${targetPath} is missing a ${headerName} header`,
+      );
+    }
+  }
 }
 
 for (const routePath of REQUIRED_CACHE_PATHS) {
@@ -113,5 +127,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `OK: ${targetPath} defines Strict-Transport-Security for ${GLOBAL_PATH}, Cache-Control for ${REQUIRED_CACHE_PATHS.join(", ")}, and Access-Control-Allow-Origin: ${EXPECTED_GISCUS_ORIGIN} for ${GISCUS_CSS_PATH}`,
+  `OK: ${targetPath} defines required security headers on ${GLOBAL_PATH}, Cache-Control for ${REQUIRED_CACHE_PATHS.join(", ")}, and Access-Control-Allow-Origin: ${EXPECTED_GISCUS_ORIGIN} for ${GISCUS_CSS_PATH}`,
 );
