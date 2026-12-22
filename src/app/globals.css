@@ -44,6 +44,7 @@
   /* Type scale — editorial 14/16/18/24/32/40, then display sizes above it.
      The ladder has to stay monotonic: Tailwind's own 5xl–7xl still apply
      unless redefined here, and leaving them made 4xl render larger than 5xl. */
+  --text-2xs: 0.75rem; /* 12px — kickers, small labels */
   --text-xs: 0.8125rem; /* 13px — captions, metadata */
   --text-sm: 0.875rem; /* 14px */
   --text-base: 1rem; /* 16px */
@@ -54,8 +55,8 @@
   --text-3xl: 2.5rem; /* 40px */
   --text-4xl: 3rem; /* 48px */
   --text-5xl: 3.75rem; /* 60px */
-  --text-6xl: 4.5rem; /* 72px */
-  --text-7xl: 5.5rem; /* 88px — wordmark only */
+  --text-6xl: initial;
+  --text-7xl: initial;
 
   /* Display leading and uppercase label tracking */
   --leading-display: 1.15;
@@ -213,7 +214,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--tracking-label-tight);
   text-transform: uppercase;
   cursor: pointer;
   backdrop-filter: blur(16px) saturate(160%);
@@ -333,7 +334,7 @@
   display: block;
   height: 100%;
   padding: 0.375rem 1.05rem;
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--color-muted);
   text-decoration: none;
@@ -382,15 +383,15 @@
 .label-caps {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  letter-spacing: 0.2em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--color-muted);
 }
 
 .kicker {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
   color: var(--color-accent);
 }
@@ -399,8 +400,8 @@
    the type has to stay out of the way. */
 .label-sm {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label-tight);
   text-transform: uppercase;
   color: var(--color-muted);
 }
@@ -1148,7 +1149,7 @@ a.surface-card:focus-visible {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--tracking-label-tight);
   text-transform: uppercase;
   color: var(--color-muted);
   border-bottom: 1px solid var(--color-rule);
@@ -1543,29 +1544,14 @@ a.surface-card:focus-visible {
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
     }
-
-    /* The cover sheet lags a breath behind the scroll — a quiet parallax
-       that settles within the first screen. */
-    .hero-drift {
-      animation: hero-drift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100svh;
-    }
   }
 }
 
 /* Scroll position does not exist on paper — everything stands visible. */
 @media print {
   .scroll-reveal,
-  .hero-drift,
   .cue-line {
     animation: none !important;
-  }
-}
-
-@keyframes hero-drift {
-  to {
-    transform: translateY(2.5rem);
   }
 }
 
