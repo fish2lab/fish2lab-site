@@ -1,8 +1,10 @@
 /**
- * Verifies that public/_headers defines Cache-Control rules for static assets
- * (/_next/static/*, /images/*, /giscus-editorial.css) and allows Giscus CORS
- * for /giscus-editorial.css so Cloudflare Workers Static Assets serves them
- * cleanly on apex and subdomain hosts.
+ * Verifies that public/_headers defines:
+ * - Strict-Transport-Security with a positive max-age on the global /* rule
+ * - Cache-Control rules for static assets (/_next/static/*, /images/*,
+ *   /giscus-editorial.css) so Cloudflare Workers Static Assets serves them
+ *   cleanly on apex and subdomain hosts
+ * - Access-Control-Allow-Origin for Giscus on /giscus-editorial.css
  *
  * Usage: node scripts/check-headers.mjs [path-to-_headers]
  */
@@ -10,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DEFAULT_HEADERS_PATH = "public/_headers";
+const GLOBAL_PATH = "/*";
 const REQUIRED_CACHE_PATHS = [
   "/_next/static/*",
   "/images/*",
@@ -17,6 +20,7 @@ const REQUIRED_CACHE_PATHS = [
 ];
 const GISCUS_CSS_PATH = "/giscus-editorial.css";
 const EXPECTED_GISCUS_ORIGIN = "https://giscus.app";
+const POSITIVE_MAX_AGE_RE = /(?:^|;)\s*max-age=[1-9]\d*(?:\s*;|\s*$)/i;
 
 /**
  * Parses a Cloudflare _headers file into a Map<routePath, Map<lowerHeaderName, value>>.
@@ -60,6 +64,22 @@ const content = fs.readFileSync(resolvedPath, "utf8");
 const rules = parseHeadersFile(content);
 const failures = [];
 
+const globalHeaders = rules.get(GLOBAL_PATH);
+if (!globalHeaders) {
+  failures.push(`Missing route rule "${GLOBAL_PATH}" in ${targetPath}`);
+} else {
+  const hsts = globalHeaders.get("strict-transport-security");
+  if (!hsts) {
+    failures.push(
+      `Route rule "${GLOBAL_PATH}" in ${targetPath} is missing a Strict-Transport-Security header`,
+    );
+  } else if (!POSITIVE_MAX_AGE_RE.test(hsts)) {
+    failures.push(
+      `Route rule "${GLOBAL_PATH}" in ${targetPath} has invalid Strict-Transport-Security (expected positive max-age): "${hsts}"`,
+    );
+  }
+}
+
 for (const routePath of REQUIRED_CACHE_PATHS) {
   const headers = rules.get(routePath);
   if (!headers) {
@@ -93,5 +113,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `OK: ${targetPath} defines Cache-Control for ${REQUIRED_CACHE_PATHS.join(", ")} and Access-Control-Allow-Origin: ${EXPECTED_GISCUS_ORIGIN} for ${GISCUS_CSS_PATH}`,
+  `OK: ${targetPath} defines Strict-Transport-Security for ${GLOBAL_PATH}, Cache-Control for ${REQUIRED_CACHE_PATHS.join(", ")}, and Access-Control-Allow-Origin: ${EXPECTED_GISCUS_ORIGIN} for ${GISCUS_CSS_PATH}`,
 );
