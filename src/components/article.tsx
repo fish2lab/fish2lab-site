@@ -147,7 +147,7 @@ export function Article({
       <header className="reveal flex flex-col gap-5 border-b border-rule pb-10">
         <Link
           href={back.href}
-          className="label-caps group flex items-center gap-2 self-start transition-colors hover:text-ink"
+          className="label-caps group flex items-center gap-2 self-start transition-colors hover:text-ink focus-visible:text-ink"
         >
           <span
             aria-hidden="true"
@@ -241,7 +241,7 @@ export function Article({
                     href={frame.originalSrc ?? frame.src}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors duration-300 hover:text-ink"
+                    className="transition-colors duration-300 hover:text-ink focus-visible:text-ink"
                   >
                     {Math.round((frame.width * frame.height) / 1e6)} MP 全尺寸{" "}
                     <span aria-hidden="true">↗</span>
@@ -261,7 +261,7 @@ export function Article({
                 {index > 0 ? <span aria-hidden="true">·</span> : null}
                 <Link
                   href={tagHref(tag)}
-                  className="transition-colors duration-300 hover:text-ink"
+                  className="transition-colors duration-300 hover:text-ink focus-visible:text-ink"
                 >
                   {spaceCjk(tag)}
                 </Link>

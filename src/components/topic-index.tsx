@@ -19,9 +19,12 @@ const INITIAL_VISIBLE_TAGS = 6;
 const MAX_EXPANDED_TAGS = 18;
 
 const ITEM_BASE =
-  "cursor-pointer min-h-6 border-b pb-0.5 uppercase transition-colors duration-200";
-const ITEM_ACTIVE = "border-accent text-accent";
-const ITEM_IDLE = "border-transparent text-muted hover:text-ink";
+  "inline-flex min-h-11 cursor-pointer items-center uppercase transition-colors duration-200";
+const ITEM_ACTIVE = "text-accent";
+const ITEM_IDLE = "text-muted hover:text-ink focus-visible:text-ink";
+const LABEL_BASE = "border-b pb-0.5";
+const LABEL_ACTIVE = "border-accent";
+const LABEL_IDLE = "border-transparent";
 
 /**
  * Quiet editorial topic strip + shelved entry list for `/research` and `/blog`.
@@ -159,16 +162,20 @@ function TopicIndexView({
       {tags.length > 0 ? (
         <nav
           aria-label={ariaLabel}
-          className="flex flex-col gap-y-2.5 border-b border-rule py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-6"
+          className="flex flex-col gap-y-2.5 border-b border-rule py-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-6"
         >
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-xs tracking-label-tight uppercase">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0 font-mono text-xs tracking-label-tight uppercase">
             <button
               type="button"
               onClick={() => onSelectTag(null)}
               aria-pressed={!activeSlug}
               className={`${ITEM_BASE} ${!activeSlug ? ITEM_ACTIVE : ITEM_IDLE}`}
             >
-              All
+              <span
+                className={`${LABEL_BASE} ${!activeSlug ? LABEL_ACTIVE : LABEL_IDLE}`}
+              >
+                All
+              </span>
             </button>
 
             {visibleTags.map((tag) => {
@@ -184,7 +191,11 @@ function TopicIndexView({
                     aria-pressed={isActive}
                     className={`${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_IDLE}`}
                   >
-                    {tag.label} ({tag.count})
+                    <span
+                      className={`${LABEL_BASE} ${isActive ? LABEL_ACTIVE : LABEL_IDLE}`}
+                    >
+                      {tag.label} ({tag.count})
+                    </span>
                   </button>
                 </Fragment>
               );
@@ -199,7 +210,7 @@ function TopicIndexView({
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
                   aria-expanded={expanded}
-                  className="cursor-pointer min-h-6 pb-0.5 uppercase text-muted transition-colors duration-200 hover:text-ink"
+                  className="inline-flex min-h-11 cursor-pointer items-center uppercase text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
                 >
                   {expanded ? "Less −" : "More +"}
                 </button>
@@ -211,7 +222,7 @@ function TopicIndexView({
             {showCrossCollection && activeTag ? (
               <Link
                 href={activeTag.href}
-                className="group inline-flex min-h-6 shrink-0 items-center gap-1.5 pb-0.5 text-ink-soft transition-colors duration-200 hover:text-ink"
+                className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-ink-soft transition-colors duration-200 hover:text-ink focus-visible:text-ink"
               >
                 <span>Cross-collection · {activeTag.totalCount}</span>
                 <span className="cta-arrow" aria-hidden="true">
@@ -222,7 +233,7 @@ function TopicIndexView({
 
             <Link
               href="/tags"
-              className="group inline-flex min-h-6 shrink-0 items-center gap-1.5 pb-0.5 text-muted transition-colors duration-200 hover:text-ink"
+              className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
             >
               <span>All tags</span>
               <span className="cta-arrow" aria-hidden="true">
