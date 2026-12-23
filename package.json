@@ -17,6 +17,7 @@
     "sukima:verify": "node --test scripts/verify-sukima-images.test.mjs",
     "check:headers": "node scripts/check-headers.mjs",
     "check:fonts": "node scripts/check-font-preloads.mjs",
+    "check:giscus-contrast": "node --test scripts/verify-giscus-contrast.test.mjs",
     "series:verify": "node scripts/verify-series-manifest.mjs",
     "research:manifest": "node scripts/build-research-manifest.mjs",
     "research:verify": "node --test scripts/verify-research-images.test.mjs"
