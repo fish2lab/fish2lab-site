@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import { OceanEngine } from "./engine";
+import { OceanEngine, resolvePrimaryWebfont } from "./engine";
 
 type Listener = (event: unknown) => void;
 
@@ -65,7 +65,15 @@ function createMockContext(): CanvasRenderingContext2D {
   } as unknown as CanvasRenderingContext2D;
 }
 
-function installMockDom(opts: { hidden?: boolean; reducedMotion?: boolean; targets?: Element[] } = {}): MockEnv {
+function installMockDom(
+  opts: {
+    hidden?: boolean;
+    reducedMotion?: boolean;
+    targets?: Element[];
+    fontFamily?: string;
+    fonts?: { load: (font: string) => Promise<unknown[]> } | null;
+  } = {},
+): MockEnv {
   const originals = {
     window: globalThis.window,
     document: globalThis.document,
@@ -190,9 +198,12 @@ function installMockDom(opts: { hidden?: boolean; reducedMotion?: boolean; targe
     querySelectorAll: () => opts.targets ?? [],
     addEventListener: (type: string, fn: Listener) => add(env.docListeners, type, fn),
     removeEventListener: (type: string, fn: Listener) => remove(env.docListeners, type, fn),
-    fonts: {
-      load: () => Promise.resolve([]),
-    },
+    fonts:
+      opts.fonts === null
+        ? undefined
+        : (opts.fonts ?? {
+            load: () => Promise.resolve([]),
+          }),
   };
 
   class MockResizeObserver {
@@ -218,7 +229,7 @@ function installMockDom(opts: { hidden?: boolean; reducedMotion?: boolean; targe
   Object.defineProperty(globalThis, "window", { value: mockWindow, configurable: true, writable: true });
   Object.defineProperty(globalThis, "document", { value: mockDocument, configurable: true, writable: true });
   Object.defineProperty(globalThis, "getComputedStyle", {
-    value: () => ({ backgroundColor: "rgb(254, 254, 254)", fontFamily: "monospace" }),
+    value: () => ({ backgroundColor: "rgb(254, 254, 254)", fontFamily: opts.fontFamily ?? "monospace" }),
     configurable: true,
     writable: true,
   });
@@ -349,5 +360,108 @@ describe("OceanEngine pausing and occlusion regression tests", () => {
     assert.equal(env.winListeners.get("blur")?.size ?? 0, 0);
     assert.equal(env.docElListeners.get("pointerleave")?.size ?? 0, 0);
     assert.equal(env.mqlListeners.get("change")?.size ?? 0, 0);
+  });
+});
+
+describe("OceanEngine font loading guard", () => {
+  let activeEnv: MockEnv | null = null;
+
+  afterEach(() => {
+    activeEnv?.cleanup();
+    activeEnv = null;
+  });
+
+  it("extracts the primary webfont while skipping synthetic Fallback and generic families", () => {
+    assert.equal(
+      resolvePrimaryWebfont('"Geist Mono", "Geist Mono Fallback", monospace'),
+      '"Geist Mono"',
+    );
+    assert.equal(
+      resolvePrimaryWebfont("'Geist Mono', 'Geist Mono Fallback'"),
+      '"Geist Mono"',
+    );
+    assert.equal(
+      resolvePrimaryWebfont("Geist Mono, monospace"),
+      '"Geist Mono"',
+    );
+    assert.equal(
+      resolvePrimaryWebfont('"__Geist_Mono_Fallback_abc123", "Geist Mono", monospace'),
+      '"Geist Mono"',
+    );
+    assert.equal(resolvePrimaryWebfont('"Geist Mono Fallback", monospace'), null);
+    assert.equal(resolvePrimaryWebfont("ui-monospace, monospace"), null);
+    assert.equal(resolvePrimaryWebfont(""), null);
+  });
+
+  it("loads only the primary webfont and ignores synthetic Fallback entries", () => {
+    const loadCalls: string[] = [];
+    const env = installMockDom({
+      fontFamily: '"Geist Mono", "Geist Mono Fallback", monospace',
+      fonts: {
+        load: (font: string) => {
+          loadCalls.push(font);
+          return Promise.resolve([]);
+        },
+      },
+    });
+    activeEnv = env;
+
+    const engine = new OceanEngine(env.canvas, undefined, "light");
+    assert.deepEqual(loadCalls, ['600 16px "Geist Mono"']);
+    engine.destroy();
+  });
+
+  it("skips document.fonts.load when only generic/fallback fonts exist or document.fonts is unavailable", () => {
+    const loadCalls: string[] = [];
+    const envGeneric = installMockDom({
+      fontFamily: '"Geist Mono Fallback", ui-monospace, monospace',
+      fonts: {
+        load: (font: string) => {
+          loadCalls.push(font);
+          return Promise.resolve([]);
+        },
+      },
+    });
+    activeEnv = envGeneric;
+
+    const engineGeneric = new OceanEngine(envGeneric.canvas, undefined, "light");
+    assert.deepEqual(loadCalls, []);
+    engineGeneric.destroy();
+    envGeneric.cleanup();
+
+    const envNoFonts = installMockDom({
+      fontFamily: '"Geist Mono", "Geist Mono Fallback"',
+      fonts: null,
+    });
+    activeEnv = envNoFonts;
+
+    const engineNoFonts = new OceanEngine(envNoFonts.canvas, undefined, "light");
+    assert.equal(envNoFonts.rafQueue.size, 1);
+    engineNoFonts.destroy();
+  });
+
+  it("catches rejected document.fonts.load promises without emitting unhandledRejection", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => {
+      unhandled.push(reason);
+    };
+    process.on("unhandledRejection", onUnhandled);
+
+    try {
+      const env = installMockDom({
+        fontFamily: '"Geist Mono", "Geist Mono Fallback"',
+        fonts: {
+          load: () => Promise.reject(new Error("A network error occurred.")),
+        },
+      });
+      activeEnv = env;
+
+      const engine = new OceanEngine(env.canvas, undefined, "light");
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      assert.deepEqual(unhandled, []);
+      engine.destroy();
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
   });
 });

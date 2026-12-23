@@ -4,6 +4,39 @@ import { World, type SharkSpec } from "./world";
 const STEP = 1 / 60;
 const MAX_STEPS = 4;
 
+const GENERIC_FONT_FAMILIES = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+  "ui-serif",
+  "ui-sans-serif",
+  "ui-monospace",
+  "ui-rounded",
+  "emoji",
+  "math",
+  "fangsong",
+]);
+
+/**
+ * Extracts the primary webfont family from a computed CSS `font-family` stack,
+ * skipping synthetic `* Fallback` entries and CSS generic font families.
+ */
+export function resolvePrimaryWebfont(fontFamily: string): string | null {
+  for (const rawEntry of fontFamily.split(",")) {
+    const trimmed = rawEntry.trim();
+    if (!trimmed) continue;
+    const unquoted = trimmed.replace(/^(['"])(.*)\1$/, "$2").trim();
+    if (!unquoted) continue;
+    if (GENERIC_FONT_FAMILIES.has(unquoted.toLowerCase())) continue;
+    if (/(?:^|[\s_-])fallback(?:$|[\s_-])/i.test(unquoted)) continue;
+    return `"${unquoted.replace(/"/g, '\\"')}"`;
+  }
+  return null;
+}
+
 export interface OceanEngineOptions {
   /**
    * Transparent regions where the ocean canvas peeks through the page.
@@ -95,10 +128,16 @@ export class OceanEngine {
     window.addEventListener("blur", this.onPointerLeave);
 
     this.resize();
-    // Canvas text can't trigger a webfont load; once the mono face is in, redraw.
-    document.fonts?.load(`600 16px ${getComputedStyle(canvas).fontFamily}`).then(() => {
-      if (!this.disposed && this.isPaused()) this.drawStill();
-    });
+    // Canvas text can't trigger a webfont load; once the primary mono face is in, redraw.
+    const primaryFont = resolvePrimaryWebfont(getComputedStyle(canvas).fontFamily);
+    if (primaryFont && document.fonts?.load) {
+      document.fonts
+        .load(`600 16px ${primaryFont}`)
+        .then(() => {
+          if (!this.disposed && this.isPaused()) this.drawStill();
+        })
+        .catch(() => {});
+    }
     this.schedule();
   }
 

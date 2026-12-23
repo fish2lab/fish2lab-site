@@ -107,18 +107,20 @@ export default function HomePage() {
             />
           </span>
 
-          <div className="reveal reveal-1 flex max-w-3xl flex-col items-center gap-5">
-            <p lang="en" className="kicker">
-              fish²lab · Portfolio · Research · Blog
-            </p>
-            <h1 lang="en" className="font-serif text-3xl leading-display text-balance sm:text-4xl md:text-5xl">
-              {SITE_VISION}
-            </h1>
-          </div>
+          <div className="hero-copy flex max-w-3xl flex-col items-center gap-8">
+            <div className="reveal reveal-1 flex flex-col items-center gap-5">
+              <p lang="en" className="kicker">
+                fish²lab · Portfolio · Research · Blog
+              </p>
+              <h1 lang="en" className="font-serif text-3xl leading-display text-balance sm:text-4xl md:text-5xl">
+                {SITE_VISION}
+              </h1>
+            </div>
 
-          <p lang="en" className="reveal reveal-2 label-caps">
-            by <span lang="zh-CN">{SITE_AUTHOR.nameZh}</span> in Beijing
-          </p>
+            <p lang="en" className="reveal reveal-2 label-caps">
+              by <span lang="zh-CN">{SITE_AUTHOR.nameZh}</span> in Beijing
+            </p>
+          </div>
         </div>
 
         <p aria-hidden="true" className="flex flex-col items-center gap-4 pb-8">
