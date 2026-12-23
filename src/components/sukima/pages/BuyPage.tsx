@@ -1,6 +1,7 @@
 import React, { Suspense, type ReactNode } from 'react';
 import { HandTitle, InkFrame, InkRule, PaperSection, RoughBorder } from '../woodcut';
 import { StepTitle } from '../artwork/HandMarks';
+import { BilingualLabel } from '@/components/bilingual';
 import { artworkOffers, buildBuyPrefillEntries } from '@/lib/sukima/offers';
 import { BuyEmailTemplate, BuyOrderSlip } from './BuyPrefill';
 import styles from './buy.module.css';
@@ -24,7 +25,12 @@ export default function BuyPage(): ReactNode {
     return (
         <>
 <PaperSection tone="wall" width="narrow" space="md" className={styles.page}>
-                <HandTitle as="h1" size="title" className={styles.title}>
+                <HandTitle
+                    as="h1"
+                    size="title"
+                    className={styles.title}
+                    accessibleLabel={<BilingualLabel zh="奉纳信仰" en="OFFER FAITH" />}
+                >
                     {'奉纳信仰 / OFFER FAITH'}
                 </HandTitle>
 

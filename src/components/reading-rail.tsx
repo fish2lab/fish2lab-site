@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { BilingualLabel } from "@/components/bilingual";
 import type { TocItem } from "@/lib/reading";
 
 /**
@@ -258,7 +259,9 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
         >
           {toc.length > 0 ? (
             <nav aria-label="文章目录" className="reading-drawer-nav">
-              <p className="label-caps px-4 pt-3.5 pb-1.5">Contents / 目录</p>
+              <p className="label-caps px-4 pt-3.5 pb-1.5">
+                <BilingualLabel zh="目录" en="Contents" order="en-zh" />
+              </p>
               <ol className="reading-tree reading-drawer-tree">
                 {toc.map((item) => (
                   <li key={item.id} data-depth={item.depth}>
@@ -307,7 +310,7 @@ export function ReadingRail({ title, toc }: { title: string; toc: TocItem[] }) {
         {toc.length > 0 ? (
           <nav className="flex flex-col gap-3" aria-labelledby={tocHeadingId}>
             <p id={tocHeadingId} className="label-caps">
-              Contents / 目录
+              <BilingualLabel zh="目录" en="Contents" order="en-zh" />
             </p>
             <ol className="reading-tree">
               {toc.map((item, index) => {

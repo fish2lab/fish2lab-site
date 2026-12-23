@@ -2,6 +2,7 @@ import React from 'react';
 import { Caption, HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection } from '../woodcut';
 import InkQuote from './InkQuote';
 import styles from './about.module.css';
+import { BilingualLabel } from '@/components/bilingual';
 import { ABOUT } from '@/lib/site';
 
 export default function About() {
@@ -39,7 +40,20 @@ export default function About() {
                     {/* 右（手机在下）：一张大展签 */}
                     <LabelCard as="article" nominal={[620, 1000]} seed={35} className={styles.card}>
                         <header className={styles.head}>
-                            <HandTitle as="h1" size="title" delay={0.5} className={styles.title}>
+                            <HandTitle
+                                as="h1"
+                                size="title"
+                                delay={0.5}
+                                className={styles.title}
+                                accessibleLabel={
+                                    <BilingualLabel
+                                        en="About the Organizer"
+                                        zh="关于主催"
+                                        separator="｜"
+                                        order="en-zh"
+                                    />
+                                }
+                            >
                                 {'About the Organizer｜关于主催'}
                             </HandTitle>
                             <p className={styles.name}>

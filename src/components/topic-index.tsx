@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useMemo, useState } from "react";
 
+import { En } from "@/components/bilingual";
 import { EntryCard } from "@/components/entry-card";
 import { ShelfRows } from "@/components/shelf-rows";
 import type { Collection, ShelfEntry } from "@/lib/shelf";
@@ -147,18 +148,33 @@ function TopicIndexView({
   }
 
   const statusMessage = useMemo(() => {
-    if (!hasFiltered) return "";
+    if (!hasFiltered) return null;
     const count = filteredEntries.length;
     const entryNoun = count === 1 ? "entry" : "entries";
     if (activeSlug && count === 0) {
       const displayTag = rawTag?.trim() || activeSlug;
-      return `No entries tagged “${displayTag}”.`;
+      return (
+        <>
+          <En>No entries tagged</En> “{displayTag}”.
+        </>
+      );
     }
     if (activeSlug) {
       const label = activeTag?.label ?? rawTag?.trim() ?? activeSlug;
-      return `Showing ${count} ${entryNoun} tagged “${label}”.`;
+      return (
+        <>
+          <En>
+            Showing {count} {entryNoun} tagged
+          </En>{" "}
+          “{label}”.
+        </>
+      );
     }
-    return `Showing all ${count} ${entryNoun}.`;
+    return (
+      <En>
+        Showing all {count} {entryNoun}.
+      </En>
+    );
   }, [activeSlug, activeTag, filteredEntries.length, hasFiltered, rawTag]);
 
   const hasMore = tags.length > INITIAL_VISIBLE_TAGS;
@@ -192,11 +208,11 @@ function TopicIndexView({
               aria-pressed={!activeSlug}
               className={`${ITEM_BASE} ${!activeSlug ? ITEM_ACTIVE : ITEM_IDLE}`}
             >
-              <span
+              <En
                 className={`${LABEL_BASE} ${!activeSlug ? LABEL_ACTIVE : LABEL_IDLE}`}
               >
                 All
-              </span>
+              </En>
             </button>
 
             {visibleTags.map((tag) => {
@@ -233,7 +249,7 @@ function TopicIndexView({
                   aria-expanded={expanded}
                   className="inline-flex min-h-11 cursor-pointer items-center uppercase text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
                 >
-                  {expanded ? "Less −" : "More +"}
+                  <En>{expanded ? "Less −" : "More +"}</En>
                 </button>
               </>
             ) : null}
@@ -245,7 +261,7 @@ function TopicIndexView({
                 href={activeTag.href}
                 className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-ink-soft transition-colors duration-200 hover:text-ink focus-visible:text-ink"
               >
-                <span>Cross-collection · {activeTag.totalCount}</span>
+                <En>Cross-collection · {activeTag.totalCount}</En>
                 <span className="cta-arrow" aria-hidden="true">
                   →
                 </span>
@@ -256,7 +272,7 @@ function TopicIndexView({
               href="/tags"
               className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
             >
-              <span>All tags</span>
+              <En>All tags</En>
               <span className="cta-arrow" aria-hidden="true">
                 →
               </span>
@@ -279,14 +295,14 @@ function TopicIndexView({
           <div className="pt-10 lg:pt-12">
             <div className="border border-rule p-6 sm:p-8">
               <p className="font-serif text-lg text-ink">
-                No entries tagged “{activeLabel}”.
+                <En>No entries tagged</En> “{activeLabel}”.
               </p>
               <button
                 type="button"
                 onClick={() => onSelectTag(null)}
                 className="mt-4 cursor-pointer border-b border-accent pb-0.5 font-mono text-xs tracking-label-tight uppercase text-accent transition-opacity duration-200 hover:opacity-75"
               >
-                Show all entries
+                <En>Show all entries</En>
               </button>
             </div>
           </div>
@@ -294,15 +310,18 @@ function TopicIndexView({
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
               <p className="font-mono text-xs tracking-label-tight uppercase text-muted">
-                Showing {filteredEntries.length}{" "}
-                {entryWord(filteredEntries.length)} for {activeLabel}
+                <En>
+                  Showing {filteredEntries.length}{" "}
+                  {entryWord(filteredEntries.length)} for
+                </En>{" "}
+                {activeLabel}
               </p>
               <button
                 type="button"
                 onClick={() => onSelectTag(null)}
                 className="cursor-pointer border-b border-accent pb-0.5 font-mono text-xs tracking-label-tight uppercase text-accent transition-opacity duration-200 hover:opacity-75"
               >
-                Clear filter
+                <En>Clear filter</En>
               </button>
             </div>
 

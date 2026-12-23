@@ -63,13 +63,23 @@ import { PaperSection, InkFrame, SweepReveal, LabelCard, HandTitle, Caption, Ink
 ## HandTitle：手写楷体标题
 
 ```tsx
+import { BilingualLabel } from '@/components/bilingual';
+
 <HandTitle as="h1" size="display">名画与东方的邂逅。</HandTitle>
-<HandTitle as="h2" size="section" per={0.03} delay={0.3}>Where Classic Art Meets Touhou</HandTitle>
+<HandTitle as="h2" size="section" per={0.03} delay={0.3} lang="en">Where Classic Art Meets Touhou</HandTitle>
+<HandTitle
+  as="h1"
+  size="title"
+  accessibleLabel={<BilingualLabel zh="奉纳信仰" en="OFFER FAITH" />}
+>
+  {'奉纳信仰 / OFFER FAITH'}
+</HandTitle>
 ```
 
 | prop | 默认 | 说明 |
 |---|---|---|
 | `children` | 必填 | 纯文本字符串；`'\n'` 换行 |
+| `accessibleLabel` | | 可选结构化读屏内容（如 `<BilingualLabel />`）；提供后标题改用 `<span className="wc-sr-only">` 输出并省略 `aria-label`，以保留子元素的 `lang="en"` 语义 |
 | `as` | `'h2'` | `h1`–`h6` / `p` / `span` / `div` |
 | `size` | `'title'` | `display` 首屏大标题（2.3–4.6rem）、`title` 页面标题（1.8–3rem）、`section` 段落标题（1.35–2rem）、`inherit` |
 | `per` | `.04` | 每字秒数（片子 .03–.05） |
@@ -79,9 +89,18 @@ import { PaperSection, InkFrame, SweepReveal, LabelCard, HandTitle, Caption, Ink
 | `seed` | `3` | 倾斜、错位的种子 |
 
 注意：
-- SSR 输出完整文字（逐字的 span），搜索引擎照常收录；标题标签用 `aria-label` 给读屏读整句，`p` / `span` / `div` 用一段 `wc-sr-only` 文字。
+- SSR 输出完整文字（逐字的 span），搜索引擎照常收录；默认标题标签用 `aria-label` 给读屏读整句，`p` / `span` / `div` 用一段 `wc-sr-only` 文字。
+- 当 `HandTitle` 同时包含中英文（如 `About the Organizer｜关于主催`、`奉纳信仰 / OFFER FAITH`）时，必须通过 `accessibleLabel` 传入 `<BilingualLabel>`（或包含 `<En>` 的结构化节点），避免 `aria-label` 扁平化丢失 `lang="en"`（WCAG 2.2 SC 3.1.2）。
 - 西文按单词不断行；「，。」等收尾标点不会落到行首，「（「《」等不会落到行尾。
 - 标题的 margin 用 Infima 默认值，自己在页面里调。
+
+### 双语文本约定（`<En>` 与 `<BilingualLabel>`）
+
+根布局固定为 `<html lang="zh-CN">`。全站（包括编辑页和 Sukima 页面）在中文文档中出现英文界面短语、按钮标签或双语标题时，使用共享模块 `src/components/bilingual.tsx`：
+
+- `<En>Pause motion</En>`：渲染 `<span lang="en">Pause motion</span>`，用于独立的英文控件或短语（支持透传 `className` 等 `span` 属性）。专有名词、技术术语和外来语按 WCAG 2.2 SC 3.1.2 例外不强制加 `lang="en"`；动态标签若可能包含中文也保持中性。
+- `<BilingualLabel zh="目录" en="Contents" order="en-zh" />`：渲染中英配对标签，默认分隔符为 `' / '`、顺序为 `zh-en`，可通过 `separator` 和 `order="en-zh"` 调整，仅给英文段包裹 `<En>`。
+- 回归校验：`npm run bilingual:verify`（`node --test scripts/verify-bilingual-lang.test.mjs`）检查双语原语及双语 `HandTitle` 是否遗漏 `accessibleLabel`。
 
 ## Caption：白底黑框的小展签
 

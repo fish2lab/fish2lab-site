@@ -12,6 +12,8 @@ export type HandTitleTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span
 export interface HandTitleProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** 标题文字（纯文本；'\n' 换行） */
   children: string;
+  /** 可选结构化读屏文本（如包含 `<span lang="en">` 的双语标题）；提供时改用 `wc-sr-only` 输出并省略 `aria-label` */
+  accessibleLabel?: ReactNode;
   /** 标签，默认 h2 */
   as?: HandTitleTag;
   /** 字号档：display 首屏大标题、title 页面标题（默认）、section 段落标题、inherit 跟随父元素 */
@@ -31,10 +33,11 @@ const HEADING = new Set<HandTitleTag>(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 
 /**
  * 手写楷体标题。进入视口时逐字写出（片子 writeP 的节奏）；SSR 输出完整文字，搜索引擎照常收录。
- * 读屏：标题用 aria-label 读整句，逐字的 span 对读屏隐藏。
+ * 读屏：逐字的 span 对读屏隐藏；默认标题用 aria-label 读整句，提供 accessibleLabel 时用 wc-sr-only 保留子元素语义（如 lang="en"）。
  */
 export default function HandTitle({
   children,
+  accessibleLabel,
   as = 'h2',
   size = 'title',
   per = 0.04,
@@ -50,6 +53,8 @@ export default function HandTitle({
   const count = useMemo(() => layoutWriting(children, seed, wobble).count, [children, seed, wobble]);
   const state = useReveal(ref, delay + count * per, { enabled: write });
   const heading = HEADING.has(as);
+  const hasAccessibleLabel =
+    accessibleLabel !== undefined && accessibleLabel !== null && accessibleLabel !== '';
   return createElement(
     as,
     {
@@ -58,10 +63,14 @@ export default function HandTitle({
       className: clsx(styles.title, className),
       'data-size': size,
       'data-wc-reveal': state,
-      'aria-label': heading ? children : undefined,
+      'aria-label': hasAccessibleLabel ? undefined : heading ? children : rest['aria-label'],
       style: { '--wc-per': `${per}s`, '--wc-delay': `${delay}s`, ...style } as CSSProperties,
     },
     <WrittenText text={children} seed={seed} wobble={wobble} />,
-    heading ? null : <span className="wc-sr-only">{children}</span>,
+    hasAccessibleLabel ? (
+      <span className="wc-sr-only">{accessibleLabel}</span>
+    ) : heading ? null : (
+      <span className="wc-sr-only">{children}</span>
+    ),
   );
 }
