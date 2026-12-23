@@ -122,7 +122,8 @@
   }
 
   em,
-  i {
+  i,
+  .italic {
     font-family: var(--font-gelasio-italic, var(--font-serif)), var(--font-zh);
   }
 
