@@ -570,6 +570,39 @@ a.surface-card:focus-visible {
   background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
 }
 
+/* Editorial wipe card — bordered container with a warm border shift and a
+   crimson rule that wipes across the foot on hover and keyboard focus.
+   Shared by EntryCard (/blog, /research, /tags/[tag]) and the /tags index. */
+.editorial-card {
+  position: relative;
+  border: 1px solid var(--color-rule);
+  transition: border-color 0.45s ease;
+}
+
+.editorial-card::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s ease-out;
+  pointer-events: none;
+}
+
+.editorial-card:hover,
+.editorial-card:focus-visible {
+  border-color: color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+.editorial-card:hover::after,
+.editorial-card:focus-visible::after {
+  transform: scaleX(1);
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    Skip link — visually hidden until keyboard focus, then floats above the
    NeoBar so keyboard readers can bypass the header directly to #main-content.

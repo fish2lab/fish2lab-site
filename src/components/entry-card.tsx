@@ -35,7 +35,7 @@ export function EntryCard({ entry, index }: { entry: ShelfEntry; index: number }
   return (
     <Link
       href={href}
-      className="group relative block border border-rule p-5 transition-all duration-500 hover:border-ink/35 focus-visible:border-ink/35 sm:p-6 lg:p-8"
+      className="editorial-card group block p-5 sm:p-6 lg:p-8"
     >
       <span className="label-caps absolute top-4 right-4 sm:top-5 sm:right-5 lg:top-7 lg:right-7">
         {String(index + 1).padStart(2, "0")}
@@ -63,9 +63,6 @@ export function EntryCard({ entry, index }: { entry: ShelfEntry; index: number }
           </p>
         </div>
       </div>
-
-      {/* Red rule wipes across the foot on hover — the diary's tell. */}
-      <span className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-500 ease-out group-hover:w-full group-focus-visible:w-full" />
     </Link>
   );
 }

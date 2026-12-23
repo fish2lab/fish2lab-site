@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Fragment, Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 
 import { EntryCard } from "@/components/entry-card";
 import { ShelfRows } from "@/components/shelf-rows";
@@ -172,6 +172,8 @@ function TopicIndexView({
     return head;
   }, [activeTag, tags, visibleLimit]);
 
+  const remainingCount = Math.max(0, tags.length - visibleTags.length);
+
   const showCrossCollection = Boolean(
     activeTag && activeTag.totalCount > activeTag.count,
   );
@@ -185,7 +187,7 @@ function TopicIndexView({
           aria-label={ariaLabel}
           className="flex flex-col gap-y-2.5 border-b border-rule py-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-6"
         >
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0 font-mono text-xs tracking-label-tight uppercase">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-0 font-mono text-xs tracking-label-tight uppercase sm:gap-x-6">
             <button
               type="button"
               onClick={() => onSelectTag(null)}
@@ -202,40 +204,41 @@ function TopicIndexView({
             {visibleTags.map((tag) => {
               const isActive = tag.slug === activeSlug;
               return (
-                <Fragment key={tag.slug}>
-                  <span aria-hidden="true" className="select-none text-muted/50">
-                    ·
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onSelectTag(isActive ? null : tag.slug)}
-                    aria-pressed={isActive}
-                    className={`${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_IDLE}`}
+                <button
+                  key={tag.slug}
+                  type="button"
+                  onClick={() => onSelectTag(isActive ? null : tag.slug)}
+                  aria-pressed={isActive}
+                  className={`${ITEM_BASE} ${isActive ? ITEM_ACTIVE : ITEM_IDLE}`}
+                >
+                  <span
+                    className={`${LABEL_BASE} ${isActive ? LABEL_ACTIVE : LABEL_IDLE}`}
                   >
-                    <span
-                      className={`${LABEL_BASE} ${isActive ? LABEL_ACTIVE : LABEL_IDLE}`}
-                    >
-                      {tag.label} ({tag.count})
-                    </span>
-                  </button>
-                </Fragment>
+                    {tag.label} ({tag.count})
+                  </span>
+                </button>
               );
             })}
 
             {hasMore ? (
-              <>
-                <span aria-hidden="true" className="select-none text-muted/50">
-                  ·
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setExpanded((prev) => !prev)}
-                  aria-expanded={expanded}
-                  className="inline-flex min-h-11 cursor-pointer items-center uppercase text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
-                >
-                  {expanded ? "Less −" : "More +"}
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                aria-expanded={expanded}
+                className="inline-flex min-h-11 cursor-pointer items-center uppercase text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
+              >
+                {expanded ? "Less −" : "More +"}
+              </button>
+            ) : null}
+
+            {expanded && remainingCount > 0 ? (
+              <Link
+                href="/tags"
+                aria-label={`View ${remainingCount} more tags in the full tag directory`}
+                className="inline-flex min-h-11 items-center uppercase text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
+              >
+                +{remainingCount} more
+              </Link>
             ) : null}
           </div>
 

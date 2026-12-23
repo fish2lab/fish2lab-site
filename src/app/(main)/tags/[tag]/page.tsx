@@ -80,13 +80,18 @@ export default async function TagPage({
     >
       <nav
         aria-label="Tag navigation"
-        className="flex items-center justify-between border-b border-rule py-3.5"
+        className="flex items-center justify-between border-b border-rule py-1.5"
       >
         <Link
           href="/tags"
-          className="group inline-flex min-h-6 items-center gap-1.5 pb-0.5 font-mono text-xs tracking-label-tight uppercase text-muted transition-colors duration-200 hover:text-ink"
+          className="group inline-flex min-h-11 items-center gap-1.5 font-mono text-xs tracking-label-tight uppercase text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
         >
-          <span aria-hidden="true">←</span>
+          <span
+            aria-hidden="true"
+            className="cta-arrow inline-block rotate-180"
+          >
+            →
+          </span>
           <span>All tags</span>
         </Link>
       </nav>

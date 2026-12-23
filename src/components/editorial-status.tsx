@@ -6,6 +6,7 @@ import { navLinks } from "@/lib/site";
 const RECOVERY_LINKS = [
   { label: "Home", labelZh: "首页", href: "/" },
   ...navLinks,
+  { label: "Tags", labelZh: "标签", href: "/tags" },
 ] as const;
 
 export function EditorialStatus({
