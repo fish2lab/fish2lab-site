@@ -80,7 +80,7 @@ function SeriesRow({
           <h2 className="font-serif text-series leading-tight md:text-2xl">
             <Link
               href={href}
-              className="transition-colors duration-300 after:absolute after:inset-0 after:z-[1] group-hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+              className="transition-colors duration-300 after:absolute after:inset-0 after:z-1 group-hover:text-accent focus-visible:text-accent focus-visible:outline-none"
             >
               {entry.title}
             </Link>

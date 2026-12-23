@@ -31,12 +31,12 @@ export function EditorialStatus({
       measure="index"
       bodyClassName="reveal reveal-1 pt-12 pb-20 lg:pb-24"
     >
-      <div className="max-w-[36.25rem]">
+      <div className="max-w-status">
         <div className="space-y-2.5">
-          <p lang="en" className="font-serif text-lg leading-[1.65] text-ink">
+          <p lang="en" className="font-serif text-lg leading-body-en text-ink">
             {description}
           </p>
-          <p className="font-serif text-base leading-[1.7] text-muted">
+          <p className="font-serif text-base leading-body text-muted">
             {descriptionZh}
           </p>
         </div>

@@ -184,7 +184,7 @@ export function Article({
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border border-rule border-l-2 border-l-accent bg-surface/70 px-3.5 py-2.5 text-sm"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-mono text-xs tracking-(--tracking-label-tight) text-accent uppercase">
+              <span className="font-mono text-xs tracking-label-tight text-accent uppercase">
                 朝花夕拾 · Legacy
               </span>
               <span className="text-ink-soft">此篇已归档，仅作记录参考</span>
