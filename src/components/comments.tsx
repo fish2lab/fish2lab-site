@@ -59,7 +59,7 @@ export function Comments({ term }: { term: string }) {
   if (!config) return null;
 
   return (
-    <section className="border-t border-rule pt-8">
+    <section className="print-hidden border-t border-rule pt-8">
       <h2 className="label-caps">Comments</h2>
       <div ref={anchor} className="mt-6">
         {near ? (

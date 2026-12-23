@@ -235,13 +235,6 @@
   color: var(--color-paper);
 }
 
-@media print {
-  .ascii-ocean,
-  .motion-toggle {
-    display: none;
-  }
-}
-
 /* ──────────────────────────────────────────────────────────────────────────
    Text links — outside the nav's centre switch there is no button chrome in
    nav or footer, so the link itself carries all the affordance: pointer
@@ -1496,12 +1489,6 @@ a.surface-card:focus-visible {
   background: var(--color-surface);
 }
 
-@media print {
-  .reading-bar-shell {
-    display: none;
-  }
-}
-
 /* ──────────────────────────────────────────────────────────────────────────
    Entrance motion
    ────────────────────────────────────────────────────────────────────────── */
@@ -1547,14 +1534,6 @@ a.surface-card:focus-visible {
   }
 }
 
-/* Scroll position does not exist on paper — everything stands visible. */
-@media print {
-  .scroll-reveal,
-  .cue-line {
-    animation: none !important;
-  }
-}
-
 /* ──────────────────────────────────────────────────────────────────────────
    Scroll cue — a hairline that keeps growing downward on the cover.
    ────────────────────────────────────────────────────────────────────────── */
@@ -1595,4 +1574,97 @@ a.surface-card:focus-visible {
     opacity: 0;
   }
 }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Print stylesheet — extends the editorial typography to paper and PDF.
+   Placed outside @layer so print overrides cleanly supersede base, component,
+   and Tailwind utility rules without affecting any on-screen cascade.
+   ────────────────────────────────────────────────────────────────────────── */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff;
+    background-color: #ffffff;
+    overflow: visible;
+  }
+
+  main {
+    overflow: visible;
+  }
+
+  .print-hidden,
+  .neobar-shell,
+  .skip-link,
+  .article-rail-slot,
+  .reading-rail,
+  .reading-bar-shell,
+  .ascii-ocean,
+  .motion-toggle,
+  footer {
+    display: none !important;
+  }
+
+  main#main-content {
+    padding-top: 0;
+  }
+
+  .article-grid {
+    display: block;
+    max-width: none;
+    padding-top: 0;
+    width: 100%;
+  }
+
+  .article-grid > * {
+    grid-column: auto;
+  }
+
+  /* Scroll position and entrance timing do not exist on paper. */
+  .reveal,
+  .reveal-1,
+  .reveal-2,
+  .reveal-3,
+  .scroll-reveal,
+  .cue-line {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .prose pre,
+  .prose pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: visible;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  figure,
+  .prose blockquote,
+  .prose .prose-callout,
+  .prose pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .prose a[href^="http://"]:not([data-footnote-ref]):not([data-footnote-backref])::after,
+  .prose a[href^="https://"]:not([data-footnote-ref]):not([data-footnote-backref])::after {
+    content: " (" attr(href) ")";
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
 }
