@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useLayoutEffect, useMemo, useState } from "react";
 
 import { EntryCard } from "@/components/entry-card";
 import { ShelfRows } from "@/components/shelf-rows";
@@ -31,83 +31,43 @@ const LABEL_IDLE = "border-transparent";
  *
  * Reads and writes `?tag=<slug>` via `useSearchParams` and `history.pushState`
  * so filtered views are shareable, work with browser back/forward navigation,
- * and update in place without a full page transition. Wrapped in `<Suspense>`
- * so static prerendering emits the full unfiltered index with zero shift.
+ * and update in place without a full page transition.
+ *
+ * Only `<TagParam>` reads the query. `useSearchParams` makes everything up to
+ * its Suspense boundary client-rendered, so with the list inside, hydration
+ * threw the prerendered cards away and built them a second time.
  */
-export function TopicIndex({
-  collection,
-  entries,
-  tags,
-  ariaLabel,
-}: {
+export function TopicIndex(props: {
   collection: Collection;
   entries: TopicIndexEntry[];
   tags: CollectionTag[];
   ariaLabel: string;
 }) {
+  const [rawTag, setRawTag] = useState<string | null>(null);
+
   return (
-    <Suspense
-      fallback={
-        <TopicIndexView
-          collection={collection}
-          entries={entries}
-          tags={tags}
-          ariaLabel={ariaLabel}
-          rawTag={null}
-          onSelectTag={() => {}}
-        />
-      }
-    >
-      <TopicIndexInteractive
-        collection={collection}
-        entries={entries}
-        tags={tags}
-        ariaLabel={ariaLabel}
-      />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <TagParam onChange={setRawTag} />
+      </Suspense>
+      <TopicIndexView {...props} rawTag={rawTag} onSelectTag={selectTag} />
+    </>
   );
 }
 
-function TopicIndexInteractive({
-  collection,
-  entries,
-  tags,
-  ariaLabel,
-}: {
-  collection: Collection;
-  entries: TopicIndexEntry[];
-  tags: CollectionTag[];
-  ariaLabel: string;
-}) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const rawTag = searchParams.get("tag");
+/** Reports `?tag=` before paint, so a filtered link never flashes the full list. */
+function TagParam({ onChange }: { onChange: (tag: string | null) => void }) {
+  const tag = useSearchParams().get("tag");
+  useLayoutEffect(() => onChange(tag), [onChange, tag]);
+  return null;
+}
 
-  const handleSelectTag = (nextSlug: string | null) => {
-    const currentQuery = searchParams.toString();
-    const currentUrl = currentQuery ? `${pathname}?${currentQuery}` : pathname;
-    const params = new URLSearchParams(currentQuery);
-    if (nextSlug) {
-      params.set("tag", nextSlug);
-    } else {
-      params.delete("tag");
-    }
-    const query = params.toString();
-    const nextUrl = query ? `${pathname}?${query}` : pathname;
-    if (nextUrl === currentUrl) return;
-    window.history.pushState(null, "", nextUrl);
-  };
-
-  return (
-    <TopicIndexView
-      collection={collection}
-      entries={entries}
-      tags={tags}
-      ariaLabel={ariaLabel}
-      rawTag={rawTag}
-      onSelectTag={handleSelectTag}
-    />
-  );
+function selectTag(nextSlug: string | null) {
+  const url = new URL(window.location.href);
+  if (nextSlug) url.searchParams.set("tag", nextSlug);
+  else url.searchParams.delete("tag");
+  if (url.href === window.location.href) return;
+  window.history.pushState(null, "", `${url.pathname}${url.search}`);
 }
 
 function TopicIndexView({

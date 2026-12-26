@@ -1,7 +1,8 @@
 'use client';
 
 import React, { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
-import { HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection, Seal } from '../woodcut';
+import { HandTitle, InkButton, InkFrame, InkRule, LabelCard, PaperSection } from '../woodcut';
+import Seal from '../woodcut/Seal';
 import { SweepReveal } from '../woodcut/motion';
 import { getSukimaSrcSet } from '@/lib/sukima/images.generated';
 import { initialSelection, viewOffer, type ArtworkOffer, type DigitalOffer, type Selection, type TextSection } from '@/lib/sukima/offerView';
@@ -47,7 +48,7 @@ function sectionHeading(s: TextSection): string | undefined {
   return undefined;
 }
 
-const HERO_SIZES = '(max-width: 500px) 92vw, (max-width: 996px) 460px, 600px';
+const HERO_SIZES = '(max-width: 500px) 66vw, (max-width: 996px) 330px, 429px';
 
 function PrintDetail({ offer, artworkMeta }: { offer: ArtworkOffer; artworkMeta?: ArtworkMeta }): ReactNode {
   const [sel, setSel] = useState<Selection>(() => initialSelection(offer));

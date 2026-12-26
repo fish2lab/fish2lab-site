@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Noto_Serif_SC } from "next/font/google";
 
+import { ZhFont } from "@/components/zh-font";
 import {
   HTML_LANG,
   OG_LOCALE,
@@ -12,20 +12,6 @@ import {
 } from "@/lib/site";
 
 import "./globals.css";
-
-// The Chinese fallback for readers without Songti SC (Windows, Android,
-// Linux). Self-hosted by next/font from our own origin — no request reaches
-// Google at runtime, which is what a reader in China needs — and served as
-// Google's ~100 unicode-range slices, so a page only downloads the slices
-// for the characters it actually sets. Never preloaded: which slices a page
-// needs is unknowable in advance, and macOS readers never fetch any.
-const notoSerifSC = Noto_Serif_SC({
-  weight: ["400", "600"],
-  display: "swap",
-  preload: false,
-  adjustFontFallback: false,
-  variable: "--font-noto-serif-sc",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -71,15 +57,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang={HTML_LANG}
-      className={`${notoSerifSC.variable} h-full`}
-    >
+    <html lang={HTML_LANG} className="h-full">
       <body className="flex min-h-full flex-col">
         <a href="#main-content" className="skip-link">
           跳到正文
         </a>
         {children}
+        <ZhFont />
       </body>
     </html>
   );

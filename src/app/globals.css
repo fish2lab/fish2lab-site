@@ -29,17 +29,18 @@
 
   /* Type families. Latin faces carry no Chinese, so every stack ends on the
      same Chinese pair: the system Songti where it exists (macOS, iOS — free,
-     nothing downloaded), else the self-hosted Noto Serif SC slices. The mono
+     nothing downloaded), else the self-hosted Noto Serif SC slices, whose
+     variable is only set once <ZhFont> has loaded them. The mono
      stack gets the pair too; without it Chinese inside a label fell through
      to whatever sans the OS picked, whose taller metrics made a mixed line
      sit higher than its neighbours. */
-  --font-zh: "Songti SC", "STSong", var(--font-noto-serif-sc), serif;
+  --font-zh: "Songti SC", "STSong", var(--font-noto-serif-sc, serif), serif;
   --font-serif:
     var(--font-gelasio, Gelasio), Georgia, "Times New Roman", "Songti SC",
-    "STSong", var(--font-noto-serif-sc), serif;
+    "STSong", var(--font-noto-serif-sc, serif), serif;
   --font-mono:
     var(--font-ubuntu-mono, "Ubuntu Mono"), "SFMono-Regular", Consolas,
-    "Songti SC", "STSong", var(--font-noto-serif-sc), monospace;
+    "Songti SC", "STSong", var(--font-noto-serif-sc, serif), monospace;
 
   /* Type scale — editorial 14/16/18/24/32/40, then display sizes above it.
      The ladder has to stay monotonic: Tailwind's own 5xl–7xl still apply
@@ -394,6 +395,9 @@
   letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
   color: var(--color-accent);
+  /* Bilingual lines break between phrases, not inside a Chinese word. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 12px metadata, for places where the pictures should carry the page and
@@ -1549,8 +1553,17 @@ a.surface-card:focus-visible {
   }
 }
 
+/* Page entrances only settle into place. Fading them from zero as well held
+   the first paint of every masthead and lead photograph back behind the
+   animation, on top of the crossfade a route change already plays. */
+@keyframes settle {
+  from {
+    transform: translateY(0.5rem);
+  }
+}
+
 .reveal {
-  animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .reveal-1 {
