@@ -757,6 +757,7 @@ a.surface-card:focus-visible {
    ────────────────────────────────────────────────────────────────────────── */
 .hero-mark {
   position: relative;
+  z-index: 1;
   display: inline-block;
   isolation: isolate;
 }
@@ -771,6 +772,28 @@ a.surface-card:focus-visible {
     circle at 50% 45%,
     color-mix(in srgb, var(--color-hero-bloom) 26%, transparent),
     transparent 68%
+  );
+}
+
+/* Soft paper scrim behind the hero text lockup so animated sharks never
+   drop text contrast below WCAG AA while the ocean stays visible around it. */
+.hero-copy {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -4.75rem -8rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse closest-side at 50% 50%,
+    color-mix(in srgb, var(--color-paper) 98%, transparent) 0%,
+    color-mix(in srgb, var(--color-paper) 96%, transparent) 82%,
+    color-mix(in srgb, var(--color-paper) 72%, transparent) 91%,
+    transparent 100%
   );
 }
 
