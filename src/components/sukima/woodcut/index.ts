@@ -1,6 +1,6 @@
 /**
- * 木刻画风组件（东方部分，无 framer-motion 依赖）。用法见同目录 README.md。
- * 依赖 framer-motion 的 SukimaSlit / SweepReveal 在 ./motion 导出。
+ * 木刻画风组件（东方部分）。用法见同目录 README.md。
+ * 隙间动态组件 SukimaSlit / SweepReveal 在 ./motion 导出。
  */
 export { default as InkFrame, type InkFrameProps } from './InkFrame';
 export { default as LabelCard, type LabelCardProps } from './LabelCard';

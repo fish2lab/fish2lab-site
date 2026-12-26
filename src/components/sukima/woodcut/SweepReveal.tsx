@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { animate, isMotionValue, motion, useInView, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
 import InkFrame, { type InkFrameProps } from './InkFrame';
 import SukimaSlit from './SukimaSlit';
 import { SWEEP_TIMING, clamp, easeIO, lerp } from './draw';
-import { motionAllowedNow } from './hooks';
+import { motionAllowedNow, useInView } from './hooks';
+import { createValue, deriveValue, isSubscribableValue, tweenValue, type SubscribableValue, type TweenControls } from './tween';
 import styles from './SweepReveal.module.css';
 
 export interface SweepImage {
@@ -26,9 +26,9 @@ export interface SweepRevealProps {
   to: SweepImage;
   /**
    * 外部驱动的进度 0..1：0 是原作，1 是东方版且缝已合上。中间依次是：划线、张开、扫过、合上（按片子 1.4 秒的时间比例）。
-   * 传 MotionValue（如 framer-motion 的 useScroll + useTransform）做滚动驱动；传了就不再自动播放，也不能点击切换。
+   * 传 SubscribableValue 做外部驱动；传了就不再自动播放，也不能点击切换。
    */
-  progress?: number | MotionValue<number>;
+  progress?: number | SubscribableValue<number>;
   /** 进入视口时自动扫一次，默认 true（没有 progress 时） */
   autoPlay?: boolean;
   /** 进入视口后原作停多久再撕开，默认 .35 秒（片子） */
@@ -71,6 +71,8 @@ function openAt(u: number): number {
 
 /** u 秒时缝中线的位置（占画高的比例；s2SweepY） */
 const sweepAt = (u: number): number => lerp(-PAD, 1 + PAD, easeIO(clamp((u - OPEN_END) / T.sweep, 0, 1)));
+const clipFor = (v: number): string => `inset(0 0 ${((1 - clamp(sweepAt(v * TOTAL), 0, 1)) * 100).toFixed(3)}% 0)`;
+const trackTransformFor = (v: number): string => `translateY(${(sweepAt(v * TOTAL) * 100).toFixed(3)}%)`;
 
 /**
  * 原作和东方版叠在同一个画框里。一道横向的隙间从画的上沿扫到下沿，扫过的部分已经是东方版；
@@ -97,27 +99,39 @@ export default function SweepReveal({
 }: SweepRevealProps): ReactNode {
   const rootRef = useRef<HTMLDivElement>(null);
   const toImgRef = useRef<HTMLImageElement>(null);
+  const trackRef = useRef<HTMLSpanElement>(null);
   const controlled = progress !== undefined;
   const canToggle = !controlled && (interactive ?? true);
-  const internal = useMotionValue(typeof progress === 'number' ? progress : 0);
-  const p = isMotionValue(progress) ? progress : internal;
-  const open = useTransform(p, (v) => openAt(v * TOTAL));
-  const y = useTransform(p, (v) => `${(sweepAt(v * TOTAL) * 100).toFixed(3)}%`);
-  const clip = useTransform(p, (v) => `inset(0 0 ${((1 - clamp(sweepAt(v * TOTAL), 0, 1)) * 100).toFixed(3)}% 0)`);
+  const [internal] = useState(() => createValue(typeof progress === 'number' ? progress : 0));
+  const p = isSubscribableValue(progress) ? progress : internal;
+  const open = useMemo(() => deriveValue(p, (v) => openAt(v * TOTAL)), [p]);
   const [showing, setShowing] = useState<'from' | 'to'>('from');
-  const [motionToActive, setMotionToActive] = useState(() => (isMotionValue(progress) ? progress.get() >= 0.5 : false));
+  const [motionToActive, setMotionToActive] = useState(() => (isSubscribableValue(progress) ? progress.get() >= 0.5 : false));
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [loadTo, setLoadTo] = useState(controlled);
   const [toLoaded, setToLoaded] = useState(false);
   const pendingReveal = useRef<0 | 1 | null>(null);
   const inView = useInView(rootRef, { once: true, amount: 0.5 });
-  const anim = useRef<AnimationPlaybackControls | null>(null);
+  const anim = useRef<TweenControls | null>(null);
   const touched = useRef(false);
   const onToggleRef = useRef(onToggle);
   useEffect(() => {
     onToggleRef.current = onToggle;
   }, [onToggle]);
+
+  useLayoutEffect(() => {
+    const apply = (v: number) => {
+      if (toImgRef.current) {
+        toImgRef.current.style.clipPath = clipFor(v);
+      }
+      if (trackRef.current) {
+        trackRef.current.style.transform = trackTransformFor(v);
+      }
+    };
+    apply(p.get());
+    return p.subscribe(apply);
+  }, [p, loadTo]);
 
   const run = useCallback(
     (target: 0 | 1) => {
@@ -131,7 +145,7 @@ export default function SweepReveal({
       }
       // 时间线上的缓动由 openAt / sweepAt 负责，这里匀速走
       const dist = Math.abs(target - internal.get());
-      anim.current = animate(internal, target, { duration: TOTAL * dist, ease: 'linear' });
+      anim.current = tweenValue(internal, target, { duration: TOTAL * dist, ease: 'linear' });
     },
     [internal],
   );
@@ -159,9 +173,9 @@ export default function SweepReveal({
   }, [progress, internal]);
 
   useEffect(() => {
-    if (!isMotionValue(progress)) return undefined;
+    if (!isSubscribableValue(progress)) return undefined;
     setMotionToActive(progress.get() >= 0.5);
-    return progress.on('change', (v) => setMotionToActive(v >= 0.5));
+    return progress.subscribe((v) => setMotionToActive(v >= 0.5));
   }, [progress]);
 
   useEffect(() => {
@@ -230,10 +244,10 @@ export default function SweepReveal({
           fetchPriority={fromFetchPriority}
         />
         {loadTo ? (
-          <motion.img
+          <img
             ref={toImgRef}
             className={clsx(styles.img, styles.to)}
-            style={{ clipPath: clip }}
+            style={{ clipPath: clipFor(p.get()) }}
             src={to.src}
             srcSet={to.srcSet}
             sizes={to.sizes}
@@ -250,11 +264,11 @@ export default function SweepReveal({
           />
         ) : null}
       </span>
-      <motion.span className={styles.track} style={{ y }} aria-hidden="true">
+      <span ref={trackRef} className={styles.track} style={{ transform: trackTransformFor(p.get()) }} aria-hidden="true">
         <span className={styles.slitBox}>
           <SukimaSlit open={open} width="100%" height="100%" seed={seed} eyes={eyes} />
         </span>
-      </motion.span>
+      </span>
     </span>
   );
   const frameProps = typeof frame === 'object' ? frame : {};

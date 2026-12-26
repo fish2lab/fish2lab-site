@@ -2,15 +2,15 @@
 
 import React, { useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { isMotionValue, useInView, type MotionValue } from 'framer-motion';
 import { clamp } from './draw';
-import { useMotionAllowed } from './hooks';
+import { useInView, useMotionAllowed } from './hooks';
 import { SlitController } from './slitController';
+import { isSubscribableValue, type SubscribableValue } from './tween';
 import styles from './SukimaSlit.module.css';
 
 export interface SukimaSlitProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** 张开程度 0..1：0–.3 先划出一道线、两端系上蝴蝶结，.3–1 张开。可以传 MotionValue（滚动驱动时不触发 React 重渲染）。默认 1 */
-  open?: number | MotionValue<number>;
+  /** 张开程度 0..1：0–.3 先划出一道线、两端系上蝴蝶结，.3–1 张开。可以传 SubscribableValue（动画驱动时不触发 React 重渲染）。默认 1 */
+  open?: number | SubscribableValue<number>;
   /** 宽，数字是像素，也可以是 CSS 长度；默认 100% */
   width?: number | string;
   /** 高；不给时按 aspect 算 */
@@ -57,7 +57,7 @@ export default function SukimaSlit({
   const moving = alive && allowed;
   const clampedEyes = clamp(Math.round(eyes), 0, 7);
   const initRef = useRef({
-    open: isMotionValue(open) ? open.get() : open,
+    open: isSubscribableValue(open) ? open.get() : open,
     visible,
     moving,
     params: { seed, eyes: clampedEyes, glance },
@@ -66,7 +66,7 @@ export default function SukimaSlit({
 
   useLayoutEffect(() => {
     initRef.current = {
-      open: isMotionValue(open) ? open.get() : open,
+      open: isSubscribableValue(open) ? open.get() : open,
       visible,
       moving,
       params: { seed, eyes: clampedEyes, glance },
@@ -86,13 +86,13 @@ export default function SukimaSlit({
     };
   }, []);
 
-  // 张开程度：数字或 MotionValue
+  // 张开程度：数字或 SubscribableValue
   useEffect(() => {
     const controller = controllerRef.current;
     if (!controller) return undefined;
-    if (isMotionValue(open)) {
+    if (isSubscribableValue(open)) {
       controller.setOpen(open.get());
-      return open.on('change', (v) => {
+      return open.subscribe((v) => {
         controller.setOpen(v);
       });
     }

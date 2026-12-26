@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import clsx from 'clsx';
 import { useJitterTick } from '../woodcut';
-import { easeOutBack, type Pt } from '../woodcut/draw';
+import { type Pt } from '../woodcut/draw';
 import { balloonPaths, crossPaths } from './balloon';
 import styles from './SpeechBubble.module.css';
 
@@ -95,17 +95,14 @@ export default function SpeechBubble({ id, label, place, maxBottom, onClose, pop
   const cross = useMemo(() => crossPaths(seed + 20 + jitter), [seed, jitter]);
 
   return (
-    <motion.div
+    <div
       ref={ref}
       id={id}
       role="dialog"
       aria-label={label}
       tabIndex={-1}
-      className={styles.bubble}
+      className={clsx(styles.bubble, pop && styles.pop)}
       style={{ left, top, width, transformOrigin: `${tx}px ${ty}px` }}
-      initial={pop ? { scale: 0.6 } : false}
-      animate={{ scale: 1 }}
-      transition={{ duration: 0.25, ease: (t: number) => easeOutBack(t) }}
       onClick={(e) => e.stopPropagation()}>
       {paths ? (
         <svg className={styles.shape} width={width} height={h} viewBox={`0 0 ${width} ${h}`} aria-hidden="true" focusable="false">
@@ -127,6 +124,6 @@ export default function SpeechBubble({ id, label, place, maxBottom, onClose, pop
         </svg>
       </button>
       <div className={styles.body}>{children}</div>
-    </motion.div>
+    </div>
   );
 }

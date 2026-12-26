@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Regression check:
- * 1. Ensures SukimaNav, the shared woodcut barrel, and the static Sukima routes
- *    (/sukima/about, /sukima/buy, /sukima/giclee, /sukima/digital/[id]) never pull
- *    `framer-motion` into their module graph or production client chunks.
+ * 1. Ensures SukimaNav, the woodcut barrels, and all Sukima routes
+ *    (/sukima, /sukima/artwork/[id], /sukima/about, /sukima/buy, /sukima/giclee,
+ *    /sukima/digital/[id]) never pull `framer-motion` into their module graph or
+ *    production client chunks.
  * 2. Ensures client components BuyPrefill.tsx and ArtworkDetail.tsx never import
  *    offers.ts, gallery.ts, or galleryTranslations.ts at runtime, and that
  *    /sukima/buy and /sukima/artwork/[id] client chunks never contain artworkOffers
@@ -19,7 +20,10 @@ const SRC = path.join(ROOT, "src");
 const MODULE_ENTRYPOINTS = [
   "src/components/sukima-nav.tsx",
   "src/app/(sukima)/sukima/layout.tsx",
+  "src/app/(sukima)/sukima/page.tsx",
+  "src/app/(sukima)/sukima/artwork/[id]/page.tsx",
   "src/components/sukima/woodcut/index.ts",
+  "src/components/sukima/woodcut/motion.ts",
   "src/app/(sukima)/sukima/about/page.tsx",
   "src/app/(sukima)/sukima/buy/page.tsx",
   "src/app/(sukima)/sukima/giclee/page.tsx",
@@ -176,10 +180,33 @@ function checkBuildChunks() {
   }
 
   const routes = [
+    { name: "/sukima", html: path.join(nextDir, "server/app/sukima.html"), checkFramer: true, checkCatalog: false },
     { name: "/sukima/about", html: path.join(appDir, "about.html"), checkFramer: true, checkCatalog: false },
     { name: "/sukima/buy", html: path.join(appDir, "buy.html"), checkFramer: true, checkCatalog: true },
     { name: "/sukima/giclee", html: path.join(appDir, "giclee.html"), checkFramer: true, checkCatalog: false },
   ];
+
+  const artworkDir = path.join(appDir, "artwork");
+  if (fs.existsSync(artworkDir)) {
+    for (const file of fs.readdirSync(artworkDir).sort()) {
+      if (file.endsWith(".html")) {
+        const id = file.replace(/\.html$/, "");
+        routes.push({
+          name: `/sukima/artwork/${id}`,
+          html: path.join(artworkDir, file),
+          checkFramer: true,
+          checkCatalog: true,
+        });
+      }
+    }
+  } else {
+    routes.push({
+      name: "/sukima/artwork/*",
+      html: path.join(artworkDir, "001.html"),
+      checkFramer: true,
+      checkCatalog: true,
+    });
+  }
 
   const digitalDir = path.join(appDir, "digital");
   if (fs.existsSync(digitalDir)) {
@@ -191,21 +218,6 @@ function checkBuildChunks() {
           html: path.join(digitalDir, file),
           checkFramer: true,
           checkCatalog: false,
-        });
-      }
-    }
-  }
-
-  const artworkDir = path.join(appDir, "artwork");
-  if (fs.existsSync(artworkDir)) {
-    for (const file of fs.readdirSync(artworkDir).sort()) {
-      if (file.endsWith(".html")) {
-        const id = file.replace(/\.html$/, "");
-        routes.push({
-          name: `/sukima/artwork/${id}`,
-          html: path.join(artworkDir, file),
-          checkFramer: false,
-          checkCatalog: true,
         });
       }
     }
@@ -280,7 +292,7 @@ if (graphFailures.length > 0 || chunkFailures.length > 0) {
 }
 
 console.log(
-  "Sukima bundle check PASSED (0 framer-motion leaks on static routes; 0 catalog leaks in client modules).",
+  "Sukima bundle check PASSED (0 framer-motion leaks across all Sukima routes; 0 catalog leaks in client modules).",
 );
 if (stats) {
   console.log("Production client JS bundles:");
