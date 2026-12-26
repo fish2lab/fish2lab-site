@@ -4,6 +4,7 @@ import path from "node:path";
 import matter from "gray-matter";
 
 import { spaceCjk } from "@/lib/cjk-spacing";
+import { curlQuotes } from "@/lib/reading";
 import {
   COLLECTIONS,
   type Collection,
@@ -149,7 +150,7 @@ function readCollection(collection: Collection): Entry[] {
           ? normaliseDate(data.updated, `content/${collection}/${file}`, "updated")
           : undefined,
         year: data.year ? String(data.year) : undefined,
-        summary: spaceCjk(String(data.summary ?? "")),
+        summary: curlQuotes(spaceCjk(String(data.summary ?? ""))),
         body: content,
         draft: Boolean(data.draft ?? false),
         legacy: Boolean(data.legacy ?? false),

@@ -9,7 +9,7 @@ export { default as Caption, type CaptionProps } from './Caption';
 export { default as InkButton, type InkButtonProps, type InkButtonLinkProps, type InkButtonButtonProps } from './InkButton';
 export { default as InkRule, type InkRuleProps } from './InkRule';
 export { default as PaperSection, type PaperSectionProps, type Tone } from './PaperSection';
-export { default as Seal, type SealProps } from './Seal';
+// Seal 不在这里导出：它带着印文字形，从桶文件走会被复制进每个页面的 chunk。直接引 ./Seal。
 export { default as RoughBorder, type RoughBorderProps, type RoughSides } from './RoughBorder';
 export { default as SukimaScope } from './SukimaScope';
 export { useInView, useMotionAllowed, useJitterTick, useReveal, motionAllowedNow, type InViewOptions, type RevealState } from './hooks';

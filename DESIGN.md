@@ -67,7 +67,7 @@ Warm, magazine-inspired editorial layout with refined serif typography, square c
 - **Display leading & label tracking:** `--leading-display` (`1.15`), `--tracking-label-tight` (`0.14em`), `--tracking-label` (`0.18em`), `--tracking-label-wide` (`0.24em`)
 - **Typography fonts:**
   - `Gelasio` (`normal`, `italic`) — Latin display and body serif (`--font-serif`)
-  - `Noto_Serif_SC` (`400`, `600`) — self-hosted Chinese serif fallback after system Songti SC / STSong (`--font-zh`)
+  - `Noto_Serif_SC` (`400`, `600`) — self-hosted Chinese serif fallback after system Songti SC / STSong (`--font-zh`); its `@font-face` index loads after the `load` event via `<ZhFont>`, never as a render-blocking stylesheet
   - `Ubuntu_Mono` (`400`, `700`) — labels, kickers, metadata, and code (`--font-mono`)
 - **Typography weights:** `Gelasio` normal and italic, `Noto_Serif_SC` `400` and `600`, `Ubuntu_Mono` `400` and `700`
 - **Elevation:** `--shadow-lift` (`0 10px 30px rgba(38, 35, 31, 0.08)`)
