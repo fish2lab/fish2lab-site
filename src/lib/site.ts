@@ -38,12 +38,13 @@ export const navEdgeLink = {
 export const navLinks = [...navCentreLinks, navEdgeLink] as const;
 
 /**
- * The footer carries one link the top nav does not: 友情链接 sits a rung
- * below the four sections, reachable from every page but never competing
+ * The footer carries two links the top nav does not: Tags and 友情链接 sit a
+ * rung below the four sections, reachable from every page but never competing
  * with them.
  */
 export const footerLinks = [
   ...navLinks,
+  { label: "Tags", labelZh: "标签", href: "/tags" },
   { label: "Friends", labelZh: "友情链接", href: "/friends" },
 ] as const;
 

@@ -132,6 +132,8 @@ function TopicIndexView({
     return head;
   }, [activeTag, tags, visibleLimit]);
 
+  const remainingCount = Math.max(0, tags.length - visibleTags.length);
+
   const showCrossCollection = Boolean(
     activeTag && activeTag.totalCount > activeTag.count,
   );
@@ -145,7 +147,7 @@ function TopicIndexView({
           aria-label={ariaLabel}
           className="flex flex-col gap-y-2.5 border-b border-rule py-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-x-6"
         >
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-0 font-mono text-xs tracking-label-tight uppercase">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-0 font-mono text-xs tracking-label-tight uppercase sm:gap-x-6">
             <button
               type="button"
               onClick={() => onSelectTag(null)}
@@ -187,6 +189,16 @@ function TopicIndexView({
               >
                 {expanded ? "Less −" : "More +"}
               </button>
+            ) : null}
+
+            {expanded && remainingCount > 0 ? (
+              <Link
+                href="/tags"
+                aria-label={`View ${remainingCount} more tags in the full tag directory`}
+                className="inline-flex min-h-11 items-center uppercase text-muted transition-colors duration-200 hover:text-ink focus-visible:text-ink"
+              >
+                +{remainingCount} more
+              </Link>
             ) : null}
           </div>
 

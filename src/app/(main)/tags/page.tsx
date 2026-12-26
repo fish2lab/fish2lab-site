@@ -49,7 +49,7 @@ export default function TagsIndexPage() {
               <li key={tag.slug}>
                 <Link
                   href={tagHref(tag.slug)}
-                  className="group relative flex h-full flex-col justify-between gap-3 border border-rule p-4 transition-colors duration-300 hover:border-ink/35 focus-visible:border-ink/35 sm:p-5"
+                  className="editorial-card group flex h-full flex-col justify-between gap-3 p-4 sm:p-5"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-serif text-lg leading-snug text-ink transition-colors duration-300 group-hover:text-accent group-focus-visible:text-accent">
@@ -65,8 +65,6 @@ export default function TagsIndexPage() {
                       .map((collection) => COLLECTION_NAME[collection])
                       .join(" · ")}
                   </p>
-
-                  <span className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-500 ease-out group-hover:w-full group-focus-visible:w-full" />
                 </Link>
               </li>
             );
