@@ -12,6 +12,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "halftone": "node scripts/build-halftone.mjs",
     "series:manifest": "node scripts/build-series-manifest.mjs",
+    "assets:upload": "node scripts/upload-archival-r2.mjs",
     "sukima:check-bundles": "node scripts/sukima/check-static-bundles.mjs",
     "sukima:manifest": "node scripts/build-sukima-manifest.mjs",
     "sukima:verify": "node --test scripts/verify-sukima-images.test.mjs",

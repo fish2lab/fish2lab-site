@@ -393,6 +393,10 @@ const PAYMENT_BASE = {
 const LETTER_TITLE = 'A Letter from the Organizer';
 const SIGNATURE = '—— 苏心贤 (Su Xinxian)';
 
+export const ASSETS_URL = (
+  process.env.NEXT_PUBLIC_ASSETS_URL || 'https://assets.fish2lab.com'
+).replace(/\/+$/, '');
+
 export const digitalOffers: Record<DigitalOffer['id'], DigitalOffer> = {
   '001': {
     kind: 'digital',
@@ -404,7 +408,7 @@ export const digitalOffers: Record<DigitalOffer['id'], DigitalOffer> = {
       { image: { src: '/images/sukima/digital/artwork-001.webp', alt: 'Portrait of the Gap Sage', width: 1200, height: 1404 }, label: 'Portrait of the Gap Sage' },
     ],
     downloadTitle: 'Download Original Assets',
-    downloads: [{ href: '/images/sukima/digital/artwork-001.jpg', label: 'Original Artwork (JPG)', size: 'JPG · 9.5 MB' }],
+    downloads: [{ href: `${ASSETS_URL}/images/sukima/digital/artwork-001.jpg`, label: 'Original Artwork (JPG)', size: 'JPG · 9.5 MB' }],
     letter: {
       title: LETTER_TITLE,
       paragraphs: [
@@ -440,8 +444,8 @@ export const digitalOffers: Record<DigitalOffer['id'], DigitalOffer> = {
     ],
     downloadTitle: 'Download Original Assets',
     downloads: [
-      { href: '/images/sukima/digital/Variant_B.png', label: 'Variant A (Original)', size: 'PNG · 23.8 MB' },
-      { href: '/images/sukima/digital/Variant_special.png', label: 'Variant B · Barefoot (Original)', size: 'PNG · 23.8 MB' },
+      { href: `${ASSETS_URL}/images/sukima/digital/Variant_B.png`, label: 'Variant A (Original)', size: 'PNG · 23.8 MB' },
+      { href: `${ASSETS_URL}/images/sukima/digital/Variant_special.png`, label: 'Variant B · Barefoot (Original)', size: 'PNG · 23.8 MB' },
     ],
     letter: {
       title: LETTER_TITLE,
@@ -468,7 +472,7 @@ export const digitalOffers: Record<DigitalOffer['id'], DigitalOffer> = {
       { image: { src: '/images/sukima/artworks/artwork-003.webp', alt: '蓬莱宫娥', width: 1200, height: 1404 }, label: 'Las Meninas × Touhou Project' },
     ],
     downloadTitle: 'Download Original Assets',
-    downloads: [{ href: '/images/sukima/digital/artwork-003.png', label: 'Original Artwork (PNG)', size: 'PNG · 15.1 MB' }],
+    downloads: [{ href: `${ASSETS_URL}/images/sukima/digital/artwork-003.png`, label: 'Original Artwork (PNG)', size: 'PNG · 15.1 MB' }],
     letter: {
       title: LETTER_TITLE,
       paragraphs: [
@@ -496,7 +500,7 @@ export const digitalOffers: Record<DigitalOffer['id'], DigitalOffer> = {
       { image: { src: '/images/sukima/artworks/artwork-004.webp', alt: '妖怪之山的秋千', width: 1063, height: 1417 }, label: 'The Swing × Mountain of Faith' },
     ],
     downloadTitle: 'Download Original Assets',
-    downloads: [{ href: '/images/sukima/digital/artwork-004.jpg', label: 'Original Artwork (JPG)', size: 'JPG · 16.3 MB' }],
+    downloads: [{ href: `${ASSETS_URL}/images/sukima/digital/artwork-004.jpg`, label: 'Original Artwork (JPG)', size: 'JPG · 16.3 MB' }],
     letter: {
       title: LETTER_TITLE,
       paragraphs: [
@@ -524,7 +528,7 @@ export const digitalOffers: Record<DigitalOffer['id'], DigitalOffer> = {
       { image: { src: '/images/sukima/artworks/artwork-005.webp', alt: 'Harmony in Grey and Green', width: 1200, height: 1601 }, label: 'Harmony in Grey and Green: Portrait of Patchouli Knowledge' },
     ],
     downloadTitle: 'Download Original Assets',
-    downloads: [{ href: '/images/sukima/digital/artwork-005.png', label: 'Original Artwork (PNG)', size: 'PNG · 5.8 MB' }],
+    downloads: [{ href: `${ASSETS_URL}/images/sukima/digital/artwork-005.png`, label: 'Original Artwork (PNG)', size: 'PNG · 5.8 MB' }],
     letter: {
       title: LETTER_TITLE,
       paragraphs: [

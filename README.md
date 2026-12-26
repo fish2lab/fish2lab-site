@@ -56,7 +56,17 @@ curl -I -H 'Host: blog.fish2lab.com' http://127.0.0.1:8787/robots.txt
 npm run series:manifest
 ```
 
-它会从真实文件尺寸重建 `src/lib/series-frames.generated.ts`。半调图资产由 `npm run halftone` 重建。
+它会从真实文件尺寸重建 `src/lib/series-frames.generated.ts`，并为宽度大于 2560px 的原图生成本地 `_800` / `_1600` / `_2560` 预览图。超过 2560px 的摄影原图和 `public/images/sukima/digital/` 下的原始无水印 PNG/JPG 不随 Worker Static Assets 打包，而是存放在 Cloudflare R2（自定义域名默认 `https://assets.fish2lab.com`，可通过 `NEXT_PUBLIC_ASSETS_URL` 覆盖）。新增大尺寸摄影原图或隙间月影数字典藏时，先运行 `npm run series:manifest` 记录原始尺寸，再同步到 R2 并清理本地原图：
+
+```bash
+# 预览将上传的文件与 HTTP metadata（摄影原图为 inline，隙间月影为 attachment）
+npm run assets:upload -- --dry-run
+
+# 上传到 R2 bucket 并在上传成功后删除本地大原图，只提交预览图与更新后的 manifest
+npm run assets:upload -- --bucket fish2lab-assets --prune
+```
+
+R2 bucket 及其 Custom Domain（`assets.fish2lab.com`）同样在 Cloudflare Dashboard 中配置，不在 `wrangler.jsonc` 中声明 `routes`。半调图资产由 `npm run halftone` 重建。
 
 ## Giscus
 

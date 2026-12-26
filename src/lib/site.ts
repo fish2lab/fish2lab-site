@@ -1,4 +1,8 @@
 export const SITE_URL = "https://fish2lab.com";
+/** Cloudflare R2 custom domain serving offloaded archival originals. */
+export const ASSETS_URL = (
+  process.env.NEXT_PUBLIC_ASSETS_URL || "https://assets.fish2lab.com"
+).replace(/\/+$/, "");
 export const SITE_NAME = "fish2lab";
 export const SITE_TITLE = "fish²lab — Silas Su · 苏心贤";
 export const SITE_DESCRIPTION =

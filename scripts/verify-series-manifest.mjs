@@ -13,6 +13,11 @@ import path from "node:path";
 const STEPS = [800, 1200, 1600, 2000, 2560];
 const MAX_ORIGINAL = STEPS[STEPS.length - 1];
 const FALLBACK_MAX = 1600;
+const ASSETS_URL = (
+  process.env.NEXT_PUBLIC_ASSETS_URL ||
+  process.env.ASSETS_URL ||
+  "https://assets.fish2lab.com"
+).replace(/\/+$/, "");
 
 import { SERIES_FRAMES } from "../src/lib/series-frames.generated.ts";
 
@@ -52,9 +57,11 @@ for (const [slug, frames] of Object.entries(SERIES_FRAMES)) {
     // 3. `originalSrc` check.
     if (frame.width > MAX_ORIGINAL) {
       oversizedCount += 1;
-      assert.ok(
-        typeof frame.originalSrc === "string",
-        `${label}: expected originalSrc for frame wider than ${MAX_ORIGINAL}px`,
+      const expectedOriginalSrc = `${ASSETS_URL}/images/series/${slug}/${frame.fileName}`;
+      assert.equal(
+        frame.originalSrc,
+        expectedOriginalSrc,
+        `${label}: expected originalSrc to point to R2 custom domain (${expectedOriginalSrc})`,
       );
       assert.doesNotMatch(
         frame.originalSrc,
@@ -62,8 +69,8 @@ for (const [slug, frames] of Object.entries(SERIES_FRAMES)) {
         `${label}: originalSrc should point to full-resolution original`,
       );
       assert.ok(
-        fs.existsSync(path.join("public", frame.originalSrc)),
-        `${label}: missing originalSrc on disk`,
+        !fs.existsSync(path.join("public/images/series", slug, frame.fileName)),
+        `${label}: offloaded original should not be bundled under public/images/series/`,
       );
     } else {
       assert.equal(

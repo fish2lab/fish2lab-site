@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { SUKIMA_IMAGES, getSukimaSrcSet } from "../src/lib/sukima/images.generated.ts";
-import { artworkOffers, digitalOffers } from "../src/lib/sukima/offers.ts";
+import { ASSETS_URL, artworkOffers, digitalOffers } from "../src/lib/sukima/offers.ts";
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -60,8 +60,8 @@ test("artwork-004-original is converted to WebP and referenced in gallery.ts", (
   );
 });
 
-test("offers.ts stays Node-compatible and keeps high-res digital downloads untouched", () => {
-  const expectedDownloads = [
+test("offers.ts stays Node-compatible and offloads high-res digital downloads to R2", () => {
+  const expectedDownloadPaths = [
     "/images/sukima/digital/artwork-001.jpg",
     "/images/sukima/digital/Variant_B.png",
     "/images/sukima/digital/Variant_special.png",
@@ -71,13 +71,17 @@ test("offers.ts stays Node-compatible and keeps high-res digital downloads untou
   ];
 
   const actualDownloads = Object.values(digitalOffers).flatMap((o) => o.downloads.map((d) => d.href));
-  for (const href of expectedDownloads) {
-    assert.ok(actualDownloads.includes(href), `Missing digital download link: ${href}`);
-    assert.ok(fs.existsSync(path.join(ROOT, "public", href)), `Missing high-res download file: ${href}`);
+  for (const relPath of expectedDownloadPaths) {
+    const href = `${ASSETS_URL}${relPath}`;
+    assert.ok(actualDownloads.includes(href), `Missing R2 digital download link: ${href}`);
+    assert.ok(
+      !fs.existsSync(path.join(ROOT, "public", relPath)),
+      `Offloaded high-res download file should not remain in public/: ${relPath}`,
+    );
     assert.equal(
-      SUKIMA_IMAGES[href],
+      SUKIMA_IMAGES[relPath],
       undefined,
-      `High-res download file ${href} must not be downscaled into the manifest`,
+      `High-res download file ${relPath} must not be downscaled into the manifest`,
     );
   }
 
