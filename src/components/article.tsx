@@ -147,7 +147,7 @@ export function Article({
       <header className="reveal flex flex-col gap-5 border-b border-rule pb-10">
         <Link
           href={back.href}
-          className="label-caps group flex items-center gap-2 self-start transition-colors hover:text-ink focus-visible:text-ink"
+          className="print-hidden label-caps group flex items-center gap-2 self-start transition-colors hover:text-ink focus-visible:text-ink"
         >
           <span
             aria-hidden="true"
@@ -191,7 +191,7 @@ export function Article({
             </div>
             <Link
               href={back.href}
-              className="group inline-flex shrink-0 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent focus-visible:text-accent"
+              className="print-hidden group inline-flex shrink-0 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent focus-visible:text-accent"
             >
               <span>{back.shortZh}</span>
               <span aria-hidden="true" className="cta-arrow">
@@ -273,7 +273,7 @@ export function Article({
         {hasPager ? (
           <nav
             aria-label="Article navigation / 篇目导航"
-            className="border-t border-rule pt-6"
+            className="print-hidden border-t border-rule pt-6"
           >
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="flex flex-col items-start gap-1.5 text-left">
