@@ -22,10 +22,20 @@ const SOCIAL_PALETTE = {
   accent: "#b71c1c", // --color-accent
 } as const;
 
+/* Satori requires uncompressed TTF/OTF buffers and cannot resolve CSS custom
+   properties. Gelasio and Ubuntu Mono load as static Latin TTFs, while
+   NotoSerifSC-AuthorSubset.ttf holds only the glyphs for SITE_AUTHOR.nameZh
+   so CJK renders without tofu boxes or bloating the Cloudflare Workers bundle. */
+const FONTS_DIR = path.join(process.cwd(), "src/assets/fonts");
+
 export async function createSocialImage() {
-  const mark = await readFile(
-    path.join(process.cwd(), "public/images/mark/whale-fish_640.png"),
-  );
+  const [mark, gelasioFont, ubuntuMonoFont, notoSerifScFont] =
+    await Promise.all([
+      readFile(path.join(process.cwd(), "public/images/mark/whale-fish_640.png")),
+      readFile(path.join(FONTS_DIR, "Gelasio-Regular.ttf")),
+      readFile(path.join(FONTS_DIR, "UbuntuMono-Regular.ttf")),
+      readFile(path.join(FONTS_DIR, "NotoSerifSC-AuthorSubset.ttf")),
+    ]);
 
   return new ImageResponse(
     <div
@@ -38,7 +48,7 @@ export async function createSocialImage() {
         background: SOCIAL_PALETTE.paper,
         color: SOCIAL_PALETTE.ink,
         padding: "72px 84px",
-        fontFamily: "Georgia, serif",
+        fontFamily: '"Gelasio", "Noto Serif SC", serif',
       }}
     >
       <div
@@ -49,8 +59,30 @@ export async function createSocialImage() {
           maxWidth: 760,
         }}
       >
-        <div style={{ display: "flex", fontSize: 82, letterSpacing: "-3px" }}>
-          fish²lab
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            fontSize: 82,
+            lineHeight: 0.9,
+            letterSpacing: "-0.02em",
+          }}
+        >
+          <span>fish</span>
+          <span
+            style={{
+              fontSize: 34,
+              lineHeight: 1,
+              letterSpacing: 0,
+              color: SOCIAL_PALETTE.accent,
+              marginTop: 2,
+              marginLeft: 1,
+              marginRight: 1,
+            }}
+          >
+            2
+          </span>
+          <span>lab</span>
         </div>
         <div
           style={{
@@ -75,6 +107,7 @@ export async function createSocialImage() {
           style={{
             display: "flex",
             marginTop: 48,
+            fontFamily: '"Ubuntu Mono", "Noto Serif SC", monospace',
             fontSize: 19,
             letterSpacing: "3px",
             textTransform: "uppercase",
@@ -92,6 +125,23 @@ export async function createSocialImage() {
         style={{ objectFit: "contain" }}
       />
     </div>,
-    SOCIAL_IMAGE_SIZE,
+    {
+      ...SOCIAL_IMAGE_SIZE,
+      fonts: [
+        { name: "Gelasio", data: gelasioFont, style: "normal", weight: 400 },
+        {
+          name: "Ubuntu Mono",
+          data: ubuntuMonoFont,
+          style: "normal",
+          weight: 400,
+        },
+        {
+          name: "Noto Serif SC",
+          data: notoSerifScFont,
+          style: "normal",
+          weight: 400,
+        },
+      ],
+    },
   );
 }

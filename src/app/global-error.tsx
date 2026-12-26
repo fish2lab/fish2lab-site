@@ -7,6 +7,45 @@ const SERIF_FONT =
 const MONO_FONT =
   '"Ubuntu Mono", "SFMono-Regular", Consolas, "Songti SC", "STSong", monospace';
 
+/* Self-contained styles for when RootLayout (and globals.css) fails to render. */
+const GLOBAL_ERROR_CSS = `
+:focus-visible {
+  outline: 2px solid #b71c1c;
+  outline-offset: 3px;
+}
+#main-content:focus:not(:focus-visible) {
+  outline: none;
+}
+.global-error-retry {
+  border: 1px solid #26231f;
+  background-color: #26231f;
+  color: #faf8f4;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.global-error-retry:hover,
+.global-error-retry:focus-visible {
+  border-color: #b71c1c;
+  background-color: #b71c1c;
+}
+.global-error-home {
+  border: 1px solid #ddd6ca;
+  background-color: #faf8f4;
+  color: #26231f;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.global-error-home:hover,
+.global-error-home:focus-visible {
+  border-color: #26231f;
+  background-color: #f5f3ee;
+}
+@media (prefers-reduced-motion: reduce) {
+  .global-error-retry,
+  .global-error-home {
+    transition-duration: 0.01ms !important;
+  }
+}
+`;
+
 export default function GlobalError({
   reset,
 }: {
@@ -17,6 +56,7 @@ export default function GlobalError({
     <html lang={HTML_LANG} style={{ height: "100%" }}>
       <head>
         <title>Error — fish²lab</title>
+        <style dangerouslySetInnerHTML={{ __html: GLOBAL_ERROR_CSS }} />
       </head>
       <body
         style={{
@@ -55,7 +95,7 @@ export default function GlobalError({
                 margin: "0 0 1rem",
                 fontFamily: MONO_FONT,
                 fontSize: "0.75rem",
-                letterSpacing: "0.22em",
+                letterSpacing: "0.24em",
                 textTransform: "uppercase",
                 color: "#b71c1c",
               }}
@@ -69,7 +109,7 @@ export default function GlobalError({
                 fontFamily: SERIF_FONT,
                 fontSize: "clamp(2rem, 5vw, 3rem)",
                 fontWeight: 400,
-                lineHeight: 1.1,
+                lineHeight: 1.15,
                 letterSpacing: "0.01em",
                 color: "#26231f",
               }}
@@ -122,39 +162,50 @@ export default function GlobalError({
               <button
                 type="button"
                 onClick={reset}
+                className="global-error-retry"
                 style={{
                   minHeight: "44px",
                   padding: "0.625rem 1.25rem",
-                  border: "1px solid #26231f",
                   borderRadius: 0,
-                  backgroundColor: "#26231f",
-                  color: "#faf8f4",
                   fontFamily: SERIF_FONT,
                   fontSize: "1rem",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
                   cursor: "pointer",
                 }}
               >
-                <span lang="en">Try again</span> / 重试
+                <span lang="en">Try again</span>
+                <span
+                  aria-hidden="true"
+                  style={{ color: "rgba(250, 248, 244, 0.6)" }}
+                >
+                  /
+                </span>
+                <span>重试</span>
               </button>
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- hard navigation resets a failed root layout */}
               <a
                 href="/"
+                className="global-error-home"
                 style={{
                   minHeight: "44px",
                   padding: "0.625rem 1.25rem",
-                  border: "1px solid #ddd6ca",
                   borderRadius: 0,
-                  backgroundColor: "#faf8f4",
-                  color: "#26231f",
                   fontFamily: SERIF_FONT,
                   fontSize: "1rem",
                   textDecoration: "none",
                   display: "inline-flex",
                   alignItems: "center",
+                  gap: "0.5rem",
                   boxSizing: "border-box",
                 }}
               >
-                <span lang="en">Return Home</span>&nbsp;/&nbsp;返回首页
+                <span lang="en">Return Home</span>
+                <span aria-hidden="true" style={{ color: "#696259" }}>
+                  /
+                </span>
+                <span style={{ color: "#696259" }}>返回首页</span>
               </a>
             </div>
           </section>
