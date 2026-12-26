@@ -51,7 +51,7 @@ function SeriesRow({
           <GroundedImg frameClassName="framed aspect-4/3"
             src={frame.src}
             srcSet={frame.srcSet}
-            sizes="(min-width: 1024px) 45vw, 100vw"
+            sizes="(min-width: 1216px) 33.5rem, (min-width: 1024px) calc(50vw - 4.5rem), calc(100vw - 3rem)"
             width={frame.width}
             height={frame.height}
             alt=""

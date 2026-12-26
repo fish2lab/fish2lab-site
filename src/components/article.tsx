@@ -7,7 +7,7 @@ import { type MetaItem, MetaList } from "@/components/meta-list";
 import { ReadingRail } from "@/components/reading-rail";
 import { spaceCjk } from "@/lib/cjk-spacing";
 import { type AdjacentEntry, type Entry, formatDate } from "@/lib/content";
-import { curlQuotes, readingMinutes, tableOfContents } from "@/lib/reading";
+import { readingMinutes, tableOfContents } from "@/lib/reading";
 import { COLLECTION_SITES, canonicalUrl } from "@/lib/routes";
 import { SITE_AUTHOR, SITE_URL } from "@/lib/site";
 import { tagHref } from "@/lib/tags";
@@ -174,7 +174,7 @@ export function Article({
         {entry.subtitle ? <p className="kicker">{entry.subtitle}</p> : null}
 
         {isWriting && entry.summary ? (
-          <p className="standfirst">{curlQuotes(entry.summary)}</p>
+          <p className="standfirst">{entry.summary}</p>
         ) : null}
 
         {entry.legacy ? (
@@ -225,7 +225,7 @@ export function Article({
                 frameClassName="framed"
                 src={frame.src}
                 srcSet={frame.srcSet}
-                sizes="(min-width: 1024px) 62rem, 100vw"
+                sizes="(min-width: 1024px) 47rem, (min-width: 832px) 49rem, calc(100vw - 3rem)"
                 width={frame.width}
                 height={frame.height}
                 alt={entry.frameAlts?.[frame.fileName] ?? `${entry.title} — ${index + 1}`}

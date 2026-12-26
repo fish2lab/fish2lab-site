@@ -61,7 +61,7 @@ spacing:
 
 ## Overview
 
-Warm, magazine-inspired editorial layout with refined serif typography, square corners (`0px` radius), alternating warm paper grounds, and bilingual Latin/CJK reading rhythm. Design tokens are defined in `src/app/globals.css` (`@theme`). Font loading is route-scoped: `Noto_Serif_SC` loads in `src/app/layout.tsx`, while `Gelasio` and `Ubuntu_Mono` load in `src/app/(main)/layout.tsx`, `src/app/not-found.tsx`, and `src/app/error.tsx`.
+Warm, magazine-inspired editorial layout with refined serif typography, square corners (`0px` radius), alternating warm paper grounds, and bilingual Latin/CJK reading rhythm. Design tokens are defined in `src/app/globals.css` (`@theme`). Font loading is route-scoped: `Noto_Serif_SC` loads after the `load` event via `<ZhFont>` in `src/app/layout.tsx`, while `Gelasio` and `Ubuntu_Mono` load in `src/app/(main)/layout.tsx`, `src/app/not-found.tsx`, and `src/app/error.tsx`.
 
 ## Style Foundations
 
@@ -71,7 +71,7 @@ Warm, magazine-inspired editorial layout with refined serif typography, square c
 - **Leading & label tracking:** `--leading-display` (`1.15`), `--leading-body-en` (`1.65`), `--leading-body` (`1.7`), `--tracking-label-tight` (`0.14em`), `--tracking-label` (`0.18em`), `--tracking-label-wide` (`0.24em`)
 - **Typography fonts:**
   - `Gelasio` (`normal`, `italic`) — Latin display and body serif (`--font-serif`), loaded in `src/app/(main)/layout.tsx`, `src/app/not-found.tsx`, and `src/app/error.tsx`
-  - `Noto_Serif_SC` (`400`, `600`) — self-hosted Chinese serif fallback after system Songti SC / STSong (`--font-zh`), loaded in `src/app/layout.tsx`
+  - `Noto_Serif_SC` (`400`, `600`) — self-hosted Chinese serif fallback after system Songti SC / STSong (`--font-zh`), mounted in `src/app/layout.tsx`; its `@font-face` index loads after the `load` event via `<ZhFont>`, never as a render-blocking stylesheet
   - `Ubuntu_Mono` (`400`) — labels, kickers, metadata, and code (`--font-mono`), loaded in `src/app/(main)/layout.tsx`, `src/app/not-found.tsx`, and `src/app/error.tsx`
 - **Typography weights:** `Gelasio` normal and italic, `Noto_Serif_SC` `400` and `600`, `Ubuntu_Mono` `400`
 - **Elevation:** `--shadow-lift` (`0 10px 30px rgba(38, 35, 31, 0.08)`)

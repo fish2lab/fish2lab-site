@@ -61,7 +61,7 @@ interface BayProps {
   viewDetails: string;
 }
 
-const BAY_SIZES = '(max-width: 560px) 82vw, (max-width: 996px) 460px, 560px';
+const BAY_SIZES = '(max-width: 560px) 68vw, (max-width: 996px) 376px, 396px';
 
 const Bay = memo(function Bay({ artwork, slot, settled, swingKey, priority, src, viewDetails }: BayProps): ReactNode {
   const title = getArtworkTitle(artwork);
