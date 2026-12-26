@@ -6,13 +6,14 @@
    DESIGN.md and src/app/globals.css.
 
    Palette tokens (src/app/globals.css):
-     paper    #faf8f4
-     surface  #f5f3ee
-     ink      #26231f
-     ink-soft #5a544c
-     muted    #696259
-     rule     #ddd6ca
-     accent   #b71c1c
+     paper          #faf8f4
+     surface        #f5f3ee
+     ink            #26231f
+     ink-soft       #5a544c
+     muted          #696259
+     rule           #ddd6ca
+     control-border #857d71 (resting interactive borders, >= 3:1 on paper/surface)
+     accent         #b71c1c
    ────────────────────────────────────────────────────────────────────────── */
 
 main {
@@ -23,6 +24,8 @@ main {
   --editorial-font-mono:
     "Ubuntu Mono", "SFMono-Regular", Consolas, "Songti SC", "STSong",
     "Noto Serif SC", monospace;
+  /* Resting interactive control border (WCAG 2.2 SC 1.4.11 >= 3:1 on paper & surface) */
+  --editorial-control-border: #857d71;
 
   /* Syntax highlighting (harmonized with warm paper & surface grounds) */
   --color-prettylights-syntax-comment: #696259;
@@ -59,7 +62,7 @@ main {
   /* Secondary buttons */
   --color-btn-text: #26231f;
   --color-btn-bg: #f5f3ee;
-  --color-btn-border: #ddd6ca;
+  --color-btn-border: var(--editorial-control-border);
   --color-btn-shadow: none;
   --color-btn-inset-shadow: none;
   --color-btn-hover-bg: #ede8df;
@@ -85,7 +88,7 @@ main {
   --color-action-list-item-default-hover-bg: rgba(38, 35, 31, 0.05);
   --color-segmented-control-bg: #f5f3ee;
   --color-segmented-control-button-bg: #faf8f4;
-  --color-segmented-control-button-selected-border: #ddd6ca;
+  --color-segmented-control-button-selected-border: var(--editorial-control-border);
 
   /* Foreground ink */
   --color-fg-default: #26231f;
@@ -271,7 +274,7 @@ main .gsc-comment-box {
 
 main .gsc-comment-box-tabs {
   background-color: #f5f3ee;
-  border-bottom-color: #ddd6ca;
+  border-bottom-color: var(--editorial-control-border);
 }
 
 main .gsc-comment-box-tabs button {
@@ -284,13 +287,13 @@ main .gsc-comment-box-tabs button {
 main .gsc-comment-box-tabs button[aria-selected="true"],
 main .gsc-comment-box-tabs button.color-bg-primary {
   background-color: #faf8f4;
-  border-color: #ddd6ca;
+  border-color: var(--editorial-control-border);
   color: #26231f;
 }
 
 main .gsc-comment-box-textarea {
   background-color: #faf8f4;
-  border-color: #ddd6ca;
+  border-color: var(--editorial-control-border);
   color: #26231f;
 }
 
@@ -323,6 +326,20 @@ main .gsc-pagination-button {
   box-shadow: none;
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
+}
+
+main .gsc-social-reaction-summary-item,
+main .gsc-direct-reaction-button,
+main .gsc-upvote-button,
+main .gsc-reactions-button,
+main .gsc-pagination-button,
+main .form-control,
+main .btn {
+  border-color: var(--editorial-control-border);
+}
+
+main .btn-primary {
+  border-color: var(--color-btn-primary-border);
 }
 
 main .gsc-social-reaction-summary-item.has-reacted,
