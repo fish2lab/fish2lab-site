@@ -210,9 +210,8 @@ export default function HomePage() {
             </div>
 
             <p className="leading-relaxed text-ink-soft">
-              北京交通大学博士生，研究 agent harness 层的 LLM 安全：提示注入、
-              执行沙箱、记忆投毒，以及会自我改进的 harness 怎样守住边界；同时实践
-              human-in-the-loop 协作、学习数学，并持续摄影。
+              北京交通大学博士生，研究 agent harness 层的 LLM 安全：提示注入、执行沙箱、记忆投毒，以及会自我改进的
+              harness 怎样守住边界；同时实践 human-in-the-loop 协作、学习数学，并持续摄影。
             </p>
 
             <MetaList
@@ -244,7 +243,7 @@ export default function HomePage() {
               </h2>
             </div>
 
-            <div className="mt-auto flex flex-col">
+            <div className="flex grow flex-col">
               {elsewhere.map(({ label, href, note }) => (
                 <LinkRow
                   key={href}
@@ -263,7 +262,7 @@ export default function HomePage() {
                 note="心贤的鱼缸"
               />
 
-              <ContactLinks className="mt-4 -ml-3.5" />
+              <ContactLinks className="mt-auto pt-4 -ml-3.5" />
             </div>
           </section>
         </div>
