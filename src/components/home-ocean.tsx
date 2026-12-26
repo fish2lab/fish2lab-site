@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 import { AsciiOcean } from "@/components/ascii-sharks/react";
+import { En } from "@/components/bilingual";
 
 const STORAGE_KEY = "fish2lab:motion-paused";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -116,7 +117,7 @@ export function HomeOcean({ className }: { className?: string }) {
             </>
           )}
         </svg>
-        <span>Pause motion</span>
+        <En>Pause motion</En>
       </button>
     </>
   );
