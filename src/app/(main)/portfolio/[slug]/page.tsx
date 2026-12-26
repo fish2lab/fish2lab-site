@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { Article } from "@/components/article";
 import { metadataFor, staticParamsFor } from "@/lib/collection-route";
-import { getEntry } from "@/lib/content";
+import { getAdjacentEntries, getEntry } from "@/lib/content";
 
 export const dynamicParams = false;
 
@@ -27,10 +27,11 @@ export default async function SeriesPage({
   const { slug } = await params;
   const entry = getEntry("photography", slug);
   if (!entry) notFound();
+  const { previous, next } = getAdjacentEntries("photography", slug);
 
   return (
     <div className="mx-auto w-full max-w-(--measure-plate) px-6 py-12 lg:px-10">
-      <Article entry={entry} />
+      <Article entry={entry} previous={previous} next={next} />
     </div>
   );
 }
